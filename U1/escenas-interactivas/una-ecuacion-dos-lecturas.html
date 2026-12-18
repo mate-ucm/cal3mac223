@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Una ecuación, dos lecturas</title>
+<meta name="claude:search" content="Escena interactiva de cálculo en varias variables: la misma ecuación dibujada lado a lado en el plano y en el espacio. Muestra que la variable que falta queda libre y la curva se estira a lo largo de ese eje: circunferencia a cilindro, recta a plano, parábola a cilindro parabólico; y x = a como punto, recta o plano. Animación con velocidad regulable, ecuación ingresable, punto de prueba, juego «adivina qué es» y preguntas de clase con solución.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Sofia+Sans+Condensed:wght@800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1a1e);--ink:light-dark(#10191c,#f2f6f7);--mute:light-dark(#33434a,#cfdbde);--line:light-dark(#a9b8bc,#4b5f64);--card:light-dark(#f3f7f8,#13262b);--acc:light-dark(#0f4c5c,#7fc4d3);--on-acc:light-dark(#ffffff,#0c1a1e);--brand:#e09f3e;
+--cx:light-dark(#991d49,#ff7da9);--cy:light-dark(#1d5d2a,#51cf66);--cz:light-dark(#164da7,#6ea8ff);--sf:light-dark(#0c5954,#2cc5b8);--ok:light-dark(#1d5d2a,#51cf66)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(18px,3vw,40px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:24px}
+h3{font-size:20px;margin-bottom:8px}
+.top{background:var(--acc);color:var(--on-acc);padding-bottom:20px;border-bottom:6px solid var(--brand)}
+.top p{margin:.4em 0 0;max-width:80ch;font-size:17px}
+.top b{font-weight:600}
+label{font-size:14px;color:var(--mute)}
+input,select,button{font:inherit;font-size:16px;color:var(--ink)}
+input[type=text]{min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg)}
+:focus-visible{outline:3px solid var(--cz);outline-offset:2px}
+button{min-height:44px;padding:8px 14px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);cursor:pointer;font-weight:600}
+button.hot{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+button:hover{filter:brightness(.95)}
+button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px 24px;align-items:end;margin-bottom:16px}
+@media(max-width:900px){.bar{grid-template-columns:minmax(0,1fr)}}
+.eqin{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.eqin input{flex:1 1 220px;font-size:19px;font-weight:600}
+#msg{color:var(--acc);font-weight:600;min-height:1.4em;margin:4px 0 0;font-size:15px}
+.pre{display:flex;flex-wrap:wrap;gap:6px}
+.pre button{font-weight:400;font-size:14px;border-color:var(--line);padding:6px 10px;min-height:38px}
+.pre button.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px;align-items:start}
+@media(max-width:900px){.duo{grid-template-columns:minmax(0,1fr)}}
+.duo h2{margin-bottom:6px}
+.duo h2 small{font:14px "Instrument Sans",sans-serif;color:var(--mute);font-weight:400}
+canvas{display:block;width:100%;border-radius:10px;background:var(--card);touch-action:none}
+#c2{aspect-ratio:1/1;max-height:64vh}
+#c3{aspect-ratio:10/8.6;max-height:64vh;cursor:grab}
+#c3:active{cursor:grabbing}
+#c1{height:70px;margin-bottom:10px}
+.lect{margin-top:10px;font-size:19px;line-height:1.3}
+.lect b{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:22px}
+.lect span{color:var(--acc);font-weight:600}
+.lect.s span{color:var(--sf)}
+.lect p{margin:2px 0 6px}
+.bigeq{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:clamp(30px,4.4vw,44px);line-height:1.1}
+.bigeq small{display:block;font:15px "Instrument Sans",sans-serif;color:var(--mute);margin-top:4px}
+.vbt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.vbt button{font-weight:400;border-color:var(--line);padding:8px 12px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);margin-top:8px}
+.sw{display:inline-block;width:18px;height:5px;border-radius:3px;margin-right:6px;vertical-align:3px}
+.why{margin-top:22px;background:var(--card);border-radius:12px;padding:16px 20px;border-left:6px solid var(--acc);font-size:17px}
+.why p{margin:0 0 6px;max-width:95ch}
+.why p:last-child{margin:0}
+.ctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 32px;margin-top:22px}
+@media(max-width:1000px){.ctl{grid-template-columns:minmax(0,1fr)}}
+.ctl section{border-top:1.5px solid var(--line);padding:14px 0 16px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0}
+.sl{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4em;align-items:center;gap:8px;margin:4px 0}
+.sl output{font-variant-numeric:tabular-nums;font-size:15px}
+input[type=range]{accent-color:var(--acc);width:100%;min-height:32px}
+.chk{display:flex;flex-wrap:wrap;gap:0 18px}
+.chk label{display:flex;align-items:center;gap:8px;min-height:40px;color:var(--ink);font-size:15px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--acc);margin:0}
+.note{font-size:15px;color:var(--mute);margin:6px 0 0}
+.note b{color:var(--ink)}
+.read{font-size:16px;font-variant-numeric:tabular-nums;margin-top:8px}
+.read p{margin:3px 0}
+.read .ok{color:var(--ok);font-weight:600}
+/* juego */
+.game{background:var(--card)}
+.gq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:14px;align-items:start}
+@media(max-width:900px){.gq{grid-template-columns:minmax(0,1fr)}}
+.gcard{background:var(--bg);border-radius:12px;padding:18px 20px}
+.gcard .bigeq{margin:6px 0 4px}
+.where{font-size:19px}
+.where b{color:var(--acc)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+@media(max-width:480px){.opts{grid-template-columns:minmax(0,1fr)}}
+.opts button{font-weight:600;text-align:left;border-color:var(--line);background:var(--bg)}
+.opts button.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.opts button.bad{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--bg))}
+#fb{font-size:17px;margin:0}
+#fb b{color:var(--acc)}
+#fb .g{color:var(--ok)}
+#score{font-size:15px;color:var(--mute);font-variant-numeric:tabular-nums}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px 40px;margin-top:12px}
+details{background:var(--card);border-radius:10px;padding:12px 16px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600}
+details p{margin:.6em 0 0}
+.facts{margin:10px 0 0;padding-left:1.2em}
+.facts li{margin-bottom:8px}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+@media(max-width:600px){.trio{grid-template-columns:minmax(0,1fr)}}
+.trio div{background:var(--card);border-radius:10px;padding:12px 14px;border-top:5px solid var(--acc)}
+.trio b{display:block;font-family:"Sofia Sans Condensed",sans-serif;font-size:22px;font-weight:800}
+.trio span{color:var(--mute);font-size:15px}
+.small{font-size:14px;color:var(--mute)}
+</style>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code','option','select','canvas']},chtml:{scale:1}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+<style>mjx-container{font-size:105%!important}mjx-container[display=true]{margin:.5em 0!important;overflow-x:auto;overflow-y:hidden}</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<h1>Una ecuación, dos lecturas</h1>
+<p>La ecuación \(x^2+y^2=4\) no dice por sí sola qué figura es. En el <b>plano</b> \(xy\) es una circunferencia. En el <b>espacio</b> \(xyz\) es un cilindro, porque \(z\) <b>no aparece</b>: puede tomar cualquier valor. Aquí ves la misma ecuación en los dos lugares a la vez y cómo la curva se <b>estira</b> a lo largo del eje que falta.</p>
+</div></header>
+
+<main class="band"><div class="wrap">
+<div class="bar">
+  <div>
+    <div class="bigeq" id="bigEq"></div>
+    <label for="eq">Escribe una ecuación donde falte al menos una variable (usa ^ para potencias)</label>
+    <div class="eqin"><input type="text" id="eq" autocomplete="off" spellcheck="false" aria-describedby="msg"><button id="draw" class="hot">Dibujar</button></div>
+    <p id="msg" role="status"></p>
+  </div>
+  <div>
+    <label>Ejemplos</label>
+    <div class="pre" id="pre"></div>
+  </div>
+</div>
+
+<div class="duo">
+  <div>
+    <div id="lineBox" hidden>
+      <h2 id="t1"></h2>
+      <canvas id="c1" aria-label="Recta numérica con las soluciones de la ecuación"></canvas>
+    </div>
+    <h2 id="t2"></h2>
+    <canvas id="c2" aria-label="La ecuación dibujada en el plano"></canvas>
+    <div class="lect" id="r2"></div>
+  </div>
+  <div>
+    <h2>Espacio \(xyz\) <small>arrastra para girar, rueda o botones para acercar</small></h2>
+    <canvas id="c3" aria-label="La misma ecuación dibujada en el espacio"></canvas>
+    <div class="vbt">
+      <button id="v0">Vista inicial</button><button id="vAx"></button><button id="vT">Desde arriba</button><button id="rot">Girar sola</button><button id="zIn" aria-label="Acercar">+</button><button id="zOut" aria-label="Alejar">−</button>
+    </div>
+    <div class="leg" id="leg"></div>
+    <div class="lect s" id="r3"></div>
+  </div>
+</div>
+
+<div class="why" id="why"></div>
+
+<div class="ctl">
+  <section>
+    <h3>Estirar la curva</h3>
+    <div class="row"><button id="play" class="hot">Estirar desde cero</button><button id="pause">Pausa</button></div>
+    <div class="sl"><label for="ext">Hasta dónde</label><input type="range" id="ext" min="0" max="100" step="1"><output id="extT"></output></div>
+    <div class="sl"><label for="vel">Velocidad</label><input type="range" id="vel" min="1" max="10" step="1" value="4"><output id="velT"></output></div>
+    <p class="note" id="extNote"></p>
+  </section>
+  <section>
+    <h3>Punto de prueba</h3>
+    <div class="sl"><label for="pt">Sobre la curva</label><input type="range" id="pt" min="0" max="1000" step="1" value="120"><span></span></div>
+    <div class="sl"><label for="pw" id="pwL"></label><input type="range" id="pw" min="-4" max="4" step="0.1" value="2"><output id="pwT"></output></div>
+    <div class="row"><button id="pMove">Mover arriba y abajo</button></div>
+    <div class="read" id="pRead" role="status"></div>
+  </section>
+  <section>
+    <h3>Mostrar</h3>
+    <div class="chk">
+      <label><input type="checkbox" id="oSurf" checked> Superficie</label>
+      <label><input type="checkbox" id="oCop" checked> Copias de la curva</label>
+      <label><input type="checkbox" id="oRul"> Rectas paralelas al eje libre</label>
+      <label><input type="checkbox" id="oPl" checked> Plano de la curva</label>
+      <label><input type="checkbox" id="oPr" checked> Punto de prueba</label>
+      <label><input type="checkbox" id="oAx" checked> Ejes</label>
+      <label><input type="checkbox" id="oGrid" checked> Cuadrícula</label>
+    </div>
+  </section>
+</div>
+</div></main>
+
+<section class="band game"><div class="wrap">
+<h2>Adivina qué es</h2>
+<p class="note" style="max-width:80ch">Lee la ecuación y fíjate <b>dónde</b> se dibuja: en la recta, en el plano o en el espacio. Elige la figura. Si te equivocas, la explicación te dice qué pasó.</p>
+<div class="gq">
+  <div class="gcard">
+    <div class="where" id="gWhere"></div>
+    <div class="bigeq" id="gEq"></div>
+    <div class="opts" id="gOpts"></div>
+  </div>
+  <div>
+    <p id="fb" role="status"></p>
+    <div class="row"><button id="gShow">Ver en la escena</button><button id="gNext" class="hot">Otra pregunta</button></div>
+    <p id="score"></p>
+  </div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Para recordar</h2>
+<div class="trio">
+  <div><b>\(x=2\) en la recta</b><span>un punto</span></div>
+  <div><b>\(x=2\) en el plano</b><span>una recta vertical: \(y\) queda libre</span></div>
+  <div><b>\(x=2\) en el espacio</b><span>un plano paralelo al plano \(yz\): \(y\) y \(z\) quedan libres</span></div>
+</div>
+<div class="cols">
+  <ul class="facts">
+    <li>Una ecuación sola no dice qué figura es: primero hay que saber <b>dónde</b> se lee (recta \(\mathbb{R}\), plano \(\mathbb{R}^2\), espacio \(\mathbb{R}^3\)).</li>
+    <li>La variable que <b>no aparece</b> en la ecuación no tiene ninguna restricción: queda <b>libre</b>.</li>
+    <li>Si \((a,b)\) cumple \(x^2+y^2=4\), entonces \((a,b,z)\) también la cumple <b>para todo</b> \(z\). Por eso cada punto de la curva se convierte en una recta paralela al eje \(z\).</li>
+  </ul>
+  <ul class="facts">
+    <li>En el espacio, una ecuación donde falta una variable es una <b>superficie cilíndrica</b>: la curva del plano (llamada directriz) se repite a lo largo del eje que falta. En cálculo se le llama «cilindro» aunque la curva no sea una circunferencia.</li>
+    <li>Para describir <b>solo la curva</b> en el espacio hacen falta, en general, dos ecuaciones: la circunferencia del plano \(xy\) es \(x^2+y^2=4\) y \(z=0\).</li>
+    <li>Ojo: \(z=x^2+y^2\) sí usa las tres variables. Es un paraboloide, no un cilindro.</li>
+  </ul>
+</div>
+
+<h2 style="margin-top:28px">Preguntas para la clase</h2>
+<div class="cols">
+  <div>
+    <details><summary>1. ¿Qué figura es \(x^2+y^2=9\) en el plano \(xy\)? ¿Y en el espacio \(xyz\)?</summary><p>En el plano: la circunferencia de centro \((0,0)\) y radio \(3\). En el espacio: el cilindro circular de radio \(3\) cuyo eje es el eje \(z\).</p></details>
+    <details><summary>2. ¿Cumple el punto \((0,3,5)\) la ecuación \(x^2+y^2=9\)? ¿Y el punto \((0,3,-100)\)?</summary><p>Sí, los dos: \(0^2+3^2=9\). La ecuación no dice nada de \(z\), así que el valor de \(z\) no importa. Usa el punto de prueba de la escena para verlo.</p></details>
+    <details><summary>3. Describe el conjunto \(x=3\) en la recta, en el plano y en el espacio.</summary><p>En la recta: el punto \(3\). En el plano: la recta vertical que pasa por \((3,0)\); \(y\) es libre. En el espacio: el plano paralelo al plano \(yz\) que pasa por \((3,0,0)\); \(y\) y \(z\) son libres.</p></details>
+    <details><summary>4. ¿En qué se diferencian \(z=x^2+y^2\) y \(z=x^2\)?</summary><p>\(z=x^2+y^2\) usa las tres variables: es un paraboloide (un «tazón»). En \(z=x^2\) falta \(y\): es la parábola \(z=x^2\) del plano \(xz\) estirada a lo largo del eje \(y\), un cilindro parabólico.</p></details>
+    <details><summary>5. Escribe la ecuación del cilindro circular de radio \(2\) cuyo eje es el eje \(y\).</summary><p>Tiene que faltar \(y\), y en el plano \(xz\) debe quedar una circunferencia de radio \(2\): \(x^2+z^2=4\).</p></details>
+  </div>
+  <div>
+    <details><summary>6. ¿Cómo se describe en el espacio solo la circunferencia \(x^2+y^2=4\) que está en el plano \(xy\) (sin el cilindro)?</summary><p>Con dos ecuaciones a la vez: \(x^2+y^2=4\) y \(z=0\). La primera da el cilindro, la segunda el plano \(xy\); la circunferencia es donde se cortan.</p></details>
+    <details><summary>7. ¿Qué es \(y=x\) en el espacio? ¿Contiene al eje \(z\)?</summary><p>Es un plano vertical: la recta \(y=x\) del plano \(xy\) estirada a lo largo del eje \(z\). Sí contiene al eje \(z\), porque los puntos \((0,0,z)\) cumplen \(0=0\) para todo \(z\).</p></details>
+    <details><summary>8. ¿Qué es \(x^2-4=0\) en el plano \(xy\)? ¿Y en el espacio?</summary><p>\(x^2=4\) da \(x=2\) o \(x=-2\). En el plano: dos rectas verticales. En el espacio: dos planos paralelos al plano \(yz\).</p></details>
+    <details><summary>9. Pulsa «Mirar por el eje \(z\)» con \(x^2+y^2=4\). ¿Qué se ve? ¿Por qué?</summary><p>Se ve solo la circunferencia. Todas las copias de la curva están una detrás de otra y cada recta paralela al eje \(z\) se ve como un punto. Mirando por el eje libre, la superficie se «aplasta» en la curva del plano.</p></details>
+    <details><summary>10. Desafío: ¿qué es \(y^2+z^2=0\) en el espacio?</summary><p>Una suma de cuadrados vale \(0\) solo si \(y=0\) y \(z=0\). En el plano \(yz\) es solo el origen; en el espacio, \(x\) queda libre: es el eje \(x\), una recta. (La escena no lo dibuja bien porque busca la curva numéricamente y un solo punto se le escapa.)</p></details>
+  </div>
+</div>
+<p class="small" style="margin-top:14px">Supuestos de esta versión: la escena dibuja entre \(-4\) y \(4\) en cada eje y usa punto decimal; si falta una variable, el plano que se muestra es el de las otras dos (por ejemplo \(z=y^2\) se ve en el plano \(yz\)); si la ecuación usa una sola variable, se muestra además la recta numérica, y el plano usado es \(xy\) para \(x\) e \(y\), y \(xz\) para \(z\); la curva se busca numéricamente, así que puntos aislados o curvas que solo tocan sin cruzar, como \((y-x)^2=0\), pueden no verse; las ecuaciones con \(x\), \(y\) y \(z\) a la vez no se dibujan aquí; la superficie se llama «superficie cilíndrica» o «cilindro».</p>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+/* MathJax: tipografía de fórmulas en contenido que cambia */
+const tex=el=>{const M=window.MathJax;if(!(M&&M.typesetPromise&&el))return;if(el._tb){el._tp=1;return}el._tb=1;M.startup.promise.then(()=>M.typesetPromise([el])).catch(()=>{}).then(()=>{el._tb=0;if(el._tp){el._tp=0;if(/\\[(\\[]/.test(el.textContent))tex(el)}})};
+const TXO=[];const watchTex=(...ids)=>{for(const id of ids){const el=typeof id==='string'?$(id):id;if(!el)continue;const ob=new MutationObserver(()=>{if(/\\[(\[]/.test(el.textContent))tex(el)});ob.observe(el,{childList:true,characterData:true,subtree:true});TXO.push(ob)}};
+const put=(el,h,txt)=>{if(typeof el==='string')el=$(el);if(el&&el._h!==h){el._h=h;if(txt)el.textContent=h;else el.innerHTML=h}};
+const TM=s=>'\\('+s+'\\)';
+const L=4,VN=['x','y','z'];
+
+/* ---------- Lector de ecuaciones ---------- */
+const FN={sin:Math.sin,sen:Math.sin,cos:Math.cos,tan:Math.tan,tg:Math.tan,asin:Math.asin,arcsin:Math.asin,arcsen:Math.asin,acos:Math.acos,arccos:Math.acos,atan:Math.atan,arctan:Math.atan,arctg:Math.atan,sinh:Math.sinh,senh:Math.sinh,cosh:Math.cosh,tanh:Math.tanh,exp:Math.exp,ln:Math.log,log:Math.log10,sqrt:Math.sqrt,raiz:Math.sqrt,abs:Math.abs,cbrt:Math.cbrt};
+const NAMES=[...Object.keys(FN),'pi','x','y','z','e'].sort((a,b)=>b.length-a.length);
+function lex(s){
+  s=s.toLowerCase().replace(/\*\*/g,'^').replace(/π/g,'pi').replace(/[·×]/g,'*').replace(/[−–]/g,'-').replace(/√/g,'sqrt').replace(/,/g,'.').replace(/²/g,'^2').replace(/³/g,'^3').replace(/í/g,'i');
+  const out=[];let i=0;
+  while(i<s.length){
+    const c=s[i];
+    if(/\s/.test(c)){i++;continue}
+    if(/[0-9.]/.test(c)){let j=i;while(j<s.length&&/[0-9.]/.test(s[j]))j++;const t=s.slice(i,j),v=Number(t);if(isNaN(v))throw Error('Número mal escrito: '+t);out.push({t:'n',v});i=j;continue}
+    if(/[a-zñ]/.test(c)){let j=i;while(j<s.length&&/[a-zñ]/.test(s[j]))j++;let w=s.slice(i,j);
+      while(w){const nm=NAMES.find(n=>w.startsWith(n));if(!nm)throw Error('No reconozco «'+w+'». Usa \\(x\\), \\(y\\), \\(z\\) y funciones como sen, cos, exp, sqrt, ln.');
+        if(FN[nm])out.push({t:'f',f:FN[nm]});else if(nm==='pi')out.push({t:'n',v:Math.PI});else if(nm==='e')out.push({t:'n',v:Math.E});else out.push({t:'v',k:VN.indexOf(nm)});
+        w=w.slice(nm.length)}
+      i=j;continue}
+    if('+-*/^()'.includes(c)){out.push({t:c});i++;continue}
+    throw Error('Símbolo no válido: «'+c+'»');
+  }
+  return out;
+}
+function parseExpr(src,used){
+  const tk=lex(src);let p=0;
+  if(!tk.length)throw Error('A un lado del signo = no hay nada.');
+  const peek=()=>tk[p],next=()=>tk[p++];
+  const starts=t=>t&&(t.t==='n'||t.t==='v'||t.t==='f'||t.t==='(');
+  function expr(){let a=term();while(peek()&&(peek().t==='+'||peek().t==='-')){const o=next().t,l=a,r=term();a=o==='+'?q=>l(q)+r(q):q=>l(q)-r(q)}return a}
+  function term(){let a=unary();for(;;){const t=peek();
+    if(t&&(t.t==='*'||t.t==='/')){next();const l=a,r=unary();a=t.t==='*'?q=>l(q)*r(q):q=>l(q)/r(q)}
+    else if(starts(t)){const l=a,r=power();a=q=>l(q)*r(q)}
+    else return a}}
+  function unary(){const t=peek();if(t&&t.t==='-'){next();const a=unary();return q=>-a(q)}if(t&&t.t==='+'){next();return unary()}return power()}
+  function power(){const b=atom();if(peek()&&peek().t==='^'){next();const e=unary();return q=>Math.pow(b(q),e(q))}return b}
+  function atom(){const t=next();if(!t)throw Error('A la ecuación le falta algo al final.');
+    if(t.t==='n'){const v=t.v;return ()=>v}
+    if(t.t==='v'){const k=t.k;used[k]=true;return q=>q[k]}
+    if(t.t==='('){const a=expr();if(!peek()||peek().t!==')')throw Error('Falta cerrar un paréntesis.');next();return a}
+    if(t.t==='f'){const f=t.f,a=(peek()&&peek().t==='(')?atom():power();return q=>f(a(q))}
+    throw Error('Hay un «'+t.t+'» fuera de lugar.')}
+  const f=expr();
+  if(p<tk.length)throw Error(tk[p].t===')'?'Sobra un paréntesis «)».':'La ecuación tiene algo de más.');
+  return f;
+}
+function parseEq(src){
+  const parts=src.split('=');
+  if(parts.length<2)throw Error('Falta el signo =. Escribe una ecuación, por ejemplo x^2 + y^2 = 4.');
+  if(parts.length>2)throw Error('Usa un solo signo =.');
+  const used=[false,false,false],lf=parseExpr(parts[0],used),rf=parseExpr(parts[1],used);
+  const P=[0,1,2].filter(i=>used[i]);
+  if(!P.length)throw Error('La ecuación no tiene \\(x\\), \\(y\\) ni \\(z\\).');
+  if(P.length===3)throw Error('Esta ecuación usa \\(x\\), \\(y\\) y \\(z\\): no falta ninguna variable, así que no hay nada que estirar. Por ejemplo, \\(x^2+y^2+z^2=4\\) es una esfera (mira la escena «De la distancia a la esfera»).');
+  return {lf,rf,F:q=>lf(q)-rf(q),P};
+}
+
+/* ---------- Texto ---------- */
+function fmt(v){if(!Number.isFinite(v))return '—';let s=(Math.round(v*100)/100).toString();if(s==='-0')s='0';return s.replace('-','−')}
+const pt=p=>`(${p.map(fmt).join(', ')})`;
+function pretty(s){return s.replace(/\*\*/g,'^').replace(/sqrt/g,'√').replace(/\^\(?2\)?(?![0-9.])/g,'²').replace(/\^\(?3\)?(?![0-9.])/g,'³').replace(/\*/g,'·').replace(/-/g,'−').replace(/\s*=\s*/,' = ').replace(/\s+/g,' ').trim()}
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+
+/* Ecuación escrita por el usuario → LaTeX */
+const TN={sin:'\\sin',sen:'\\operatorname{sen}',cos:'\\cos',tan:'\\tan',tg:'\\operatorname{tg}',asin:'\\arcsin',arcsin:'\\arcsin',arcsen:'\\operatorname{arcsen}',acos:'\\arccos',arccos:'\\arccos',atan:'\\arctan',arctan:'\\arctan',arctg:'\\operatorname{arctg}',sinh:'\\sinh',senh:'\\operatorname{senh}',cosh:'\\cosh',tanh:'\\tanh',exp:'\\exp',ln:'\\ln',log:'\\log',pi:'\\pi'};
+function texify(src){
+  const s=src.toLowerCase().replace(/\*\*/g,'^').replace(/π/g,'pi').replace(/[·×]/g,'*').replace(/[−–]/g,'-').replace(/√/g,'sqrt').replace(/,/g,'.').replace(/²/g,'^2').replace(/³/g,'^3').replace(/í/g,'i');
+  let i=0;
+  const sp=()=>{while(i<s.length&&/\s/.test(s[i]))i++};
+  const paren=()=>{i++;const r=seq();if(s[i]===')')i++;return r};
+  const arg=()=>{sp();return s[i]==='('?paren():atom()};
+  function name(nm){
+    if(nm==='sqrt'||nm==='raiz')return '\\sqrt{'+arg()+'}';
+    if(nm==='cbrt')return '\\sqrt[3]{'+arg()+'}';
+    if(nm==='abs')return '\\left|'+arg()+'\\right|';
+    return TN[nm]?TN[nm]+' ':nm}
+  function atom(){sp();const c=s[i];if(c===undefined)return '';
+    if(c==='(')return '('+paren()+')';
+    if(/[0-9.]/.test(c)){let j=i;while(j<s.length&&/[0-9.]/.test(s[j]))j++;const t=s.slice(i,j);i=j;return t}
+    if(/[a-zñ]/.test(c)){let j=i;while(j<s.length&&/[a-zñ]/.test(s[j]))j++;const w=s.slice(i,j),nm=NAMES.find(n=>w.startsWith(n))||w[0];i+=nm.length;return name(nm)}
+    if(c==='-'){i++;return '-'+atom()}
+    i++;return c==='*'?'\\cdot ':c}
+  function seq(){let out='';
+    for(;;){sp();const c=s[i];if(c===undefined||c===')')break;
+      if(c==='^'){i++;sp();out+='^{'+(s[i]==='('?paren():atom())+'}';continue}
+      out+=atom()}
+    return out}
+  let out='';while(i<s.length){out+=seq();if(s[i]===')'){i++;out+=')'}}
+  return out}
+const ptc=p=>`(${p.map(fmt).join(',')})`;
+watchTex('msg','bigEq','pre','t1','t2','r2','r3','vAx','pwL','leg','why','pRead','extNote','gWhere','gEq','gOpts','fb');
+const norm=s=>s.toLowerCase().replace(/\s+/g,'').replace(/\*\*/g,'^').replace(/sin/g,'sen');
+
+/* ---------- Ejemplos: ecuación, en el plano, en el espacio, en la recta ---------- */
+const PRE=[
+  ['x^2 + y^2 = 4','circunferencia de centro \\((0,0)\\) y radio \\(2\\)','cilindro circular de radio \\(2\\), con eje \\(z\\)'],
+  ['y = x','recta que pasa por el origen','plano vertical que contiene al eje \\(z\\)'],
+  ['y = x^2','parábola','cilindro parabólico: la parábola repetida a lo largo del eje \\(z\\)'],
+  ['z = y^2','parábola en el plano \\(yz\\)','cilindro parabólico: la parábola repetida a lo largo del eje \\(x\\)'],
+  ['x^2 + z^2 = 1','circunferencia de radio \\(1\\) en el plano \\(xz\\)','cilindro circular de radio \\(1\\), con eje \\(y\\)'],
+  ['x^2/4 + y^2 = 1','elipse','cilindro elíptico con eje \\(z\\)'],
+  ['x^2 - y^2 = 1','hipérbola (dos ramas)','cilindro hiperbólico (dos hojas)'],
+  ['y = sen(x)','sinusoide','superficie ondulada, como una lámina de zinc'],
+  ['x + y = 3','recta','plano vertical, paralelo al eje \\(z\\)'],
+  ['x = 2','recta vertical \\(x=2\\)','plano paralelo al plano \\(yz\\)','el punto \\(2\\)'],
+  ['z = 3','recta horizontal \\(z=3\\) en el plano \\(xz\\)','plano horizontal a altura \\(3\\)','el punto \\(3\\)'],
+  ['x^2 = 4','dos rectas verticales, \\(x=-2\\) y \\(x=2\\)','dos planos paralelos al plano \\(yz\\)','dos puntos, \\(-2\\) y \\(2\\)']
+];
+
+/* ---------- Curvas implícitas (cuadrados que marchan) ---------- */
+function contour(f,N){
+  const h=2*L/N,o=1.37e-4,U=i=>-L+i*h+o,Vv=j=>-L+j*h+o*.71,val=[];
+  for(let i=0;i<=N;i++){val[i]=[];for(let j=0;j<=N;j++){let t=f(U(i),Vv(j));if(t===0)t=1e-12;val[i][j]=Number.isFinite(t)?t:NaN}}
+  const P={},adj={};
+  function ep(k,ua,va,fa,ub,vb,fb){if(k in P)return P[k];const s=fa/(fa-fb),u=ua+(ub-ua)*s,v=va+(vb-va)*s,fm=f(u,v);
+    P[k]=(Number.isFinite(fm)&&Math.abs(fm)<.5*Math.max(Math.abs(fa),Math.abs(fb)))?[u,v]:null;return P[k]}
+  const link=(a,b)=>{if(!P[a]||!P[b])return;(adj[a]=adj[a]||[]).push(b);(adj[b]=adj[b]||[]).push(a)};
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++){
+    const a=val[i][j],b=val[i+1][j],c=val[i+1][j+1],d=val[i][j+1];
+    if([a,b,c,d].some(isNaN))continue;
+    const E=[];
+    if(a*b<0){const k='h'+i+'_'+j;ep(k,U(i),Vv(j),a,U(i+1),Vv(j),b);E[0]=k}
+    if(b*c<0){const k='v'+(i+1)+'_'+j;ep(k,U(i+1),Vv(j),b,U(i+1),Vv(j+1),c);E[1]=k}
+    if(d*c<0){const k='h'+i+'_'+(j+1);ep(k,U(i),Vv(j+1),d,U(i+1),Vv(j+1),c);E[2]=k}
+    if(a*d<0){const k='v'+i+'_'+j;ep(k,U(i),Vv(j),a,U(i),Vv(j+1),d);E[3]=k}
+    const n=E.filter(Boolean);
+    if(n.length===2)link(n[0],n[1]);
+    else if(n.length===4){const m=f(U(i)+h/2,Vv(j)+h/2);if(m*a>0){link(E[0],E[1]);link(E[2],E[3])}else{link(E[3],E[0]);link(E[1],E[2])}}
+  }
+  const seen=new Set(),lines=[];
+  const walk=s=>{const line=[P[s]];seen.add(s);let prev=null,cur=s;
+    for(;;){const nx=adj[cur].find(n=>n!==prev&&!seen.has(n));
+      if(!nx){if(line.length>2&&adj[cur].includes(s))line.push(P[s]);break}
+      line.push(P[nx]);seen.add(nx);prev=cur;cur=nx}
+    if(line.length>1)lines.push(line)};
+  for(const k in adj)if(adj[k].length===1&&!seen.has(k))walk(k);
+  for(const k in adj)if(!seen.has(k))walk(k);
+  return lines;
+}
+function roots1(g){
+  const N=800,h=2*L/N,o=1.37e-4,r=[];let pa=g(-L+o);
+  for(let i=1;i<=N;i++){const a=-L+(i-1)*h+o,b=a+h,fb=g(b);
+    if(Number.isFinite(pa)&&Number.isFinite(fb)&&pa*fb<=0){let lo=a,hi=b,fl=pa;for(let k=0;k<50;k++){const m=(lo+hi)/2,fm=g(m);if(fm*fl<=0)hi=m;else{lo=m;fl=fm}}
+      const x=(lo+hi)/2;if(Math.abs(g(x))<1e-6*(1+Math.abs(pa)+Math.abs(fb)))r.push(x)}
+    pa=fb}
+  return r;
+}
+
+/* ---------- Estado ---------- */
+let E=null,ext=1,anim=null,spin=null,pAnim=null;
+const V={az:-2.25,el:0.42,zoom:1,p:1};
+const ids=['oSurf','oCop','oRul','oPl','oPr','oAx','oGrid'];
+const on=id=>$(id).checked;
+
+function build(src){
+  const q=parseEq(src),P=q.P;
+  let iu,iv;
+  if(P.length===2){[iu,iv]=P}else{const k=P[0];if(k===2){iu=0;iv=2}else{iu=0;iv=1}}
+  const iw=3-iu-iv;
+  const f2=(u,v)=>{const a=[0,0,0];a[iu]=u;a[iv]=v;return q.F(a)};
+  const fine=contour(f2,200),coarse=contour(f2,48);
+  // longitudes para el punto de prueba
+  let tot=0;const segs=[];
+  for(const ln of fine)for(let i=1;i<ln.length;i++){const d=Math.hypot(ln[i][0]-ln[i-1][0],ln[i][1]-ln[i-1][1]);segs.push([ln[i-1],ln[i],tot,d]);tot+=d}
+  // rectas guía: una cada 0.6 de largo
+  const rul=[];for(const ln of fine){let acc=0;for(let i=1;i<ln.length;i++){acc+=Math.hypot(ln[i][0]-ln[i-1][0],ln[i][1]-ln[i-1][1]);if(acc>=.6){rul.push(ln[i]);acc=0}}if(ln.length)rul.push(ln[0])}
+  let roots=[];if(P.length===1){const k=P[0];roots=roots1(t=>{const a=[0,0,0];a[k]=t;return q.F(a)})}
+  const key=norm(src),pre=PRE.find(p=>norm(p[0])===key);
+  return {src,...q,iu,iv,iw,fine,coarse,segs,tot,rul,roots,pre};
+}
+function setEq(src,keepExt){
+  let e;try{e=build(src)}catch(err){$('msg').textContent=err.message;return false}
+  E=e;$('msg').textContent=E.fine.length?'':'No encontré puntos que cumplan la ecuación entre \\(-4\\) y \\(4\\). Prueba otra ecuación o cambia los números.';
+  $('eq').value=src;if(!keepExt)ext=1;stopAnim();labels();save();redraw();return true;
+}
+
+/* ---------- Colores ---------- */
+let K={};
+function readColors(){for(const k of ['ink','mute','line','card','bg','cx','cy','cz','acc','sf']){const s=document.createElement('span');s.style.color=`var(--${k})`;s.style.display='none';document.body.appendChild(s);K[k]=getComputedStyle(s).color;s.remove()}}
+function A(col,al){const m=col.match(/[\d.]+/g);return m?`rgba(${m[0]},${m[1]},${m[2]},${al})`:col}
+const AXC=i=>K['c'+VN[i]];
+
+/* ---------- Plano 2D ---------- */
+const c2=$('c2'),g2=c2.getContext('2d');
+function fit(cv,g){const dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);return [W,H]}
+function arrow(g,x0,y0,x1,y1,col,w){g.strokeStyle=col;g.fillStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();const a=Math.atan2(y1-y0,x1-x0);g.beginPath();g.moveTo(x1,y1);g.lineTo(x1-11*Math.cos(a-.38),y1-11*Math.sin(a-.38));g.lineTo(x1-11*Math.cos(a+.38),y1-11*Math.sin(a+.38));g.closePath();g.fill()}
+function probe(){ // punto de prueba sobre la curva, en (u, v)
+  if(!E||!E.segs.length)return null;
+  const t=+$('pt').value/1000*E.tot;
+  for(const [a,b,s,d] of E.segs)if(t<=s+d||b===E.segs[E.segs.length-1][1]){const u=d?Math.min(1,Math.max(0,(t-s)/d)):0;return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]}
+  return null;
+}
+function draw2(){
+  const [W,H]=fit(c2,g2),g=g2;if(!E)return;
+  const s=Math.min(W,H)/(2*L+1.6),cx=W/2,cy=H/2,X=u=>cx+u*s,Y=v=>cy-v*s;
+  const cu=AXC(E.iu),cv_=AXC(E.iv);
+  if(on('oGrid')){g.strokeStyle=A(K.mute,.18);g.lineWidth=1;g.beginPath();for(let k=-L;k<=L;k++){g.moveTo(X(k),Y(-L));g.lineTo(X(k),Y(L));g.moveTo(X(-L),Y(k));g.lineTo(X(L),Y(k))}g.stroke()}
+  arrow(g,X(-L-.3),Y(0),X(L+.6),Y(0),cu,2);arrow(g,X(0),Y(-L-.3),X(0),Y(L+.6),cv_,2);
+  g.font='italic 700 18px "Instrument Sans",sans-serif';g.fillStyle=cu;g.fillText(VN[E.iu],X(L+.6)-12,Y(0)-10);g.fillStyle=cv_;g.fillText(VN[E.iv],X(0)+10,Y(L+.6)+8);
+  g.font='12px "Instrument Sans",sans-serif';
+  for(let k=-L;k<=L;k++){if(!k)continue;g.fillStyle=cu;g.fillRect(X(k)-1,Y(0)-3,2,6);g.fillText(fmt(k),X(k)-(k<0?8:4),Y(0)+16);g.fillStyle=cv_;g.fillRect(X(0)-3,Y(k)-1,6,2);g.fillText(fmt(k),X(0)-(k<0?24:16),Y(k)+4)}
+  g.strokeStyle=K.acc;g.lineWidth=3.5;g.lineJoin='round';g.lineCap='round';
+  for(const ln of E.fine){g.beginPath();ln.forEach((p,i)=>i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1])));g.stroke()}
+  const pr=on('oPr')&&probe();
+  if(pr){g.beginPath();g.arc(X(pr[0]),Y(pr[1]),7,0,7);g.fillStyle=K.ink;g.fill();g.strokeStyle=K.bg;g.lineWidth=2.2;g.stroke();
+    const lab='P '+pt(pr);g.font='600 14px "Instrument Sans",sans-serif';const w=g.measureText(lab).width,x=Math.min(X(pr[0])+10,W-w-6),y=Math.max(Y(pr[1])-10,18);
+    g.fillStyle=A(K.card,.85);g.fillRect(x-3,y-14,w+6,19);g.fillStyle=K.ink;g.fillText(lab,x,y)}
+}
+
+/* ---------- Recta numérica ---------- */
+const c1=$('c1'),g1=c1.getContext('2d');
+function draw1(){
+  if(!E||E.P.length!==1)return;const [W,H]=fit(c1,g1),g=g1,k=E.P[0],col=AXC(k);
+  const s=(W-40)/(2*L+.6),X=t=>W/2+t*s,y=H/2+4;
+  arrow(g,X(-L-.3),y,X(L+.3),y,col,2);
+  g.font='12px "Instrument Sans",sans-serif';g.fillStyle=col;for(let t=-L;t<=L;t++){g.fillRect(X(t)-1,y-4,2,8);g.fillText(fmt(t),X(t)-(t<0?8:3),y+18)}
+  g.font='italic 700 18px "Instrument Sans",sans-serif';g.fillText(VN[k],X(L+.3)-6,y-10);
+  g.font='700 14px "Instrument Sans",sans-serif';
+  for(const r of E.roots){g.beginPath();g.arc(X(r),y,7,0,7);g.fillStyle=K.acc;g.fill();g.fillText(VN[k]+' = '+fmt(r),X(r)-20,y-14)}
+}
+
+/* ---------- Espacio 3D ---------- */
+const c3=$('c3'),g=c3.getContext('2d');let S,CX,CY,W3,H3;
+let ca,sa,ce,se;
+function proj(x,y,z){
+  const X=x/L,Y=y/L,Z=z/L;
+  const x1=X*ca-Y*sa,y1=X*sa+Y*ca,sy=Z*ce+y1*se,dd=y1*ce-Z*se,k=6/(6+dd*V.p);
+  return [CX+x1*S*k,CY-sy*S*k,dd];
+}
+const P3=(u,v,w)=>{const a=[0,0,0];a[E.iu]=u;a[E.iv]=v;a[E.iw]=w;return a};
+function seg(P,Q,col,w=1.4,dash){const p=proj(...P),q=proj(...Q);g.strokeStyle=col;g.lineWidth=w;g.setLineDash(dash||[]);g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke();g.setLineDash([]);return [p,q]}
+function dot(P,r,fill,ring){const p=proj(...P);g.beginPath();g.arc(p[0],p[1],r,0,7);g.fillStyle=fill;g.fill();if(ring){g.strokeStyle=ring;g.lineWidth=2.2;g.stroke()}return p}
+function text(P,s,col,font,dx=8,dy=-8,bg){const p=proj(...P);g.font=font||'600 14px "Instrument Sans",sans-serif';const w=g.measureText(s).width;
+  const x=Math.min(Math.max(p[0]+dx,4),W3-w-4),y=Math.min(Math.max(p[1]+dy,16),H3-6);
+  if(bg){g.fillStyle=A(K.card,.85);g.fillRect(x-3,y-14,w+6,19)}g.fillStyle=col;g.fillText(s,x,y)}
+function arrowHead(p,q,col){const a=Math.atan2(q[1]-p[1],q[0]-p[0]);g.fillStyle=col;g.beginPath();g.moveTo(q[0],q[1]);g.lineTo(q[0]-11*Math.cos(a-.38),q[1]-11*Math.sin(a-.38));g.lineTo(q[0]-11*Math.cos(a+.38),q[1]-11*Math.sin(a+.38));g.closePath();g.fill()}
+// curva a la altura w: atrás tenue, adelante marcada
+function curveAt(lines,w,col,wd,aF,aB){
+  const d0=proj(0,0,0)[2],back=new Path2D(),front=new Path2D();
+  for(const ln of lines)for(let i=1;i<ln.length;i++){const P=P3(ln[i-1][0],ln[i-1][1],w),Q=P3(ln[i][0],ln[i][1],w),p=proj(...P),q=proj(...Q),pa=(p[2]+q[2])/2>d0?back:front;pa.moveTo(p[0],p[1]);pa.lineTo(q[0],q[1])}
+  g.lineCap='round';g.lineJoin='round';g.lineWidth=wd;g.strokeStyle=A(col,aB);g.stroke(back);g.strokeStyle=A(col,aF);g.stroke(front);
+}
+function draw3(){
+  [W3,H3]=fit(c3,g);if(!E)return;
+  S=Math.min(W3,H3)*.3*V.zoom;CX=W3/2;CY=H3/2+H3*.03;
+  ca=Math.cos(V.az);sa=Math.sin(V.az);ce=Math.cos(V.el);se=Math.sin(V.el);
+  const {iu,iv,iw}=E,e=ext*L,wc=AXC(iw);
+  // plano de la curva (w = 0)
+  if(on('oPl')){g.beginPath();[[-L,-L],[L,-L],[L,L],[-L,L]].forEach((c,i)=>{const p=proj(...P3(c[0],c[1],0));i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])});g.closePath();g.fillStyle=A(wc,.07);g.fill();g.strokeStyle=A(wc,.4);g.lineWidth=1.2;g.stroke();
+    if(on('oGrid'))for(let k=-L;k<=L;k++){seg(P3(k,-L,0),P3(k,L,0),A(wc,.13),1);seg(P3(-L,k,0),P3(L,k,0),A(wc,.13),1)}}
+  // ejes
+  if(on('oAx'))for(let i=0;i<3;i++){const col=AXC(i),v=t=>{const q=[0,0,0];q[i]=t;return q},free=i===iw;
+    seg(v(-L),v(0),A(col,.7),free?2.4:1.5,[6,5]);const [p,q]=seg(v(0),v(L+.9),col,free?3.2:2);arrowHead(p,q,col);
+    if(!(free&&V.p===0))text(v(L+.9),VN[i]+(free?' libre':''),col,'italic 700 18px "Instrument Sans",sans-serif',6,4);
+    g.font='12px "Instrument Sans",sans-serif';
+    for(let t=-L;t<=L;t++){if(!t)continue;const p=proj(...v(t));g.fillStyle=col;g.beginPath();g.arc(p[0],p[1],2,0,7);g.fill();if(t===1||Math.abs(t)===L)g.fillText(fmt(t),p[0]+(i===2?7:-4),p[1]+(i===2?4:15))}
+    dot([0,0,0],3,K.ink);text([0,0,0],'O',K.ink,null,-16,16)}
+  // superficie: cuadriláteros ordenados de atrás hacia adelante
+  if(on('oSurf')&&e>1e-3){
+    const cuts=[-e];for(let k=Math.ceil((-e+1e-9)/.5)*.5;k<e-1e-9;k+=.5)cuts.push(k);cuts.push(e);
+    const vd=[-sa*ce,-ca*ce,se],Wd=[0,0,0],Q=[];Wd[iw]=1;
+    const base=K.sf.match(/[\d.]+/g).map(Number);
+    for(const ln of E.coarse)for(let i=1;i<ln.length;i++){const a=ln[i-1],b=ln[i];
+      const T=P3(b[0]-a[0],b[1]-a[1],0),n=[T[1]*Wd[2]-T[2]*Wd[1],T[2]*Wd[0]-T[0]*Wd[2],T[0]*Wd[1]-T[1]*Wd[0]],nn=Math.hypot(...n)||1;
+      const br=Math.abs(n[0]*vd[0]+n[1]*vd[1]+n[2]*vd[2])/nn,col=`rgba(${base.map(c=>Math.min(255,Math.round(c*(.55+.6*br)))).join(',')},.5)`;
+      for(let j=1;j<cuts.length;j++){const ps=[P3(a[0],a[1],cuts[j-1]),P3(b[0],b[1],cuts[j-1]),P3(b[0],b[1],cuts[j]),P3(a[0],a[1],cuts[j])].map(P=>proj(...P));
+        Q.push([ps,(ps[0][2]+ps[1][2]+ps[2][2]+ps[3][2])/4,col])}}
+    Q.sort((x,y)=>y[1]-x[1]);
+    for(const [ps,,col] of Q){g.beginPath();g.moveTo(ps[0][0],ps[0][1]);for(let k=1;k<4;k++)g.lineTo(ps[k][0],ps[k][1]);g.closePath();g.fillStyle=col;g.fill()}
+  }
+  // rectas paralelas al eje libre
+  if(on('oRul')&&e>1e-3){const d0=proj(0,0,0)[2];for(const r of E.rul){const P=P3(r[0],r[1],-e),Qp=P3(r[0],r[1],e),m=proj(...P3(r[0],r[1],0))[2];seg(P,Qp,A(K.sf,m>d0?.35:.85),1.4)}}
+  // copias de la curva en valores enteros de w
+  if(on('oCop'))for(let k=-L;k<=L;k++){if(!k||Math.abs(k)>e+1e-9)continue;curveAt(E.coarse,k,K.sf,1.6,.95,.4)}
+  // bordes que avanzan durante la animación
+  if(e>1e-3&&e<L-1e-6){curveAt(E.coarse,e,K.acc,2.2,.9,.45);curveAt(E.coarse,-e,K.acc,2.2,.9,.45)}
+  // curva original, en el plano w = 0
+  curveAt(E.fine,0,K.acc,4,1,.6);
+  // punto de prueba
+  const pr=on('oPr')&&probe();
+  if(pr){const w=+$('pw').value,B=P3(pr[0],pr[1],0),P=P3(pr[0],pr[1],w);
+    seg(P3(pr[0],pr[1],-L),P3(pr[0],pr[1],L),A(K.ink,.55),1.6,[7,5]);
+    dot(B,5,K.acc,K.bg);seg(B,P,K.ink,2.6);dot(P,7,K.ink,K.bg);
+    text(P,'P '+pt(P),K.ink,'600 14px "Instrument Sans",sans-serif',12,-10,true)}
+}
+
+/* ---------- Lecturas y explicación ---------- */
+function labels(){
+  const {iu,iv,iw,P,pre}=E,pl=VN[iu]+VN[iv],w=VN[iw];
+  $('bigEq').innerHTML=esc(TM(texify(E.src)))+'<small>La misma ecuación, leída en dos lugares</small>';
+  $('t2').textContent='Plano '+TM(pl);
+  $('lineBox').hidden=P.length!==1;
+  if(P.length===1)$('t1').textContent='Recta '+TM(VN[P[0]]);
+  const nR=E.roots.length,nr=['ningún','un','dos','tres','cuatro'][nR]||nR;
+  let n1='',n2,n3;
+  if(pre){n2=pre[1];n3=pre[2];n1=pre[3]||''}
+  else if(P.length===1){n1=nR===1?'un punto':nr+' puntos';n2=nR===1?'una recta':nr+' rectas';n3=nR===1?'un plano':nr+' planos'}
+  else{n2='una curva';n3=`superficie cilíndrica: la curva repetida a lo largo del eje ${TM(w)}`}
+  $('r2').innerHTML=(P.length===1?`<p><b>En la recta ${TM(VN[P[0]])}:</b> <span>${n1}</span></p>`:'')+`<p><b>En el plano ${TM(pl)}:</b> <span>${n2}</span></p>`;
+  $('r3').innerHTML=`<p><b>En el espacio \\(xyz\\):</b> <span>${n3}</span></p>`;
+  $('vAx').textContent='Mirar por el eje '+TM(w);
+  $('pwL').textContent='Valor de '+TM(w);
+  $('leg').innerHTML=`<span><i class="sw" style="background:var(--acc)"></i>la curva, en el plano ${TM(w+'=0')}</span><span><i class="sw" style="background:var(--sf)"></i>sus copias en otros valores de ${TM(w)}</span>`;
+  const v=VN[P[0]];
+  if(P.length===2)$('why').innerHTML=`<p><b>¿Por qué cambia?</b> La ecuación solo habla de ${TM(VN[iu])} y ${TM(VN[iv])}. En el plano ${TM(pl)} eso alcanza para dibujar una curva.</p><p>En el espacio aparece una tercera coordenada, ${TM(w)}, que la ecuación no menciona: ${TM(w)} <b>puede valer cualquier número</b>. Si un punto ${TM(`(${VN[iu]},${VN[iv]})`)} cumple la ecuación, también la cumplen todos los puntos ${TM('('+['x','y','z'].map(c=>c===w?'\\mathbf{'+w+'}':c).join(',')+')')} que están encima y debajo de él. Cada punto de la curva se convierte en una recta paralela al eje ${TM(w)}, y la curva se estira a lo largo de ese eje.</p>`;
+  else{const o=[0,1,2].filter(i=>i!==P[0]).map(i=>VN[i]);
+    $('why').innerHTML=`<p><b>¿Por qué cambia?</b> La ecuación solo habla de ${TM(v)}. En la recta numérica eso da ${nR===1?'un punto':'puntos sueltos'}.</p><p>En el plano ${TM(pl)} aparece ${TM(VN[iv===P[0]?iu:iv])}, que queda libre: cada punto se vuelve una recta. En el espacio quedan libres ${TM(o[0])} y ${TM(o[1])}: cada recta se estira a lo largo del eje ${TM(w)} y se vuelve un plano.</p>`}
+}
+function pRead(){
+  const pr=probe();
+  if(!pr){put('pRead','<p class="note">No hay curva para poner el punto.</p>');return}
+  const w=+$('pw').value,P=P3(pr[0],pr[1],w),l=E.lf(P),r=E.rf(P),ok=Math.abs(l-r)<.02;
+  const free=[0,1,2].filter(i=>!E.P.includes(i)).map(i=>VN[i]);
+  put('pRead',`<p>${TM('P='+ptc(P))}</p><p>Lado izquierdo ${TM('\\approx '+fmt(l))}, lado derecho ${TM('\\approx '+fmt(r))}: <span class="ok">${ok?'\\(P\\) cumple la ecuación.':'no cumple.'}</span></p><p class="note">${free.map(TM).join(' y ')} no ${free.length>1?'aparecen':'aparece'} en la ecuación: mueve «Valor de ${TM(VN[E.iw])}» y el resultado no cambia. La recta punteada son todos los puntos con el mismo ${TM(`(${VN[E.iu]},${VN[E.iv]})`)}.</p>`);
+  $('pwT').textContent=fmt(w);
+}
+function extRead(){
+  $('ext').value=Math.round(ext*100);$('extT').textContent=Math.round(ext*100)+'%';
+  const w=VN[E.iw];
+  put('extNote',ext<1e-3?`Solo la curva, en el plano ${TM(w+'=0')}.`:`La curva se repite para ${TM(w)} entre ${TM(fmt(-ext*L))} y ${TM(fmt(ext*L))}. En la ecuación ${TM(w)} no tiene límites: la superficie sigue sin fin; aquí se corta en \\(\\pm 4\\).`);
+}
+let queued=false;
+function redraw(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;if(!E)return;draw1();draw2();draw3();pRead();extRead()})}
+
+/* ---------- Ecuación y ejemplos ---------- */
+$('pre').innerHTML=PRE.map((p,i)=>`<button type="button" data-i="${i}">${TM(texify(p[0]))}</button>`).join('');
+$('pre').onclick=e=>{const b=e.target.closest('button');if(!b)return;setEq(PRE[+b.dataset.i][0]);play()};
+$('draw').onclick=()=>{if(setEq($('eq').value.trim()))play()};
+$('eq').onkeydown=e=>{if(e.key==='Enter')$('draw').click()};
+
+/* ---------- Animación de estirado ---------- */
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function stopAnim(){if(anim){cancelAnimationFrame(anim);anim=null}$('pause').textContent='Pausa'}
+function run(){stopAnim();$('pause').textContent='Pausa';let t0=performance.now();
+  const f=now=>{const dt=Math.min(now-t0,100)/1000;t0=now;ext=Math.min(1,ext+dt*.035*(+$('vel').value));redraw();if(ext<1)anim=requestAnimationFrame(f);else anim=null};anim=requestAnimationFrame(f)}
+function play(){if(reduce){ext=1;redraw();return}ext=0;run()}
+$('play').onclick=()=>{stopSpin();play()};
+$('pause').onclick=()=>{if(anim){stopAnim();$('pause').textContent='Seguir'}else if(ext<1)run()};
+$('ext').oninput=e=>{stopAnim();ext=+e.target.value/100;redraw()};
+function showVel(){$('velT').textContent=$('vel').value+' de 10'}
+$('vel').oninput=showVel;showVel();
+
+/* ---------- Punto de prueba ---------- */
+$('pt').oninput=redraw;$('pw').oninput=()=>{stopPMove();redraw()};
+function stopPMove(){if(pAnim){cancelAnimationFrame(pAnim);pAnim=null;$('pMove').textContent='Mover arriba y abajo'}}
+$('pMove').onclick=()=>{if(pAnim){stopPMove();return}$('pMove').textContent='Detener';$('oPr').checked=true;const t0=performance.now();
+  const f=now=>{$('pw').value=(3.8*Math.sin((now-t0)/900)).toFixed(1);redraw();pAnim=requestAnimationFrame(f)};pAnim=requestAnimationFrame(f)};
+for(const id of ids)$(id).onchange=()=>{save();redraw()};
+
+/* ---------- Vista: girar y acercar ---------- */
+let drag=null;
+c3.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];c3.setPointerCapture(e.pointerId);stopSpin();V.p=1});
+c3.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag[0],dy=e.clientY-drag[1];drag=[e.clientX,e.clientY];
+  V.az-=dx*.01;V.el=Math.max(-1.55,Math.min(1.55,V.el+dy*.01));redraw()});
+const up=()=>{drag=null};c3.addEventListener('pointerup',up);c3.addEventListener('pointercancel',up);
+c3.addEventListener('wheel',e=>{e.preventDefault();V.zoom=Math.max(.5,Math.min(3,V.zoom*Math.exp(-e.deltaY*.0015)));redraw()},{passive:false});
+const view=(az,el,p=1)=>{stopSpin();V.az=az;V.el=el;V.p=p;redraw()};
+$('v0').onclick=()=>{V.zoom=1;view(-2.25,.42)};
+$('vT').onclick=()=>view(0,1.55);
+$('vAx').onclick=()=>{const w=E.iw;if(w===2)view(0,Math.PI/2,0);else if(w===0)view(-Math.PI/2,0,0);else view(0,0,0)};
+$('zIn').onclick=()=>{V.zoom=Math.min(3,V.zoom*1.2);redraw()};
+$('zOut').onclick=()=>{V.zoom=Math.max(.5,V.zoom/1.2);redraw()};
+function stopSpin(){if(spin){cancelAnimationFrame(spin);spin=null;$('rot').textContent='Girar sola'}}
+$('rot').onclick=()=>{if(spin){stopSpin();return}V.p=1;$('rot').textContent='Detener giro';let t0=performance.now();
+  const f=now=>{V.az-=(now-t0)*.0004;t0=now;redraw();spin=requestAnimationFrame(f)};spin=requestAnimationFrame(f)};
+
+/* ---------- Adivina qué es ---------- */
+const GQ=[
+  {eq:'x^2 + y^2 = 4',w:'el espacio \\(xyz\\)',o:['Circunferencia','Cilindro circular','Esfera','Disco'],a:1,f:{0:'Esa es la lectura <b>en el plano \\(xy\\)</b>. En el espacio falta \\(z\\), así que \\(z\\) queda libre y la circunferencia se repite a toda altura: un cilindro.',2:'Para una esfera tendría que aparecer \\(z^2\\), como en \\(x^2+y^2+z^2=4\\).',3:'El disco es \\(x^2+y^2\\le 4\\) (con desigualdad). Con \\(=\\) solo es el borde.'}},
+  {eq:'x^2 + y^2 = 4',w:'el plano \\(xy\\)',o:['Circunferencia','Cilindro circular','Esfera','Disco'],a:0,f:{1:'En el plano \\(xy\\) no existe \\(z\\): no hay hacia dónde estirar. Es una circunferencia.',3:'Con \\(=\\) son solo los puntos a distancia \\(2\\) del origen: el borde, no el disco.'}},
+  {eq:'y = x',w:'el espacio \\(xyz\\)',o:['Recta','Plano','Dos rectas','Cilindro circular'],a:1,f:{0:'Esa es la lectura <b>en el plano \\(xy\\)</b>. En el espacio \\(z\\) queda libre: la recta se estira hacia arriba y abajo y forma un plano vertical.'}},
+  {eq:'x = 2',w:'la recta \\(x\\)',o:['Un punto','Una recta','Un plano','Dos puntos'],a:0,f:{1:'Una recta aparece en el plano, donde \\(y\\) queda libre. En la recta numérica solo está el número \\(2\\).',2:'Un plano aparece en el espacio. En la recta numérica solo está el número \\(2\\).'}},
+  {eq:'x = 2',w:'el plano \\(xy\\)',o:['Un punto','Una recta vertical','Un plano','Una recta horizontal'],a:1,f:{0:'Un punto es la lectura <b>en la recta numérica</b>. En el plano, \\(y\\) queda libre: \\((2,y)\\) para todo \\(y\\).',3:'Fíjate: \\(x\\) vale siempre \\(2\\) y \\(y\\) cambia. Eso es una recta vertical.'}},
+  {eq:'x = 2',w:'el espacio \\(xyz\\)',o:['Un punto','Una recta','Un plano paralelo al plano \\(yz\\)','Un plano paralelo al plano \\(xy\\)'],a:2,f:{1:'Esa es la lectura <b>en el plano \\(xy\\)</b>. En el espacio \\(y\\) y \\(z\\) quedan libres: un plano.',0:'En el espacio \\(x=2\\) no fija \\(y\\) ni \\(z\\). Quedan libres las dos.',3:'El plano paralelo al plano \\(xy\\) sería \\(z=\\) constante.'}},
+  {eq:'z = y^2',w:'el espacio \\(xyz\\)',o:['Parábola','Cilindro parabólico','Paraboloide','Plano'],a:1,f:{0:'Esa es la lectura <b>en el plano \\(yz\\)</b>. En el espacio falta \\(x\\): la parábola se repite a lo largo del eje \\(x\\).',2:'El paraboloide \\(z=x^2+y^2\\) usa las tres variables. Aquí falta \\(x\\).'}},
+  {eq:'x^2 + z^2 = 1',w:'el espacio \\(xyz\\)',o:['Circunferencia','Cilindro con eje \\(z\\)','Cilindro con eje \\(y\\)','Esfera'],a:2,f:{0:'Esa es la lectura <b>en el plano \\(xz\\)</b>. En el espacio \\(y\\) queda libre.',1:'Mira qué variable falta: es \\(y\\), no \\(z\\). El cilindro se estira a lo largo del eje \\(y\\).',3:'Para una esfera tendría que aparecer \\(y^2\\).'}},
+  {eq:'x^2 + y^2 + z^2 = 4',w:'el espacio \\(xyz\\)',o:['Cilindro circular','Esfera','Circunferencia','Plano'],a:1,f:{0:'Aquí no falta ninguna variable: \\(z\\) sí aparece, así que no queda libre. Es la esfera de radio \\(2\\).'},noShow:true},
+  {eq:'y = 2',w:'el espacio \\(xyz\\)',o:['Una recta horizontal','Un plano paralelo al plano \\(xz\\)','Un plano paralelo al plano \\(xy\\)','Un punto'],a:1,f:{0:'Esa es la lectura <b>en el plano \\(xy\\)</b>. En el espacio \\(x\\) y \\(z\\) quedan libres.',2:'El plano paralelo al plano \\(xy\\) es \\(z=\\) constante. Aquí lo fijo es \\(y\\).'}},
+  {eq:'x^2 = 4',w:'el plano \\(xy\\)',o:['Dos puntos','Dos rectas verticales','Dos planos','Una parábola'],a:1,f:{0:'Dos puntos es la lectura <b>en la recta numérica</b>. En el plano \\(y\\) queda libre.',2:'Dos planos es la lectura <b>en el espacio</b>.',3:'\\(y=x^2\\) sería una parábola. Aquí no aparece \\(y\\): \\(x^2=4\\) da \\(x=2\\) o \\(x=-2\\).'}},
+  {eq:'y = x^2',w:'el espacio \\(xyz\\)',o:['Parábola','Paraboloide','Cilindro parabólico','Plano'],a:2,f:{0:'Esa es la lectura <b>en el plano \\(xy\\)</b>. En el espacio falta \\(z\\): la parábola se repite a toda altura.',1:'El paraboloide necesita las tres variables, como \\(z=x^2+y^2\\).'}},
+  {eq:'x + y = 3',w:'el espacio \\(xyz\\)',o:['Recta','Plano vertical','Plano horizontal','Dos rectas'],a:1,f:{0:'Esa es la lectura <b>en el plano \\(xy\\)</b>. En el espacio \\(z\\) queda libre: se forma un plano vertical.',2:'Un plano horizontal sería \\(z=\\) constante.'}}
+];
+let gOrder=[],gi=-1,gDone=false,hits=0,tries=0;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function gNext(){if(!gOrder.length)gOrder=shuffle(GQ.map((_,i)=>i));gi=gOrder.shift();gDone=false;const q=GQ[gi];
+  $('gWhere').innerHTML=`¿Qué figura es, en <b>${q.w}</b>?`;$('gEq').textContent=TM(texify(q.eq));
+  $('gOpts').innerHTML=q.o.map((o,i)=>`<button type="button" data-i="${i}">${o}</button>`).join('');
+  $('fb').textContent='';$('gShow').disabled=true}
+$('gOpts').onclick=e=>{const b=e.target.closest('button');if(!b||gDone)return;const q=GQ[gi],i=+b.dataset.i;tries++;
+  if(i===q.a){hits++;gDone=true;b.classList.add('good');$('fb').innerHTML=`<b class="g">¡Correcto!</b> Pulsa «Ver en la escena» para mirarla en el plano y en el espacio.`}
+  else{b.classList.add('bad');b.disabled=true;$('fb').innerHTML=`<b>No.</b> ${q.f[i]||'Revisa qué variables aparecen y dónde se lee la ecuación.'} Intenta de nuevo.`}
+  if(gDone){$('gShow').disabled=!!q.noShow;if(q.noShow)$('fb').innerHTML+=' Esta no se dibuja aquí porque usa las tres variables.'}
+  $('score').textContent=`Respuestas correctas: ${hits} de ${tries} intentos.`};
+$('gNext').onclick=gNext;
+$('gShow').onclick=()=>{const q=GQ[gi];if(q.noShow)return;setEq(q.eq);play();$('bigEq').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})};
+
+/* ---------- Guardar ---------- */
+function save(){try{localStorage.setItem('dosLecturas',JSON.stringify({eq:E?E.src:'',o:Object.fromEntries(ids.map(id=>[id,on(id)]))}))}catch(e){}}
+let start='x^2 + y^2 = 4';
+try{const s=JSON.parse(localStorage.getItem('dosLecturas')||'null');if(s){if(typeof s.eq==='string'&&s.eq)start=s.eq;for(const id of ids)if(s.o&&id in s.o)$(id).checked=!!s.o[id]}}catch(e){}
+
+/* ---------- Tema y tamaño ---------- */
+readColors();
+new MutationObserver(()=>{readColors();redraw()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{readColors();redraw()});
+const ro=new ResizeObserver(redraw);ro.observe(c3);ro.observe(c2);ro.observe(c1);
+document.fonts&&document.fonts.ready.then(redraw);
+if(!setEq(start))setEq('x^2 + y^2 = 4');
+gNext();
+}
+</script>
+</body>
+</html>

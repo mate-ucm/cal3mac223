@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gráfico punto a punto</title>
+<meta name="claude:search" content="Escena interactiva de cálculo en varias variables: se mueve un punto (a,b) en un dominio rectangular o circular y su imagen (a,b,f(a,b)) queda marcada en una vista 3D que se puede girar, hasta formar el gráfico de z = f(x,y). Incluye funciones de ejemplo, barrido automático y puntos al azar con velocidad regulable, y superficie en malla. Similar a una actividad de GeoGebra 3D para clases.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Sofia+Sans+Condensed:wght@800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1a1e);--ink:light-dark(#10191c,#f2f6f7);--mute:light-dark(#33434a,#cfdbde);--line:light-dark(#a9b8bc,#4b5f64);--card:light-dark(#f3f7f8,#13262b);--acc:light-dark(#0f4c5c,#7fc4d3);--on-acc:light-dark(#ffffff,#0c1a1e);--brand:#e09f3e;--dom:light-dark(#0043c9,#7aa7ff);--domf:light-dark(rgba(0,67,201,.10),rgba(122,167,255,.16))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(18px,3vw,40px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:24px}
+.top{background:var(--acc);color:var(--on-acc);padding-bottom:20px;border-bottom:6px solid var(--brand)}
+.top p{margin:.4em 0 0;max-width:68ch;font-size:17px}
+.top b{font-weight:600}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;padding-top:18px;padding-bottom:6px}
+label{font-size:14px;color:var(--mute);display:block}
+input,select,button{font:inherit;font-size:16px;color:var(--ink)}
+input[type=text],input[type=number],select{display:block;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg)}
+input[type=number]{width:5.2em}
+#fx{width:min(100%,340px);font-weight:600}
+#preset{width:min(100%,290px)}
+:focus-visible{outline:3px solid var(--dom);outline-offset:2px}
+button{min-height:44px;padding:8px 16px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);cursor:pointer;font-weight:600}
+button.main{background:var(--ink);color:var(--bg)}
+button.hot{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+button:hover{filter:brightness(.95)}
+.grp{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:8px;overflow:hidden}
+.seg label{display:flex;align-items:center;gap:6px;padding:0 12px;min-height:41px;cursor:pointer;color:var(--ink);font-size:15px}
+.seg input{margin:0;accent-color:var(--acc)}
+.seg label:has(input:checked){background:var(--card);font-weight:600}
+.dm{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
+.dm span{font-size:15px;padding-bottom:10px;color:var(--mute)}
+#msg{min-height:1.5em;color:var(--acc);font-weight:600;margin:6px 0 0}
+.views{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;padding-top:4px}
+.panel h2{margin-bottom:6px}
+.panel h2 small{font:14px "Instrument Sans",sans-serif;color:var(--mute);font-weight:400}
+canvas{display:block;width:100%;aspect-ratio:10/9;max-height:75vh;border-radius:10px;background:var(--card);touch-action:none}
+#c2{cursor:crosshair}#c3{cursor:grab}#c3:active{cursor:grabbing}
+.read{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:10px;font-size:17px}
+.read b{font-variant-numeric:tabular-nums}
+.big{font-size:20px;width:100%}
+.big b{color:var(--acc)}
+.vbt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.vbt button{font-weight:400;border-color:var(--line);padding:8px 12px}
+.acts{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding-top:20px}
+.chk{display:flex;flex-wrap:wrap;gap:4px 18px}
+.chk label{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--ink);font-size:15px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+#velT{min-width:11.5em;font-variant-numeric:tabular-nums}
+input[type=range]{accent-color:var(--acc);width:130px}
+.sl{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink)}
+.man{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
+.ideas{background:var(--card);margin-top:28px}
+.ideas ol{margin:10px 0 0;padding-left:1.3em;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px 32px}
+.ideas li{max-width:60ch}
+.help{font-size:14px;color:var(--mute);margin:10px 0 0}
+code{font-size:14px;background:var(--card);padding:1px 5px;border-radius:4px}
+.ideas code{background:var(--bg)}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code','option','select','canvas']},chtml:{scale:1}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+<style>mjx-container{font-size:105%!important}mjx-container[display=true]{margin:.5em 0!important;overflow-x:auto;overflow-y:hidden}</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<h1>Gráfico punto a punto</h1>
+<p>Mueve el punto \((a,b)\) dentro del dominio. Cada posición deja marcada su imagen \((a,b,f(a,b))\) en el espacio, y así se va formando el gráfico de \(z=f(x,y)\).</p>
+</div></header>
+
+<section class="band" style="padding-bottom:0"><div class="wrap">
+<div class="ctl">
+  <div><label for="preset">Ejemplos</label><select id="preset"></select></div>
+  <div><label for="fx">\(z=f(x,y)=\)</label><input id="fx" type="text" spellcheck="false" autocomplete="off"></div>
+  <div><label>Dominio</label><div class="seg">
+    <label><input type="radio" name="dt" id="dtR" value="rect" checked> Rectángulo</label>
+    <label><input type="radio" name="dt" id="dtC" value="circ"> Círculo</label></div></div>
+  <div class="dm" id="dR">
+    <div><label for="x1">\(x\) desde</label><input id="x1" type="number" step="any"></div>
+    <div><label for="x2">hasta</label><input id="x2" type="number" step="any"></div>
+    <div><label for="y1">\(y\) desde</label><input id="y1" type="number" step="any"></div>
+    <div><label for="y2">hasta</label><input id="y2" type="number" step="any"></div>
+  </div>
+  <div class="dm" id="dC" hidden>
+    <div><label for="ch">centro \(x\)</label><input id="ch" type="number" step="any"></div>
+    <div><label for="ck">centro \(y\)</label><input id="ck" type="number" step="any"></div>
+    <div><label for="cr">radio</label><input id="cr" type="number" step="any" min="0"></div>
+  </div>
+  <button id="go" class="main">Dibujar</button>
+</div>
+<p id="msg" role="status"></p>
+<p class="help">Escribe la función como en la calculadora: <code>x^2 + y^2</code>, <code>2x - 3y</code>, <code>sqrt(4 - x^2 - y^2)</code>, <code>sin(x)cos(y)</code>, <code>exp(-(x^2+y^2))</code>. También sirven <code>sen</code>, <code>ln</code>, <code>log</code> (base 10), <code>abs</code>, <code>pi</code> y <code>e</code>.</p>
+</div></section>
+
+<main class="band" style="padding-top:12px"><div class="wrap">
+<div class="views">
+  <div class="panel">
+    <h2>Dominio en el plano \(xy\) <small>arrastra o toca el punto</small></h2>
+    <canvas id="c2" aria-label="Dominio de la función en el plano xy, con el punto (a,b) que se puede arrastrar"></canvas>
+    <div class="read">
+      <div class="big">Punto del gráfico: <b id="rP">—</b></div>
+      <div>\(a=\) <b id="rA">—</b></div><div>\(b=\) <b id="rB">—</b></div><div>\(f(a,b)=\) <b id="rZ">—</b></div><div>Puntos marcados: <b id="rN">0</b></div>
+    </div>
+    <div class="man" style="margin-top:12px">
+      <div><label for="ia">\(a\)</label><input id="ia" type="number" step="any"></div>
+      <div><label for="ib">\(b\)</label><input id="ib" type="number" step="any"></div>
+      <button id="add">Marcar este punto</button>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Espacio \(xyz\) <small>arrastra para girar, rueda para acercar</small></h2>
+    <canvas id="c3" aria-label="Vista tridimensional donde se marcan los puntos (a, b, f(a,b))"></canvas>
+    <div class="vbt">
+      <button id="v0">Vista inicial</button><button id="vT">Desde arriba</button><button id="vF">De frente (plano \(xz\))</button><button id="vS">De lado (plano \(yz\))</button><button id="zIn" aria-label="Acercar">+</button><button id="zOut" aria-label="Alejar">−</button>
+    </div>
+  </div>
+</div>
+
+<div class="acts">
+  <button id="sw" class="hot">Barrido automático</button>
+  <button id="rnd">150 puntos al azar</button>
+  <button id="clr">Limpiar</button>
+  <div class="chk">
+    <label><input type="checkbox" id="oSurf"> Mostrar superficie</label>
+    <label><input type="checkbox" id="oLine" checked> Línea vertical</label>
+    <label><input type="checkbox" id="oTrail" checked> Marcar al arrastrar</label>
+    <label><input type="checkbox" id="oCol" checked> Color según altura</label>
+  </div>
+  <label class="sl" for="vel">Velocidad <input type="range" id="vel" min="1" max="10" step="1" value="7"> <span id="velT"></span></label>
+  <label class="sl" for="zs">Escala vertical <input type="range" id="zs" min="0.3" max="2" step="0.05" value="1"></label>
+</div>
+</div></main>
+
+<section class="band ideas"><div class="wrap">
+<h2>Preguntas para la clase</h2>
+<ol>
+  <li>Mueve el punto solo en horizontal (\(b\) fijo). ¿Qué curva dibujan las imágenes? Es la traza del gráfico sobre el plano \(y=b\).</li>
+  <li>Con «Color según altura», busca en el dominio puntos del mismo color. ¿Qué forma tienen? Son las curvas de nivel \(f(x,y)=k\).</li>
+  <li>Prueba <code>sqrt(4 - x^2 - y^2)</code> con un rectángulo de \(-3\) a \(3\). ¿Por qué hay puntos que no quedan marcados?</li>
+  <li>Compara \(z=x^2+y^2\) con \(z=x^2-y^2\). Gira la vista «De frente» y «De lado»: ¿qué parábolas ves en cada caso?</li>
+</ol>
+</div></section>
+
+<span id="kInk" style="color:var(--ink);display:none"></span><span id="kMute" style="color:var(--mute);display:none"></span><span id="kLine" style="color:var(--line);display:none"></span><span id="kDom" style="color:var(--dom);display:none"></span><span id="kDomF" style="color:var(--domf);display:none"></span><span id="kCard" style="color:var(--card);display:none"></span>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+/* MathJax: tipografía de fórmulas en contenido que cambia */
+const tex=el=>{const M=window.MathJax;if(!(M&&M.typesetPromise&&el))return;if(el._tb){el._tp=1;return}el._tb=1;M.startup.promise.then(()=>M.typesetPromise([el])).catch(()=>{}).then(()=>{el._tb=0;if(el._tp){el._tp=0;if(/\\[(\\[]/.test(el.textContent))tex(el)}})};
+const TXO=[];const watchTex=(...ids)=>{for(const id of ids){const el=typeof id==='string'?$(id):id;if(!el)continue;const ob=new MutationObserver(()=>{if(/\\[(\[]/.test(el.textContent))tex(el)});ob.observe(el,{childList:true,characterData:true,subtree:true});TXO.push(ob)}};
+const put=(el,h,txt)=>{if(typeof el==='string')el=$(el);if(el&&el._h!==h){el._h=h;if(txt)el.textContent=h;else el.innerHTML=h}};
+const TM=s=>'\\('+s+'\\)';
+
+watchTex('msg','rP');
+/* ---------- Lector de funciones ---------- */
+const FN={sin:Math.sin,sen:Math.sin,cos:Math.cos,tan:Math.tan,tg:Math.tan,asin:Math.asin,arcsin:Math.asin,arcsen:Math.asin,acos:Math.acos,arccos:Math.acos,atan:Math.atan,arctan:Math.atan,arctg:Math.atan,sinh:Math.sinh,senh:Math.sinh,cosh:Math.cosh,tanh:Math.tanh,exp:Math.exp,ln:Math.log,log:Math.log10,sqrt:Math.sqrt,raiz:Math.sqrt,abs:Math.abs,cbrt:Math.cbrt};
+const NAMES=[...Object.keys(FN),'pi','x','y','e'].sort((a,b)=>b.length-a.length);
+function lex(s){
+  s=s.toLowerCase().replace(/\*\*/g,'^').replace(/π/g,'pi').replace(/[·×]/g,'*').replace(/[−–]/g,'-').replace(/√/g,'sqrt').replace(/,/g,'.');
+  const out=[];let i=0;
+  while(i<s.length){
+    const c=s[i];
+    if(/\s/.test(c)){i++;continue}
+    if(/[0-9.]/.test(c)){let j=i;while(j<s.length&&/[0-9.]/.test(s[j]))j++;const t=s.slice(i,j),v=Number(t);if(isNaN(v))throw Error('Número mal escrito: '+t);out.push({t:'n',v});i=j;continue}
+    if(/[a-zñ]/.test(c)){let j=i;while(j<s.length&&/[a-zñ]/.test(s[j]))j++;let w=s.slice(i,j);
+      while(w){const nm=NAMES.find(n=>w.startsWith(n));if(!nm)throw Error('No reconozco «'+w+'». Usa \\(x\\), \\(y\\) y funciones como sin, cos, exp, sqrt, ln.');
+        if(FN[nm])out.push({t:'f',f:FN[nm]});else if(nm==='pi')out.push({t:'n',v:Math.PI});else if(nm==='e')out.push({t:'n',v:Math.E});else out.push({t:'v',name:nm});
+        w=w.slice(nm.length)}
+      i=j;continue}
+    if('+-*/^()'.includes(c)){out.push({t:c});i++;continue}
+    throw Error('Símbolo no válido: «'+c+'»');
+  }
+  return out;
+}
+function parse(src){
+  const tk=lex(src);let p=0;
+  if(!tk.length)throw Error('Escribe una función.');
+  const peek=()=>tk[p],next=()=>tk[p++];
+  const starts=t=>t&&(t.t==='n'||t.t==='v'||t.t==='f'||t.t==='(');
+  function expr(){let a=term();while(peek()&&(peek().t==='+'||peek().t==='-')){const o=next().t,l=a,r=term();a=o==='+'?(x,y)=>l(x,y)+r(x,y):(x,y)=>l(x,y)-r(x,y)}return a}
+  function term(){let a=unary();for(;;){const t=peek();
+    if(t&&(t.t==='*'||t.t==='/')){next();const l=a,r=unary();a=t.t==='*'?(x,y)=>l(x,y)*r(x,y):(x,y)=>l(x,y)/r(x,y)}
+    else if(starts(t)){const l=a,r=power();a=(x,y)=>l(x,y)*r(x,y)}
+    else return a}}
+  function unary(){const t=peek();if(t&&t.t==='-'){next();const a=unary();return (x,y)=>-a(x,y)}if(t&&t.t==='+'){next();return unary()}return power()}
+  function power(){const b=atom();if(peek()&&peek().t==='^'){next();const e=unary();return (x,y)=>Math.pow(b(x,y),e(x,y))}return b}
+  function atom(){const t=next();if(!t)throw Error('A la expresión le falta algo al final.');
+    if(t.t==='n'){const v=t.v;return ()=>v}
+    if(t.t==='v')return t.name==='x'?(x,y)=>x:(x,y)=>y;
+    if(t.t==='('){const a=expr();if(!peek()||peek().t!==')')throw Error('Falta cerrar un paréntesis.');next();return a}
+    if(t.t==='f'){const f=t.f,a=(peek()&&peek().t==='(')?atom():power();return (x,y)=>f(a(x,y))}
+    throw Error('Hay un «'+t.t+'» fuera de lugar.')}
+  const f=expr();
+  if(p<tk.length)throw Error(tk[p].t===')'?'Sobra un paréntesis «)».':'La expresión tiene algo de más.');
+  return f;
+}
+
+/* ---------- Ejemplos ---------- */
+const R=(x1,x2,y1,y2)=>({type:'rect',x1,x2,y1,y2}),C=(h,k,r)=>({type:'circ',h,k,r});
+const PRE=[
+  ['Paraboloide: x² + y²','x^2 + y^2',R(-2,2,-2,2)],
+  ['Semiesfera: √(4 − x² − y²)','sqrt(4 - x^2 - y^2)',C(0,0,2)],
+  ['Silla de montar: x² − y²','x^2 - y^2',R(-2,2,-2,2)],
+  ['Plano: 6 − 2x − 3y','6 - 2x - 3y',R(0,3,0,2)],
+  ['Cono: √(x² + y²)','sqrt(x^2 + y^2)',C(0,0,2)],
+  ['Paraboloide hacia abajo: 4 − x² − y²','4 - x^2 - y^2',C(0,0,2)],
+  ['Cilindro parabólico: y²','y^2',R(-2,2,-2,2)],
+  ['Ondas: sen(x)·cos(y)','sin(x)cos(y)',R(-3,3,-3,3)],
+  ['Campana: e^(−(x² + y²))','exp(-(x^2 + y^2))',C(0,0,2)],
+  ['Onda circular: sen(√(x² + y²))','sin(sqrt(x^2 + y^2))',C(0,0,8)],
+  ['Producto: x·y','xy',R(-2,2,-2,2)]
+];
+$('preset').innerHTML='<option value="">Elige un ejemplo…</option>'+PRE.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join('');
+
+/* ---------- Estado ---------- */
+let f=null,D=null,pts=[],cur=null,last=null,zlo=-1,zhi=1,surf=[],sweep=null;
+const V={az:-2.25,el:0.42,zoom:1};
+const opt={surf:false,line:true,trail:true,col:true,zs:1};
+const MAXP=25000;
+
+const inside=(x,y)=>D.type==='rect'?(x>=D.x1&&x<=D.x2&&y>=D.y1&&y<=D.y2):((x-D.h)**2+(y-D.k)**2<=D.r*D.r*(1+1e-9));
+function clampD(x,y){
+  if(D.type==='rect')return [Math.min(D.x2,Math.max(D.x1,x)),Math.min(D.y2,Math.max(D.y1,y))];
+  const dx=x-D.h,dy=y-D.k,d=Math.hypot(dx,dy);
+  return d<=D.r?[x,y]:[D.h+dx/d*D.r,D.k+dy/d*D.r];
+}
+const bbox=()=>D.type==='rect'?[D.x1,D.x2,D.y1,D.y2]:[D.h-D.r,D.h+D.r,D.k-D.r,D.k+D.r];
+function ev(x,y){const z=f(x,y);return Number.isFinite(z)?z:NaN}
+function fmt(v){if(!Number.isFinite(v))return '—';const a=Math.abs(v);let s=a>=1000?v.toFixed(0):a>=100?v.toFixed(1):v.toFixed(2);s=s.replace(/\.?0+$/,'');if(s==='-0'||s==='')s='0';return s.replace('-','−')}
+function nice(r){const e=Math.pow(10,Math.floor(Math.log10(r/5)));const m=r/5/e;return e*(m<1.5?1:m<3.5?2:m<7.5?5:10)}
+function ticks(a,b){const s=nice(b-a||1),o=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-9;v+=s)o.push(+v.toFixed(10));return o}
+
+/* Colores por altura: azul → verde azulado → ámbar → bermellón */
+const STOPS=[[31,79,214],[25,170,160],[245,180,0],[255,74,28]];
+function hcol(z,a=1){let t=(z-zlo)/((zhi-zlo)||1);t=Math.max(0,Math.min(1,t))*(STOPS.length-1);const i=Math.min(STOPS.length-2,Math.floor(t)),u=t-i,A=STOPS[i],B=STOPS[i+1];
+  return `rgba(${A.map((c,k)=>Math.round(c+(B[k]-c)*u)).join(',')},${a})`}
+let K={};
+function readColors(){for(const [k,id] of [['ink','kInk'],['mute','kMute'],['line','kLine'],['dom','kDom'],['domf','kDomF'],['card','kCard']])K[k]=getComputedStyle($(id)).color}
+
+/* ---------- Preparar función y dominio ---------- */
+function readDomain(){
+  const n=id=>parseFloat(String($(id).value).replace(',','.'));
+  if($('dtR').checked){const d=R(n('x1'),n('x2'),n('y1'),n('y2'));
+    if([d.x1,d.x2,d.y1,d.y2].some(isNaN))throw Error('Completa los cuatro límites del rectángulo.');
+    if(d.x1>=d.x2||d.y1>=d.y2)throw Error('En el rectángulo, cada «desde» debe ser menor que su «hasta».');return d}
+  const d=C(n('ch'),n('ck'),n('cr'));
+  if([d.h,d.k,d.r].some(isNaN))throw Error('Completa el centro y el radio del círculo.');
+  if(d.r<=0)throw Error('El radio debe ser positivo.');return d;
+}
+function showDomainInputs(d){
+  $('dtR').checked=d.type==='rect';$('dtC').checked=d.type==='circ';
+  if(d.type==='rect'){$('x1').value=d.x1;$('x2').value=d.x2;$('y1').value=d.y1;$('y2').value=d.y2}
+  else{$('ch').value=d.h;$('ck').value=d.k;$('cr').value=d.r}
+  toggleDom();
+}
+function toggleDom(){const r=$('dtR').checked;$('dR').hidden=!r;$('dC').hidden=r}
+function computeRange(){
+  const [a,b,c,d]=bbox(),N=70,zs=[];
+  for(let i=0;i<=N;i++)for(let j=0;j<=N;j++){const x=a+(b-a)*i/N,y=c+(d-c)*j/N;if(!inside(x,y))continue;const z=ev(x,y);if(!isNaN(z))zs.push(z)}
+  if(D.type==='circ')for(let i=0;i<360;i++){const t=i*Math.PI/180,z=ev(D.h+D.r*Math.cos(t),D.k+D.r*Math.sin(t));if(!isNaN(z))zs.push(z)}
+  if(!zs.length){zlo=-1;zhi=1;return false}
+  zs.sort((p,q)=>p-q);
+  const lo=zs[Math.floor(zs.length*.01)],hi=zs[Math.ceil(zs.length*.99)-1];
+  zlo=Math.min(lo,0);zhi=Math.max(hi,0);
+  if(zhi-zlo<1e-9){zlo-=1;zhi+=1}
+  return true;
+}
+function buildSurf(){
+  surf=[];const M=80,L=22;
+  const add=g=>{let line=[];for(const [x,y] of g){const z=ev(x,y);if(isNaN(z)){if(line.length>1)surf.push(line);line=[]}else line.push([x,y,z])}if(line.length>1)surf.push(line)};
+  if(D.type==='rect'){
+    for(let i=0;i<=L;i++){const y=D.y1+(D.y2-D.y1)*i/L,x=D.x1+(D.x2-D.x1)*i/L;
+      add(Array.from({length:M+1},(_,k)=>[D.x1+(D.x2-D.x1)*k/M,y]));
+      add(Array.from({length:M+1},(_,k)=>[x,D.y1+(D.y2-D.y1)*k/M]))}
+  }else{
+    for(let i=1;i<=12;i++){const r=D.r*i/12;add(Array.from({length:121},(_,k)=>[D.h+r*Math.cos(k*Math.PI/60),D.k+r*Math.sin(k*Math.PI/60)]))}
+    for(let i=0;i<24;i++){const t=i*Math.PI/12;add(Array.from({length:M+1},(_,k)=>[D.h+D.r*k/M*Math.cos(t),D.k+D.r*k/M*Math.sin(t)]))}
+  }
+}
+function apply(seed){
+  let nf,nd;
+  try{nf=parse($('fx').value);nd=readDomain()}catch(e){$('msg').textContent=e.message;return false}
+  f=nf;D=nd;stopSweep();pts=[];last=null;
+  const ok=computeRange();buildSurf();
+  $('msg').textContent=ok?'':'La función no está definida en ningún punto de este dominio. Revisa la fórmula o cambia el dominio.';
+  const [a,b,c,d]=bbox();
+  setCur(D.type==='rect'?(a+b)/2:D.h,D.type==='rect'?(c+d)/2:D.k,false);
+  if(seed)seedPts();
+  try{localStorage.setItem('gpp',JSON.stringify({f:$('fx').value,d:D}))}catch(e){}
+  layout2();draw();return true;
+}
+function seedPts(){
+  // Abre a medio uso: un barrido parcial ya hecho
+  const P=sweepPath();for(let i=0;i<Math.floor(P.length*.38);i++)addPt(P[i][0],P[i][1]);
+  const q=P[Math.floor(P.length*.38)];if(q)setCur(q[0],q[1],false);
+}
+
+/* ---------- Puntos ---------- */
+function addPt(x,y){const z=ev(x,y);if(isNaN(z))return false;if(pts.length>=MAXP)pts.shift();pts.push({x,y,z});return true}
+function setCur(x,y,mark){
+  const z=ev(x,y);cur={x,y,z};
+  if(mark&&!isNaN(z)){addPt(x,y);last=[x,y]}
+  $('rA').textContent=fmt(x);$('rB').textContent=fmt(y);
+  $('rZ').textContent=isNaN(z)?'no definida':fmt(z);
+  $('rP').textContent=isNaN(z)?'\\(f(a,b)\\) no está definida aquí':`(${fmt(x)}, ${fmt(y)}, ${fmt(z)})`;
+  $('ia').value=+x.toFixed(3);$('ib').value=+y.toFixed(3);
+  draw();
+}
+
+/* ---------- Vista 2D (dominio) ---------- */
+const c2=$('c2'),g2=c2.getContext('2d');let T2=null;
+function layout2(){
+  if(!D)return;const w=c2.clientWidth,h=c2.clientHeight;if(!w||!h)return;
+  let [a,b,c,d]=bbox();const px=(b-a)*.14,py=(d-c)*.14;a-=px;b+=px;c-=py;d+=py;
+  const s=Math.min(w/(b-a),h/(d-c)),ox=(w-(b-a)*s)/2,oy=(h-(d-c)*s)/2;
+  T2={s,a,b,c,d,X:x=>ox+(x-a)*s,Y:y=>h-oy-(y-c)*s,ix:X=>a+(X-ox)/s,iy:Y=>c+(h-oy-Y)/s,w,h};
+}
+function draw2(){
+  const dpr=devicePixelRatio||1,w=c2.clientWidth,h=c2.clientHeight;
+  if(c2.width!==Math.round(w*dpr)||c2.height!==Math.round(h*dpr)){c2.width=Math.round(w*dpr);c2.height=Math.round(h*dpr);layout2()}
+  if(!T2)return;const g=g2;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+  const {X,Y}=T2,xa=T2.ix(0),xb=T2.ix(w),ya=T2.iy(h),yb=T2.iy(0);
+  // cuadrícula
+  g.lineWidth=1;g.strokeStyle=K.line;g.fillStyle=K.mute;g.font='13px "Instrument Sans",sans-serif';
+  const tx=ticks(xa,xb),ty=ticks(ya,yb);
+  for(const v of tx){g.beginPath();g.moveTo(X(v),0);g.lineTo(X(v),h);g.stroke()}
+  for(const v of ty){g.beginPath();g.moveTo(0,Y(v));g.lineTo(w,Y(v));g.stroke()}
+  // dominio
+  g.beginPath();
+  if(D.type==='rect')g.rect(X(D.x1),Y(D.y2),(D.x2-D.x1)*T2.s,(D.y2-D.y1)*T2.s);
+  else g.arc(X(D.h),Y(D.k),D.r*T2.s,0,Math.PI*2);
+  g.fillStyle=K.domf;g.fill();g.lineWidth=2;g.strokeStyle=K.dom;g.stroke();
+  // ejes
+  g.strokeStyle=K.ink;g.lineWidth=1.3;g.fillStyle=K.ink;
+  const x0=Math.min(Math.max(X(0),0),w),y0=Math.min(Math.max(Y(0),0),h);
+  g.beginPath();g.moveTo(0,y0);g.lineTo(w,y0);g.moveTo(x0,0);g.lineTo(x0,h);g.stroke();
+  g.font='italic 600 15px "Instrument Sans",sans-serif';g.fillText('x',w-14,y0-8);g.fillText('y',x0+8,14);
+  g.font='13px "Instrument Sans",sans-serif';g.fillStyle=K.mute;g.textAlign='center';
+  for(const v of tx)if(Math.abs(v)>1e-9&&X(v)>14&&X(v)<w-20)g.fillText(fmt(v),X(v),Math.min(h-4,y0+16));
+  g.textAlign='right';
+  for(const v of ty)if(Math.abs(v)>1e-9&&Y(v)>20&&Y(v)<h-10)g.fillText(fmt(v),Math.max(30,x0-6),Y(v)+4);
+  g.textAlign='left';
+  // huella
+  for(const p of pts){g.fillStyle=opt.col?hcol(p.z):K.ink;g.beginPath();g.arc(X(p.x),Y(p.y),2.6,0,Math.PI*2);g.fill()}
+  // punto actual
+  if(cur){const px=X(cur.x),py=Y(cur.y);
+    g.setLineDash([4,4]);g.strokeStyle=K.mute;g.lineWidth=1;g.beginPath();g.moveTo(px,y0);g.lineTo(px,py);g.lineTo(x0,py);g.stroke();g.setLineDash([]);
+    g.fillStyle='#e09f3e';g.strokeStyle='#fff';g.lineWidth=2.5;g.beginPath();g.arc(px,py,9,0,Math.PI*2);g.fill();g.stroke();
+    g.fillStyle=K.ink;g.font='600 15px "Instrument Sans",sans-serif';
+    const lab=`(a, b) = (${fmt(cur.x)}, ${fmt(cur.y)})`,tw=g.measureText(lab).width;
+    g.fillText(lab,Math.min(Math.max(px+12,4),w-tw-4),py<30?py+28:py-14);
+  }
+}
+let drag2=false;
+function at2(e){const r=c2.getBoundingClientRect();return clampD(T2.ix(e.clientX-r.left),T2.iy(e.clientY-r.top))}
+function move2(e){const [x,y]=at2(e);let mark=false;
+  if(opt.trail){const minD=(T2.b-T2.a)/160;mark=!last||Math.hypot(x-last[0],y-last[1])>minD}
+  setCur(x,y,mark);updN()}
+c2.addEventListener('pointerdown',e=>{if(!T2)return;stopSweep();drag2=true;c2.setPointerCapture(e.pointerId);const [x,y]=at2(e);setCur(x,y,true);updN();e.preventDefault()});
+c2.addEventListener('pointermove',e=>{if(drag2)move2(e)});
+const up2=()=>{drag2=false};c2.addEventListener('pointerup',up2);c2.addEventListener('pointercancel',up2);
+
+/* ---------- Vista 3D ---------- */
+const c3=$('c3'),g3=c3.getContext('2d');
+function W3(){const [a,b,c,d]=bbox();const xa=Math.min(a,0),xb=Math.max(b,0),ya=Math.min(c,0),yb=Math.max(d,0);
+  return {xa,xb,ya,yb,xc:(xa+xb)/2,yc:(ya+yb)/2,half:Math.max(xb-xa,yb-ya)/2,zc:(zlo+zhi)/2,zr:(zhi-zlo)/1.5}}
+let Wd,S3,CX,CY;
+function proj(x,y,z){
+  const X=(x-Wd.xc)/Wd.half,Y=(y-Wd.yc)/Wd.half,Z=(z-Wd.zc)/Wd.zr*opt.zs;
+  const ca=Math.cos(V.az),sa=Math.sin(V.az),ce=Math.cos(V.el),se=Math.sin(V.el);
+  const x1=X*ca-Y*sa,y1=X*sa+Y*ca,sy=Z*ce+y1*se,dd=y1*ce-Z*se,k=5/(5+dd);
+  return [CX+x1*S3*k,CY-sy*S3*k,dd];
+}
+function line3(A,B){const p=proj(...A),q=proj(...B);g3.beginPath();g3.moveTo(p[0],p[1]);g3.lineTo(q[0],q[1]);g3.stroke();return [p,q]}
+function arrow3(A,B,lab){
+  const [p,q]=line3(A,B);const ang=Math.atan2(q[1]-p[1],q[0]-p[0]);
+  g3.beginPath();g3.moveTo(q[0],q[1]);g3.lineTo(q[0]-10*Math.cos(ang-.4),q[1]-10*Math.sin(ang-.4));g3.lineTo(q[0]-10*Math.cos(ang+.4),q[1]-10*Math.sin(ang+.4));g3.closePath();g3.fill();
+  g3.font='italic 600 16px "Instrument Sans",sans-serif';g3.fillText(lab,q[0]+10*Math.cos(ang)-4,q[1]+10*Math.sin(ang)+5);
+}
+function draw3(){
+  const dpr=devicePixelRatio||1,w=c3.clientWidth,h=c3.clientHeight;
+  if(c3.width!==Math.round(w*dpr)||c3.height!==Math.round(h*dpr)){c3.width=Math.round(w*dpr);c3.height=Math.round(h*dpr)}
+  if(!D)return;const g=g3;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+  Wd=W3();S3=Math.min(w,h)*.27*V.zoom;CX=w/2;CY=h/2+h*.07;
+  // piso z = 0: cuadrícula
+  g.lineWidth=1;g.strokeStyle=K.line;
+  for(const v of ticks(Wd.xa,Wd.xb))line3([v,Wd.ya,0],[v,Wd.yb,0]);
+  for(const v of ticks(Wd.ya,Wd.yb))line3([Wd.xa,v,0],[Wd.xb,v,0]);
+  // dominio en el plano xy
+  g.beginPath();
+  const dom=D.type==='rect'?[[D.x1,D.y1],[D.x2,D.y1],[D.x2,D.y2],[D.x1,D.y2]]:Array.from({length:96},(_,i)=>[D.h+D.r*Math.cos(i*Math.PI/48),D.k+D.r*Math.sin(i*Math.PI/48)]);
+  dom.forEach(([x,y],i)=>{const p=proj(x,y,0);i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])});g.closePath();
+  g.fillStyle=K.domf;g.fill();g.strokeStyle=K.dom;g.lineWidth=1.8;g.stroke();
+  // ejes
+  const ex=(Wd.xb-Wd.xa)*.18,ey=(Wd.yb-Wd.ya)*.18,ez=(zhi-zlo)*.15;
+  g.strokeStyle=K.ink;g.fillStyle=K.ink;g.lineWidth=1.4;
+  arrow3([Wd.xa,0,0],[Wd.xb+ex,0,0],'x');arrow3([0,Wd.ya,0],[0,Wd.yb+ey,0],'y');arrow3([0,0,zlo],[0,0,zhi+ez],'z');
+  g.font='13px "Instrument Sans",sans-serif';g.fillStyle=K.mute;
+  const tl=(v,P)=>{const p=proj(...P);g.fillText(fmt(v),p[0]+4,p[1]+14)};
+  for(const v of ticks(Wd.xa,Wd.xb))if(Math.abs(v)>1e-9)tl(v,[v,0,0]);
+  for(const v of ticks(Wd.ya,Wd.yb))if(Math.abs(v)>1e-9)tl(v,[0,v,0]);
+  for(const v of ticks(zlo,zhi))if(Math.abs(v)>1e-9){const p=proj(0,0,v);g.strokeStyle=K.ink;g.beginPath();g.moveTo(p[0]-4,p[1]);g.lineTo(p[0]+4,p[1]);g.stroke();g.fillText(fmt(v),p[0]+7,p[1]+4)}
+  // superficie
+  if(opt.surf){g.lineWidth=1;
+    for(const L of surf){for(let i=1;i<L.length;i++){const A=L[i-1],B=L[i];g.strokeStyle=opt.col?hcol((A[2]+B[2])/2,.55):'rgba(128,128,128,.5)';line3(A,B)}}}
+  // puntos marcados (de atrás hacia adelante)
+  const P=pts.map(p=>{const q=proj(p.x,p.y,p.z);return [q[0],q[1],q[2],p.z]}).sort((a,b)=>b[2]-a[2]);
+  for(const q of P){g.fillStyle=opt.col?hcol(q[3]):K.ink;g.beginPath();g.arc(q[0],q[1],2.8*(5/(5+q[2])),0,Math.PI*2);g.fill()}
+  // punto actual
+  if(cur){
+    const b0=proj(cur.x,cur.y,0);
+    g.fillStyle=K.dom;g.beginPath();g.arc(b0[0],b0[1],5,0,Math.PI*2);g.fill();
+    if(!isNaN(cur.z)){
+      const t=proj(cur.x,cur.y,cur.z);
+      if(opt.line){g.setLineDash([5,4]);g.strokeStyle='#e09f3e';g.lineWidth=1.8;g.beginPath();g.moveTo(b0[0],b0[1]);g.lineTo(t[0],t[1]);g.stroke();g.setLineDash([])}
+      g.fillStyle='#e09f3e';g.strokeStyle='#fff';g.lineWidth=2.5;g.beginPath();g.arc(t[0],t[1],8,0,Math.PI*2);g.fill();g.stroke();
+      g.fillStyle=K.ink;g.font='600 15px "Instrument Sans",sans-serif';
+      const lab=`(${fmt(cur.x)}, ${fmt(cur.y)}, ${fmt(cur.z)})`,tw=g.measureText(lab).width;
+      g.fillText(lab,Math.min(Math.max(t[0]+12,4),w-tw-4),Math.max(18,t[1]-12));
+    }
+    g.fillStyle=K.dom;g.font='14px "Instrument Sans",sans-serif';g.fillText('(a, b, 0)',b0[0]+8,b0[1]+18);
+  }
+}
+let drag3=null;
+c3.addEventListener('pointerdown',e=>{drag3=[e.clientX,e.clientY];c3.setPointerCapture(e.pointerId)});
+c3.addEventListener('pointermove',e=>{if(!drag3)return;const dx=e.clientX-drag3[0],dy=e.clientY-drag3[1];drag3=[e.clientX,e.clientY];
+  V.az-=dx*.01;V.el=Math.max(-1.55,Math.min(1.55,V.el+dy*.01));draw()});
+const up3=()=>{drag3=null};c3.addEventListener('pointerup',up3);c3.addEventListener('pointercancel',up3);
+c3.addEventListener('wheel',e=>{e.preventDefault();V.zoom=Math.max(.4,Math.min(4,V.zoom*Math.exp(-e.deltaY*.0015)));draw()},{passive:false});
+const view=(az,el)=>{V.az=az;V.el=el;draw()};
+$('v0').onclick=()=>{V.zoom=1;view(-2.25,.42)};
+$('vT').onclick=()=>view(0,1.55);
+$('vF').onclick=()=>view(0,0);
+$('vS').onclick=()=>view(-Math.PI/2,0);
+$('zIn').onclick=()=>{V.zoom=Math.min(4,V.zoom*1.2);draw()};
+$('zOut').onclick=()=>{V.zoom=Math.max(.4,V.zoom/1.2);draw()};
+
+/* ---------- Dibujo ---------- */
+let queued=false;
+function draw(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;draw2();draw3()})}
+const updN=()=>{$('rN').textContent=pts.length};
+
+/* ---------- Barrido y azar ---------- */
+function sweepPath(){
+  const [a,b,c,d]=bbox(),N=D.type==='rect'?32:36,P=[];
+  for(let i=0;i<=N;i++){const y=c+(d-c)*i/N,row=[];
+    for(let j=0;j<=N;j++){const x=a+(b-a)*j/N;if(inside(x,y))row.push([x,y])}
+    if(i%2)row.reverse();P.push(...row)}
+  return P;
+}
+const RATES=[1,2,4,8,15,30,60,120,250,600];
+const rate=()=>RATES[+$('vel').value-1];
+function showVel(){$('velT').textContent=rate()+(rate()===1?' punto por segundo':' puntos por segundo')}
+const BTN={sw:'Barrido automático',rnd:'150 puntos al azar'};
+function stopSweep(){if(sweep){cancelAnimationFrame(sweep.raf);sweep=null}for(const k in BTN)$(k).textContent=BTN[k]}
+function run(kind,P,done){
+  const was=sweep&&sweep.kind;stopSweep();if(was===kind||!P.length)return;
+  const red=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  sweep={kind,P,i:0,acc:0,t:performance.now()};$(kind).textContent='Pausar';$('msg').textContent='';
+  const step=now=>{if(!sweep)return;
+    sweep.acc+=red?P.length:Math.min(now-sweep.t,250)/1000*rate();sweep.t=now;
+    let moved=false;
+    while(sweep.acc>=1&&sweep.i<P.length){sweep.acc--;const [x,y]=P[sweep.i++];addPt(x,y);cur={x,y};moved=true}
+    if(moved){setCur(cur.x,cur.y,false);updN()}
+    if(sweep.i>=P.length){stopSweep();if(done)$('msg').textContent=done;return}
+    sweep.raf=requestAnimationFrame(step)};
+  sweep.acc=1;step(performance.now());
+}
+function startSweep(){
+  const P=sweepPath();let i=0;
+  if(cur){let bd=Infinity;P.forEach((p,k)=>{const dd=Math.hypot(p[0]-cur.x,p[1]-cur.y);if(dd<bd){bd=dd;i=k}})}
+  if(i>=P.length-1)i=0;
+  run('sw',P.slice(i),'Barrido terminado. Gira la vista 3D: ¿qué superficie se formó?');
+}
+$('sw').onclick=startSweep;
+$('rnd').onclick=()=>{const [a,b,c,d]=bbox(),P=[];let tries=0;
+  if(!(sweep&&sweep.kind==='rnd'))while(P.length<150&&tries<20000){tries++;const x=a+Math.random()*(b-a),y=c+Math.random()*(d-c);if(inside(x,y)&&!isNaN(ev(x,y)))P.push([x,y])}
+  run('rnd',P,'')};
+$('vel').oninput=showVel;showVel();
+$('clr').onclick=()=>{stopSweep();pts=[];last=null;updN();$('msg').textContent='';draw()};
+$('add').onclick=()=>{const a=parseFloat(String($('ia').value).replace(',','.')),b=parseFloat(String($('ib').value).replace(',','.'));
+  if(isNaN(a)||isNaN(b)){$('msg').textContent='Escribe valores para \\(a\\) y \\(b\\).';return}
+  if(!inside(a,b)){$('msg').textContent=`El punto \\((${fmt(a)},${fmt(b)})\\) no está en el dominio.`;return}
+  stopSweep();$('msg').textContent='';setCur(a,b,true);if(isNaN(cur.z))$('msg').textContent=`\\(f\\) no está definida en \\((${fmt(a)},${fmt(b)})\\).`;updN()};
+
+/* ---------- Opciones ---------- */
+$('oSurf').onchange=e=>{opt.surf=e.target.checked;draw()};
+$('oLine').onchange=e=>{opt.line=e.target.checked;draw()};
+$('oTrail').onchange=e=>{opt.trail=e.target.checked};
+$('oCol').onchange=e=>{opt.col=e.target.checked;draw()};
+$('zs').oninput=e=>{opt.zs=+e.target.value;draw()};
+$('dtR').onchange=$('dtC').onchange=toggleDom;
+$('go').onclick=()=>{apply(false);updN()};
+$('fx').addEventListener('keydown',e=>{if(e.key==='Enter'){apply(false);updN()}});
+for(const id of ['x1','x2','y1','y2','ch','ck','cr'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){apply(false);updN()}});
+$('preset').onchange=e=>{const p=PRE[e.target.value];if(!p)return;$('fx').value=p[1];showDomainInputs(p[2]);apply(false);updN()};
+
+/* ---------- Tema y tamaño ---------- */
+readColors();
+new MutationObserver(()=>{readColors();draw()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{readColors();draw()});
+const ro=new ResizeObserver(()=>{layout2();draw()});ro.observe(c2);ro.observe(c3);
+document.fonts&&document.fonts.ready.then(draw);
+
+/* ---------- Inicio ---------- */
+let saved=null;try{saved=JSON.parse(localStorage.getItem('gpp')||'null')}catch(e){}
+if(saved&&saved.f&&saved.d){$('fx').value=saved.f;showDomainInputs(saved.d)}else{$('fx').value=PRE[0][1];showDomainInputs(PRE[0][2])}
+if(!apply(true)){$('fx').value=PRE[0][1];showDomainInputs(PRE[0][2]);apply(true)}
+updN();
+}
+</script>
+</body>
+</html>
