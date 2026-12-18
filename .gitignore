@@ -1,0 +1,18 @@
+# Protección: estos archivos NUNCA se suben al sitio público
+*.tex
+*.aux
+*.log
+*.out
+*.synctex.gz
+*DOCENTE*
+*PAUTA*
+*pauta*
+*presentacion*
+*proyeccion*
+*panel*
+index_docente.html
+index_estudiantes.html
+.DS_Store
+Thumbs.db
+desktop.ini
+LEEME*

@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cuádricas y superficies de revolución</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --p:#0f4c5c; --pl:#e6f0f2; --a:#e09f3e; --ao:#8f5a0a; --al:#fdf4e3;
+  --ok:#2f6b3a; --okl:#e3f1e5; --er:#9e2a2b; --erl:#fbeaea;
+  --ink:#10191c; --mute:#4a5568; --line:#c9d6d9; --bg:#f6f9fa;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Source Sans 3',system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:18px;line-height:1.45}
+header{background:linear-gradient(120deg,var(--p),#0a333e);color:#fff;padding:18px 28px}
+header .k{color:var(--a);font-size:14px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+header h1{margin:4px 0 2px;font-size:30px}
+header p{margin:0;opacity:.85}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px 28px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{font:600 16px 'Source Sans 3',sans-serif;border:2px solid var(--p);background:#fff;color:var(--p);padding:7px 14px;border-radius:999px;cursor:pointer}
+nav button.on{background:var(--p);color:#fff}
+nav button .n{display:inline-block;background:var(--a);color:#0a333e;border-radius:50%;width:22px;height:22px;line-height:22px;text-align:center;font-size:13px;margin-right:6px}
+main{display:grid;grid-template-columns:minmax(340px,1fr) minmax(360px,1.1fr);gap:20px;padding:20px 28px;max-width:1400px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+.card h2{margin:0 0 8px;color:var(--p);font-size:22px}
+.card h3{margin:12px 0 6px;color:var(--p);font-size:18px}
+.vin{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0}
+.vec{border-left:5px solid;padding:6px 10px;border-radius:6px;background:var(--bg)}
+.vec b{display:block;font-size:15px;margin-bottom:4px}
+.vec input{width:52px;font:500 16px 'JetBrains Mono',monospace;padding:4px;border:1px solid var(--line);border-radius:6px;text-align:center}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.btn{font:600 15px 'Source Sans 3',sans-serif;border:1px solid var(--p);background:var(--pl);color:var(--p);padding:5px 12px;border-radius:8px;cursor:pointer}
+.btn:hover{background:var(--p);color:#fff}
+.btn.acc{border-color:var(--ao);background:var(--al);color:var(--ao)}
+.btn.acc:hover{background:var(--ao);color:#fff}
+.calc{font-size:17px;background:var(--bg);border-radius:8px;padding:10px 12px;margin:6px 0;line-height:1.75;overflow-x:auto}
+.calc .r{color:var(--p);font-weight:700}
+.calc mjx-container{margin:0 !important}
+#tv{font-family:'JetBrains Mono',monospace}
+.box{border-left:5px solid var(--p);background:var(--pl);padding:10px 14px;border-radius:8px;margin:10px 0}
+.box.o{border-color:var(--ao);background:var(--al)}
+.box.g{border-color:var(--ok);background:var(--okl)}
+.box.r{border-color:var(--er);background:var(--erl)}
+.tag{display:inline-block;font-weight:700;font-size:15px;padding:3px 12px;border-radius:999px}
+.tag.ok{background:var(--okl);color:var(--ok)}.tag.no{background:var(--erl);color:var(--er)}.tag.pa{background:var(--pl);color:var(--p)}.tag.cr{background:var(--al);color:var(--ao)}
+.step{display:none}.step.on{display:block}
+.slider{display:flex;align-items:center;gap:10px;margin:6px 0}
+.slider input[type=range]{flex:1}
+#cv{width:100%;height:auto;aspect-ratio:1/0.9;background:#fff;border:1px solid var(--line);border-radius:12px;cursor:grab;touch-action:none;display:block}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:15px;margin-top:8px}
+.leg span::before{content:'';display:inline-block;width:16px;height:4px;border-radius:2px;background:currentColor;margin-right:6px;vertical-align:middle}
+.small{font-size:14px;color:var(--mute)}
+.q{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0}
+.q .enun{font-weight:600}
+.q input.ans{width:64px;font:500 16px 'JetBrains Mono',monospace;padding:4px;border:1px solid var(--line);border-radius:6px;text-align:center;margin:0 3px}
+.q select{font:16px 'Source Sans 3';padding:3px}
+.fb{margin-top:6px;font-weight:600}.fb.ok{color:var(--ok)}.fb.no{color:var(--er)}
+.score{font-size:20px;font-weight:700;color:var(--p)}
+footer{text-align:center;font-size:13px;color:var(--mute);padding:10px 0 20px}
+</style>
+<style>
+.ang{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.ang div{flex:1;min-width:150px;border-radius:10px;padding:8px 12px;text-align:center}
+.ang .lab{font-size:14px;color:var(--mute);display:block}
+.ang .v{font-size:24px;font-weight:700}
+.surf{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.surf .btn.on{background:var(--p);color:#fff}
+.slider b{min-width:150px}
+.planeSel .btn.on{background:var(--ao);color:#fff;border-color:var(--ao)}
+</style>
+<script>
+MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre']},chtml:{scale:1.0}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" id="MathJax-script" async></script>
+</head>
+<body>
+<header>
+  <div class="k">Cálculo en Varias Variables · MAC223 · Unidad 1 · Sesión 6</div>
+  <h1>Cuádricas y superficies de revolución</h1>
+  <p>Una superficie se entiende cortándola con planos (sus trazas) o girando una curva. Mueve los planos, gira las curvas y construye la torre con varillas rectas.</p>
+</header>
+<nav id="tabs">
+  <button data-t="0" class="on"><span class="n">1</span>Trazas</button>
+  <button data-t="1"><span class="n">2</span>Revolución</button>
+  <button data-t="2"><span class="n">3</span>La torre</button>
+  <button data-t="3"><span class="n">4</span>Ponte a prueba</button>
+</nav>
+
+<main>
+<section>
+  <!-- 1 TRAZAS -->
+  <div class="card step on" id="s0">
+    <h2>1 · Las seis cuádricas y sus trazas</h2>
+    <div class="surf" id="qSel"></div>
+    <div class="slider"><b>\(a=\)</b><input type="range" id="pa" min="0.5" max="3" step="0.5" value="2"><span id="va" class="calc" style="margin:0;padding:3px 8px"></span></div>
+    <div class="slider"><b>\(b=\)</b><input type="range" id="pb" min="0.5" max="3" step="0.5" value="2"><span id="vb" class="calc" style="margin:0;padding:3px 8px"></span></div>
+    <div class="slider"><b>\(c=\)</b><input type="range" id="pc" min="0.5" max="3" step="0.5" value="1"><span id="vc" class="calc" style="margin:0;padding:3px 8px"></span></div>
+    <div class="calc" id="qEq"></div>
+    <h3>Plano de corte</h3>
+    <div class="btns planeSel" id="plSel"><button class="btn on" data-pl="2">\(z=k\)</button><button class="btn" data-pl="1">\(y=k\)</button><button class="btn" data-pl="0">\(x=k\)</button></div>
+    <div class="slider"><b>\(k=\)</b><input type="range" id="kk" min="-3" max="3" step="0.25" value="1"><span id="vk" class="calc" style="margin:0;padding:3px 8px"></span></div>
+    <div class="ang"><div style="background:var(--erl)"><span class="lab">la traza es</span><span class="v" id="trType" style="color:#9e2a2b"></span></div></div>
+    <div class="calc" id="trEq"></div>
+    <div class="box o">Mueve \(k\) y mira cómo cambia la traza. ¿Hay valores de \(k\) en que la traza desaparece? ¿En cuál se vuelve un punto o dos rectas? Prueba también con \(a=b\): la superficie es de revolución.</div>
+  </div>
+
+  <!-- 2 REVOLUCIÓN -->
+  <div class="card step" id="s1">
+    <h2>2 · Superficies de revolución</h2>
+    <p class="small">Elige una curva del plano \(yz\) (la generatriz). Gira alrededor del eje \(z\).</p>
+    <div class="surf" id="gSel"></div>
+    <div class="slider"><b>Ángulo de giro:</b><input type="range" id="gg" min="0" max="360" step="5" value="200"><span id="vg" class="calc" style="margin:0;padding:3px 8px"></span></div>
+    <div class="btns"><button class="btn acc" id="play">Girar</button></div>
+    <div class="calc" id="revEq"></div>
+    <div class="box o">Cada punto \((0,y,z)\) de la curva describe una circunferencia de radio \(|y|\) a altura \(z\). Por eso se cambia \(y\) por la distancia al eje, \(\sqrt{x^2+y^2}\).</div>
+  </div>
+
+  <!-- 3 LA TORRE -->
+  <div class="card step" id="s2">
+    <h2>3 · La torre de varillas rectas</h2>
+    <p class="small">Dos anillos de radio \(\sqrt5\) en \(z=-2\) y \(z=2\). Cada varilla une un punto de abajo con un punto de arriba girado en un ángulo \(2\alpha\).</p>
+    <div class="slider"><b>Giro \(2\alpha\):</b><input type="range" id="tw" min="0" max="176" step="1" value="127"><span id="vtw" class="calc" style="margin:0;padding:3px 8px"></span></div>
+    <div class="slider"><b>N.º de varillas:</b><input type="range" id="nv" min="4" max="40" step="1" value="18"><span id="vnv" class="calc" style="margin:0;padding:3px 8px"></span></div>
+    <label class="small"><input type="checkbox" id="fam2"> Mostrar la segunda familia de varillas (girada al revés)</label>
+    <div class="btns"><button class="btn acc" id="m3">Torre del M3 (varilla de \((1,-2,-2)\) a \((1,2,2)\))</button><button class="btn" id="cil">Sin giro</button></div>
+    <div class="ang"><div style="background:var(--okl)"><span class="lab">radio de la cintura (en \(z=0\))</span><span class="v" id="waist" style="color:#2f6b3a"></span></div></div>
+    <div class="calc" id="towEq"></div>
+    <div class="box o">Sin giro, las varillas forman un <b>cilindro</b>. Al girar, la cintura se angosta y las varillas forman un <b>hiperboloide de una hoja</b>: una superficie curva hecha solo de rectas.</div>
+  </div>
+
+  <!-- 4 PONTE A PRUEBA -->
+  <div class="card step" id="s3">
+    <h2>4 · Ponte a prueba</h2>
+    <p class="small">Cada vez que presionas «Nuevos ejercicios» cambian los datos. Trabaja en tu cuaderno, sin calculadora.</p>
+    <div class="btns"><button class="btn acc" id="newQ">Nuevos ejercicios</button><span class="score" id="score"></span></div>
+    <div id="quiz"></div>
+  </div>
+</section>
+
+<section>
+  <div class="card" style="position:sticky;top:64px">
+    <h2>Gráfico en el espacio</h2>
+    <canvas id="cv" width="760" height="684"></canvas>
+    <div class="leg" id="leg"></div>
+    <div class="btns">
+      <button class="btn" data-view="iso">Vista inicial</button>
+      <button class="btn" data-view="xy">Desde arriba</button>
+      <button class="btn" data-view="xz">De frente</button>
+      <button class="btn" data-view="yz">De lado</button>
+      <button class="btn" id="spin">Girar solo</button>
+    </div>
+    <p class="small">Arrastra para girar; la rueda del mouse acerca o aleja. La superficie se dibuja con sus propias trazas.</p>
+  </div>
+</section>
+</main>
+<footer>Depto. de Matemática, Física y Estadística · UCM · MAC223 · Elaborado con asistencia de Claude (Anthropic)</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const add=(a,b)=>a.map((x,i)=>x+b[i]), mul=(k,a)=>a.map(x=>k*x);
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const EPS=1e-9;
+const r2=x=>Math.round(x*100)/100;
+const T=x=>{x=r2(x);x=Object.is(x,-0)?0:x;return x.toString().replace('.','{,}')};
+const H=x=>{x=r2(x);x=Object.is(x,-0)?0:x;return x.toString().replace('.',',')};
+const m=s=>'\\('+s+'\\)';
+const nm=['x','y','z'];
+function setTeX(el,html){el.innerHTML=html;if(window.MathJax&&MathJax.typesetPromise){MathJax.typesetClear&&MathJax.typesetClear([el]);MathJax.typesetPromise([el]).catch(()=>{})}}
+let tab=0;
+
+// ---------- cuádricas: F = A x² + B y² + C z² + G·z + K (eje z) ----------
+const QD=[
+ {n:'Elipsoide',tex:'\\dfrac{x^2}{a^2}+\\dfrac{y^2}{b^2}+\\dfrac{z^2}{c^2}=1',co:(a,b,c)=>[1/a/a,1/b/b,1/c/c,0,-1]},
+ {n:'Hiperboloide de una hoja',tex:'\\dfrac{x^2}{a^2}+\\dfrac{y^2}{b^2}-\\dfrac{z^2}{c^2}=1',co:(a,b,c)=>[1/a/a,1/b/b,-1/c/c,0,-1]},
+ {n:'Hiperboloide de dos hojas',tex:'-\\dfrac{x^2}{a^2}-\\dfrac{y^2}{b^2}+\\dfrac{z^2}{c^2}=1',co:(a,b,c)=>[-1/a/a,-1/b/b,1/c/c,0,-1]},
+ {n:'Cono elíptico',tex:'\\dfrac{x^2}{a^2}+\\dfrac{y^2}{b^2}=\\dfrac{z^2}{c^2}',co:(a,b,c)=>[1/a/a,1/b/b,-1/c/c,0,0]},
+ {n:'Paraboloide elíptico',tex:'\\dfrac{z}{c}=\\dfrac{x^2}{a^2}+\\dfrac{y^2}{b^2}',co:(a,b,c)=>[1/a/a,1/b/b,0,-1/c,0]},
+ {n:'Paraboloide hiperbólico',tex:'\\dfrac{z}{c}=\\dfrac{x^2}{a^2}-\\dfrac{y^2}{b^2}',co:(a,b,c)=>[1/a/a,-1/b/b,0,-1/c,0]}
+];
+let qIdx=1, plVar=2;
+const evalF=(co,p)=>co[0]*p[0]*p[0]+co[1]*p[1]*p[1]+co[2]*p[2]*p[2]+co[3]*p[2]+co[4];
+// clasifica la traza al fijar la variable v = k (coeficientes de las otras dos y lineal)
+function traza(co,v,k){
+  const o=[0,1,2].filter(i=>i!==v); // variables restantes
+  const qc=o.map(i=>co[i]);           // coeficientes cuadráticos
+  let lin=[0,0], cst=co[4]+co[v]*k*k;
+  if(v===2) cst+=co[3]*k; else { const j=o.indexOf(2); lin[j]=co[3]; }
+  const [al,be]=qc, nz=x=>Math.abs(x)>EPS;
+  let tipo;
+  if(nz(al)&&nz(be)){
+    if(!nz(cst)) tipo=(al*be>0)?'un punto':'dos rectas';
+    else { const s=-cst; if(al*be>0) tipo=(al*s>0)?(Math.abs(al-be)<EPS?'circunferencia':'elipse'):'vacía (no hay puntos)'; else tipo='hipérbola'; }
+  } else if(nz(al)||nz(be)){
+    const iq=nz(al)?0:1, il=1-iq;
+    if(nz(lin[il])) tipo='parábola';
+    else { const s=-cst/qc[iq]; tipo=Math.abs(s)<EPS?'una recta':(s>0?'dos rectas paralelas':'vacía (no hay puntos)'); }
+  } else tipo=nz(lin[0])||nz(lin[1])?'una recta':'—';
+  // ecuación en TeX
+  const term=(c,s)=>{if(!nz(c))return '';const a=Math.abs(c);return (c<0?'-':'+')+(Math.abs(a-1)<EPS?'':T(a))+s};
+  let lhs=term(qc[0],nm[o[0]]+'^2')+term(qc[1],nm[o[1]]+'^2')+term(lin[0],nm[o[0]])+term(lin[1],nm[o[1]]);
+  if(lhs.startsWith('+'))lhs=lhs.slice(1); if(!lhs)lhs='0';
+  return {tipo,tex:lhs+'='+T(-cst)+',\\quad '+nm[v]+'='+T(k),o,qc,lin,cst};
+}
+// marching squares de G(u,w)=0 en [-L,L]²; devuelve segmentos en 2D
+function msq(G,L,N){
+  const segs=[],h=2*L/N,val=[];
+  for(let i=0;i<=N;i++){val.push([]);for(let j=0;j<=N;j++)val[i].push(G(-L+i*h,-L+j*h))}
+  const ip=(p1,p2,v1,v2)=>{const t=v1/(v1-v2);return [p1[0]+t*(p2[0]-p1[0]),p1[1]+t*(p2[1]-p1[1])]};
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++){
+    const P=[[-L+i*h,-L+j*h],[-L+(i+1)*h,-L+j*h],[-L+(i+1)*h,-L+(j+1)*h],[-L+i*h,-L+(j+1)*h]];
+    const V=[val[i][j],val[i+1][j],val[i+1][j+1],val[i][j+1]];
+    const pts=[];for(let e=0;e<4;e++){const a=V[e],b=V[(e+1)%4];if((a<0)!==(b<0))pts.push(ip(P[e],P[(e+1)%4],a,b))}
+    if(pts.length===2)segs.push(pts);else if(pts.length===4){segs.push([pts[0],pts[1]]);segs.push([pts[2],pts[3]])}
+  }
+  return segs;
+}
+const LQ=3;
+function to3(v,k,u,w){const p=[0,0,0];const o=[0,1,2].filter(i=>i!==v);p[v]=k;p[o[0]]=u;p[o[1]]=w;return p}
+function traceSegs(co,v,k,N){
+  const o=[0,1,2].filter(i=>i!==v);
+  return msq((u,w)=>evalF(co,to3(v,k,u,w)),LQ,N||70).map(s=>[to3(v,k,s[0][0],s[0][1]),to3(v,k,s[1][0],s[1][1])]);
+}
+let wire=[],trSegs=[],trInfo=null;
+function coef(){return QD[qIdx].co(+$('pa').value,+$('pb').value,+$('pc').value)}
+function buildWire(){
+  const co=coef();wire=[];
+  for(let k=-2.75;k<=2.76;k+=0.5) wire.push(...traceSegs(co,2,k,60).map(s=>[s,'z']));
+  for(let k=-2.5;k<=2.6;k+=1.25){ wire.push(...traceSegs(co,0,k,60).map(s=>[s,'x'])); wire.push(...traceSegs(co,1,k,60).map(s=>[s,'y'])); }
+}
+function upd0(full){
+  const a=+$('pa').value,b=+$('pb').value,c=+$('pc').value,k=+$('kk').value;
+  $('va').textContent=H(a);$('vb').textContent=H(b);$('vc').textContent=H(c);$('vk').textContent=H(k);
+  const co=coef();
+  if(full!==false) buildWire();
+  trSegs=traceSegs(co,plVar,k,90); trInfo=traza(co,plVar,k);
+  $('trType').textContent=trInfo.tipo+(!trSegs.length&&!trInfo.tipo.startsWith('vacía')?' (fuera del dibujo)':'');
+  document.querySelectorAll('#qSel .btn').forEach((x,i)=>x.classList.toggle('on',i===qIdx));
+  document.querySelectorAll('#plSel .btn').forEach(x=>x.classList.toggle('on',+x.dataset.pl===plVar));
+}
+function upd0TeX(){
+  const a=+$('pa').value,b=+$('pb').value,c=+$('pc').value;
+  const rep=QD[qIdx].tex.replace(/a\^2/g,'{'+T(a*a)+'}').replace(/b\^2/g,'{'+T(b*b)+'}').replace(/\{c\}/g,'{'+T(c)+'}').replace(/c\^2/g,'{'+T(c*c)+'}');
+  const rev=Math.abs(a-b)<EPS&&qIdx!==5;
+  setTeX($('qEq'),`<b>${QD[qIdx].n}:</b> ${m(QD[qIdx].tex)}<br>Con estos valores: ${m(rep)}${rev?'<br><span class="tag ok">'+m('a=b')+': es de revolución alrededor del eje '+m('z')+'</span>':''}`);
+  setTeX($('trEq'),'Traza: '+m(trInfo.tex));
+}
+
+// ---------- revolución ----------
+const GEN=[
+ {n:'Parábola \\(z=y^2\\)',f:t=>[t,t*t],r:[0,1.9],eq:'z=x^2+y^2',nom:'paraboloide circular'},
+ {n:'Recta \\(z=2y\\)',f:t=>[t,2*t],r:[0,1.6],eq:'z=2\\sqrt{x^2+y^2}',nom:'cono (parte superior)'},
+ {n:'Recta \\(y=2\\)',f:t=>[2,t],r:[-2.5,2.5],eq:'x^2+y^2=4',nom:'cilindro circular'},
+ {n:'Hipérbola \\(y^2-z^2=1\\)',f:t=>[Math.sqrt(1+t*t),t],r:[-2.2,2.2],eq:'x^2+y^2-z^2=1',nom:'hiperboloide de una hoja'},
+ {n:'Semicircunferencia \\(y^2+z^2=4\\)',f:t=>[2*Math.cos(t),2*Math.sin(t)],r:[-Math.PI/2,Math.PI/2],eq:'x^2+y^2+z^2=4',nom:'esfera de radio 2'},
+ {n:'Curva \\(y=z^2\\)',f:t=>[t*t,t],r:[-1.5,1.5],eq:'\\sqrt{x^2+y^2}=z^2,\\ \\text{es decir,}\\ x^2+y^2=z^4',nom:'superficie de revolución que no es cuádrica (grado 4)'}
+];
+let gIdx=0,playing=false;
+function upd1(){
+  $('vg').textContent=$('gg').value+'°';
+  document.querySelectorAll('#gSel .btn').forEach((x,i)=>x.classList.toggle('on',i===gIdx));
+}
+function upd1TeX(){const G=GEN[gIdx];setTeX($('revEq'),`<b>Generatriz:</b> ${G.n} (plano ${m('yz')})<br><b>Eje:</b> el eje ${m('z')}<br><b>Superficie:</b> <span class="r">${m(G.eq)}</span> — ${G.nom}`)}
+$('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'Detener':'Girar';if(playing){$('gg').value=0;(function f(){if(!playing)return;let v=+$('gg').value+4;if(v>360){v=360;playing=false;$('play').textContent='Girar'}$('gg').value=v;upd1();draw();if(playing)requestAnimationFrame(f)})()}};
+
+// ---------- torre ----------
+const RT=Math.sqrt(5),HT=2;
+function upd2(){
+  const tw=+$('tw').value,al=tw/2*Math.PI/180,w=RT*Math.cos(al);
+  $('vtw').textContent=tw+'°';$('vnv').textContent=$('nv').value;$('waist').textContent=H(w);
+}
+function upd2TeX(){
+  const tw=+$('tw').value,al=tw/2*Math.PI/180,w=RT*Math.cos(al),w2=w*w,cz=(5-w2)/4;
+  let h;
+  if(tw===0) h=`Sin giro: las varillas son verticales y forman el <b>cilindro</b> ${m('x^2+y^2=5')}.`;
+  else h=`Cintura: ${m('w=\\sqrt5\\cos\\alpha\\approx'+T(w))}.<br>Superficie: <span class="r">${m('x^2+y^2-'+(Math.abs(cz-1)<0.005?'':T(cz)+'\\,')+'z^2='+T(w2))}</span>, un <b>hiperboloide de una hoja</b> de revolución.`;
+  if(Math.abs(tw-127)<1) h+='<br>Es la torre del M3: cintura 1 y ecuación '+m('x^2+y^2-z^2=1')+'.';
+  setTeX($('towEq'),h);
+}
+$('m3').onclick=()=>{$('tw').value=127;upd();};
+$('cil').onclick=()=>{$('tw').value=0;upd();};
+
+// ---------- gráfico ----------
+const cv=$('cv'),ctx=cv.getContext('2d');
+let yaw=-0.75,pitch=0.38,zoom=1,spin=false; const S=3.4;
+function P(p){const [x,y,z]=p,cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  const X=x*cy-y*sy,Y=x*sy+y*cy,k=cv.width*0.36/S*zoom;return [cv.width/2+X*k,cv.height*0.52-(z*cp+Y*sp)*k]}
+function seg(a,b,col,w,dash){const A=P(a),B=P(b);ctx.beginPath();ctx.setLineDash(dash||[]);ctx.strokeStyle=col;ctx.lineWidth=w;ctx.moveTo(A[0],A[1]);ctx.lineTo(B[0],B[1]);ctx.stroke();ctx.setLineDash([])}
+function poly(pts,col,w){if(pts.length<2)return;ctx.beginPath();pts.forEach((p,i)=>{const q=P(p);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])});ctx.strokeStyle=col;ctx.lineWidth=w;ctx.stroke()}
+function segsDraw(ss,col,w){ctx.beginPath();ss.forEach(s=>{const a=P(s[0]),b=P(s[1]);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1])});ctx.strokeStyle=col;ctx.lineWidth=w;ctx.stroke()}
+function axes(L){[[[L,0,0],'x'],[[0,L,0],'y'],[[0,0,L],'z']].forEach(([e,l])=>{seg(mul(-1,e),e,'#9aa9ae',1.3);const q=P(e);ctx.font='italic 600 20px "Source Sans 3"';ctx.fillStyle='#4a5568';ctx.fillText(l,q[0]+5,q[1]+5)})}
+function planePatch(v,k,L){const o=[0,1,2].filter(i=>i!==v);const c=[[-L,-L],[L,-L],[L,L],[-L,L]].map(([u,w])=>to3(v,k,u,w));
+  ctx.beginPath();c.forEach((p,i)=>{const q=P(p);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])});ctx.closePath();ctx.fillStyle='rgba(224,159,62,.13)';ctx.fill();ctx.strokeStyle='rgba(143,90,10,.5)';ctx.lineWidth=1.2;ctx.stroke()}
+function draw(){
+  ctx.clearRect(0,0,cv.width,cv.height);
+  const leg=[],Lg=(c,t)=>leg.push(`<span style="color:${c}">${t}</span>`);
+  if(tab===0){axes(3.6);
+    segsDraw(wire.filter(s=>s[1]==='z').map(s=>s[0]),'rgba(15,76,92,.45)',1.2);
+    segsDraw(wire.filter(s=>s[1]!=='z').map(s=>s[0]),'rgba(15,76,92,.25)',1.2);
+    planePatch(plVar,+$('kk').value,LQ);segsDraw(trSegs,'#9e2a2b',4);
+    Lg('rgba(15,76,92,.8)','superficie (dibujada con sus trazas)');Lg('rgba(143,90,10,.8)','plano de corte');Lg('#9e2a2b','traza')}
+  if(tab===1){axes(3.2);const G=GEN[gIdx],ang=+$('gg').value*Math.PI/180;const ts=[];for(let i=0;i<=80;i++)ts.push(G.r[0]+(G.r[1]-G.r[0])*i/80);
+    const rot=(Y,Z,t)=>[-Y*Math.sin(t),Y*Math.cos(t),Z];
+    for(let a=0;a<=ang+1e-9;a+=Math.PI/12) if(a>0) poly(ts.map(t=>{const q=G.f(t);return rot(q[0],q[1],a)}),'rgba(15,76,92,.35)',1.3);
+    for(let i=0;i<=8;i++){const t=G.r[0]+(G.r[1]-G.r[0])*i/8,q=G.f(t);const arc=[];for(let j=0;j<=40;j++)arc.push(rot(q[0],q[1],ang*j/40));poly(arc,'rgba(143,90,10,.8)',2)}
+    poly(ts.map(t=>{const q=G.f(t);return rot(q[0],q[1],ang)}),'#9e2a2b',3);
+    poly(ts.map(t=>{const q=G.f(t);return [0,q[0],q[1]]}),'#0f4c5c',5);
+    Lg('#0f4c5c','generatriz');Lg('rgba(143,90,10,.9)','paralelos');Lg('#9e2a2b','curva girada')}
+  if(tab===2){axes(3.4);const al=+$('tw').value/2*Math.PI/180,N=+$('nv').value;
+    const ring=h=>{const p=[];for(let i=0;i<=60;i++){const t=i/60*2*Math.PI;p.push([RT*Math.cos(t),RT*Math.sin(t),h])}return p};
+    poly(ring(-HT),'#0f4c5c',3);poly(ring(HT),'#0f4c5c',3);
+    const w=RT*Math.cos(al),wr=[];for(let i=0;i<=60;i++){const t=i/60*2*Math.PI;wr.push([w*Math.cos(t),w*Math.sin(t),0])}poly(wr,'#2f6b3a',2.5);
+    const fam=(sg,col)=>{for(let i=0;i<N;i++){const t=i/N*2*Math.PI;seg([RT*Math.cos(t-sg*al),RT*Math.sin(t-sg*al),-HT],[RT*Math.cos(t+sg*al),RT*Math.sin(t+sg*al),HT],col,1.8)}};
+    fam(1,'rgba(143,90,10,.85)');if($('fam2').checked)fam(-1,'rgba(15,76,92,.6)');
+    if(Math.abs(+$('tw').value-127)<1){seg([1,-2,-2],[1,2,2],'#9e2a2b',4);}
+    Lg('#0f4c5c','anillos');Lg('rgba(143,90,10,.9)','varillas');Lg('#2f6b3a','cintura');if($('fam2').checked)Lg('rgba(15,76,92,.8)','segunda familia')}
+  if(tab===3&&QV){axes(3.6);segsDraw(QV.filter(s=>s[1]==='z').map(s=>s[0]),'rgba(15,76,92,.45)',1.2);segsDraw(QV.filter(s=>s[1]!=='z').map(s=>s[0]),'rgba(15,76,92,.25)',1.2);Lg('rgba(15,76,92,.8)','la superficie de la pregunta 1')}
+  $('leg').innerHTML=leg.join('');
+}
+let drag=null;
+cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.008;pitch=Math.max(-1.5,Math.min(1.5,pitch+(e.clientY-drag[1])*.008));drag=[e.clientX,e.clientY];draw()});
+cv.addEventListener('pointerup',()=>drag=null);
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.4,Math.min(3,zoom*(e.deltaY<0?1.1:.9)));draw()},{passive:false});
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{const v=b.dataset.view;if(v==='iso'){yaw=-.75;pitch=.38}else if(v==='xy'){yaw=0;pitch=1.5}else if(v==='xz'){yaw=0;pitch=0}else{yaw=-Math.PI/2;pitch=0}zoom=1;draw()});
+$('spin').onclick=()=>{spin=!spin;$('spin').textContent=spin?'Detener':'Girar solo';if(spin)loop()};
+function loop(){if(!spin)return;yaw+=.01;draw();requestAnimationFrame(loop)}
+
+// ---------- Ponte a prueba ----------
+let qs=[],QV=null;
+const NOMBRES=QD.map(q=>q.n);
+// ecuación con eje ax (0,1,2), tipo t, coeficientes p,q (no eje) y r (eje)
+function eqTipo(t,ax,p,q,r){
+  const o=[0,1,2].filter(i=>i!==ax),v=i=>nm[i],sq=(c,i)=>(c===1?'':c)+v(i)+'^2';
+  const D=ri(1,3)*4;
+  if(t===0) return `${sq(p,o[0])}+${sq(q,o[1])}+${sq(r,ax)}=${D}`;
+  if(t===1) return `${sq(p,o[0])}+${sq(q,o[1])}-${sq(r,ax)}=${D}`;
+  if(t===2) return `${sq(r,ax)}-${sq(p,o[0])}-${sq(q,o[1])}=${D}`;
+  if(t===3) return `${sq(p,o[0])}+${sq(q,o[1])}=${sq(r,ax)}`;
+  if(t===4) return `${sq(p,o[0])}+${sq(q,o[1])}=${r===1?'':r}${v(ax)}`;
+  return `${sq(p,o[0])}-${sq(q,o[1])}=${r===1?'':r}${v(ax)}`;
+}
+// coeficientes en forma A x²+B y²+C z²+ (lineal en eje) + K para dibujar (escala)
+function coTipo(t,ax,p,q,r,D){
+  const c=[0,0,0],o=[0,1,2].filter(i=>i!==ax);let lin=[0,0,0],K=0;
+  const s=[[p,q,r,-D],[p,q,-r,-D],[-p,-q,r,-D],[p,q,-r,0],[p,q,0,0],[p,-q,0,0]][t];
+  c[o[0]]=s[0];c[o[1]]=s[1];c[ax]=s[2];K=s[3];if(t>=4)lin[ax]=-r;
+  return {c,lin,K};
+}
+function newQuiz(){
+  const t=ri(0,5),ax=ri(0,2),cs=[1,4,9];let p=pick(cs),q=pick(cs),r=pick([1,4]);
+  const eq1=eqTipo(t,ax,p,q,r);
+  // superficie para dibujar (con constante 4 para que se vea)
+  const ct=coTipo(t,ax,p,q,r,4);
+  const scale=1.6;QV=[];
+  const Fv=pt=>{const P=pt.map(x=>x*scale);return ct.c[0]*P[0]*P[0]+ct.c[1]*P[1]*P[1]+ct.c[2]*P[2]*P[2]+ct.lin[0]*P[0]+ct.lin[1]*P[1]+ct.lin[2]*P[2]+ct.K};
+  for(let k=-2.75;k<=2.76;k+=0.5)QV.push(...msq((u,w)=>Fv(to3(2,k,u,w)),LQ,50).map(s=>[[to3(2,k,s[0][0],s[0][1]),to3(2,k,s[1][0],s[1][1])],'z']));
+  for(let k=-2.5;k<=2.6;k+=1.25)for(const v of [0,1])QV.push(...msq((u,w)=>Fv(to3(v,k,u,w)),LQ,50).map(s=>[[to3(v,k,s[0][0],s[0][1]),to3(v,k,s[1][0],s[1][1])],'x']));
+  // revolución
+  const t3=pick([0,1,3,4]),ax3=ri(0,2),eqv=Math.random()<.5,p3=pick([1,4]),q3=eqv?p3:(p3===1?4:1),r3=pick([1,9]);
+  const eq3=eqTipo(t3,ax3,p3,q3,r3);
+  // traza
+  const t4=pick([0,1,2,3,5]),a4=2,b4=pick([1,2]),c4=1,co4=QD[t4].co(a4,b4,c4),v4=pick([2,2,0]),k4=v4===2?pick([0,1,2,3]):pick([0,1,3]);
+  const tr4=traza(co4,v4,k4);let ans4=tr4.tipo.replace('circunferencia','elipse').replace(' paralelas','').replace(' (no hay puntos)','');
+  const eqq4=QD[t4].tex.replace(/a\^2/g,'4').replace(/b\^2/g,T(b4*b4)).replace(/\{c\}/g,'{1}').replace(/c\^2/g,'1').replace(/\\dfrac\{([^{}]*)\}\{1\}/g,'$1');
+  // giro
+  const G5=pick([0,1,3,4]),gens=[['z=y^2','z=x^2+y^2',['z=x^2+y^2','z=x+y^2','z^2=x^2+y^2']],['z=2y,\\ y\\ge0','z=2\\sqrt{x^2+y^2}',['z=2\\sqrt{x^2+y^2}','z=2(x^2+y^2)','z=2x+2y']],['y^2-z^2=1','x^2+y^2-z^2=1',['x^2+y^2-z^2=1','x^2-y^2-z^2=1','y^2-x^2-z^2=1']],['y^2+z^2=4','x^2+y^2+z^2=4',['x^2+y^2+z^2=4','x^2+z^2=4','y^2+z^2=4x']]][[0,1,3,4].indexOf(G5)];
+  qs=[
+    {t:`¿Qué superficie es ${m(eq1)}? (el gráfico la muestra)`,type:'sel',opts:NOMBRES,ans:NOMBRES[t],why:'Cuenta los cuadrados, los signos y si hay una variable lineal.'},
+    {t:`En la misma superficie, ¿cuál es el eje?`,type:'sel',opts:['eje x','eje y','eje z'],ans:'eje '+nm[ax],why:'Es la variable «distinta».'},
+    {t:`¿Es de revolución la superficie ${m(eq3)}?`,type:'sel',opts:['No','Sí, alrededor del eje x','Sí, alrededor del eje y','Sí, alrededor del eje z'],ans:eqv?'Sí, alrededor del eje '+nm[ax3]:'No',why:eqv?'Las dos variables que no son del eje tienen el mismo coeficiente.':'Los coeficientes de las dos variables que no son del eje son distintos.'},
+    {t:`Para ${m(eqq4)}, ¿qué traza deja el plano ${m(nm[v4]+'='+k4)}?`,type:'sel',opts:['elipse','hipérbola','parábola','dos rectas','un punto','vacía'],ans:ans4,why:m(tr4.tex)},
+    {t:`Al girar la curva ${m(gens[0])} del plano ${m('yz')} alrededor del eje ${m('z')}, se obtiene…`,type:'sel',opts:shuffle(gens[2]),ans:gens[1],why:'Se cambia '+m('y')+' por '+m('\\sqrt{x^2+y^2}')+'.'},
+  ];
+  qs[4].opts=qs[4].opts.map(o=>o);qs[4].texOpts=true;
+  render(); if(tab===3) draw();
+}
+function render(){
+  $('quiz').innerHTML=qs.map((q,i)=>{
+    const inp=`<select data-i="${i}"><option value="">— elige —</option>${q.opts.map(o=>`<option value="${o}">${q.texOpts?o.replace(/\\\\/g,'\\').replace(/\\sqrt\{([^}]*)\}/g,'√($1)').replace(/\^2/g,'²').replace(/\\ /g,' ').replace(/\\ge/g,'≥'):o}</option>`).join('')}</select>`;
+    return `<div class="q"><div class="enun">${i+1}. ${q.t}</div><div style="margin-top:6px">${inp} <button class="btn" data-chk="${i}">Revisar</button> <button class="btn acc" data-ver="${i}">Ver respuesta</button></div><div class="fb" id="fb${i}"></div></div>`}).join('');
+  qs.forEach(q=>q.st=null);score();setTeX($('quiz'),$('quiz').innerHTML);
+  document.querySelectorAll('[data-chk]').forEach(b=>b.onclick=()=>check(+b.dataset.chk));
+  document.querySelectorAll('[data-ver]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ver,q=qs[i];if(q.st!=='ok')q.st='visto';
+    $('fb'+i).className='fb';setTeX($('fb'+i),'Respuesta: '+(q.texOpts?m(q.ans):q.ans)+(q.why?' — '+q.why:''));score()});
+}
+function check(i){const q=qs[i];const ok=document.querySelector(`select[data-i="${i}"]`).value===q.ans;
+  const f=$('fb'+i);if(ok){f.className='fb ok';f.textContent='¡Correcto!';if(q.st!=='visto')q.st='ok'}else{f.className='fb no';f.textContent='No coincide. Revisa e inténtalo de nuevo.'}score()}
+function score(){const n=qs.filter(q=>q.st==='ok').length;$('score').textContent=qs.length?`Correctas: ${n} de ${qs.length}`:''}
+$('newQ').onclick=newQuiz;
+
+// ---------- control ----------
+function upd(){ if(tab===0){upd0();upd0TeX()} if(tab===1){upd1();upd1TeX()} if(tab===2){upd2();upd2TeX()} draw(); }
+$('qSel').innerHTML=QD.map((q,i)=>`<button class="btn" data-q="${i}">${q.n}</button>`).join('');
+document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{qIdx=+b.dataset.q;upd()});
+$('gSel').innerHTML=GEN.map((g,i)=>`<button class="btn" data-g="${i}">${g.n}</button>`).join('');
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{gIdx=+b.dataset.g;upd()});
+document.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{plVar=+b.dataset.pl;upd()});
+['pa','pb','pc'].forEach(id=>{$(id).addEventListener('input',()=>{upd0();draw()});$(id).addEventListener('change',upd0TeX)});
+$('kk').addEventListener('input',()=>{upd0(false);draw()});$('kk').addEventListener('change',upd0TeX);
+$('gg').addEventListener('input',()=>{upd1();draw()});
+['tw','nv'].forEach(id=>{$(id).addEventListener('input',()=>{upd2();draw()});$(id).addEventListener('change',upd2TeX)});
+$('fam2').addEventListener('change',draw);
+$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=+b.dataset.t;$('tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.step').forEach((s,i)=>s.classList.toggle('on',i===tab));if(tab===3&&!qs.length)newQuiz();upd()});
+upd0();upd0TeX();upd1();upd1TeX();upd2();upd2TeX();tab=0;draw();
+</script>
+</body>
+</html>
