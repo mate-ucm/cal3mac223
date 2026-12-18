@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explorador numérico de límites</title>
+<meta name="claude:search" content="Escena interactiva de cálculo en varias variables para explorar numéricamente el límite de f(x,y) cuando (x,y) tiende a (a,b): tabla 7×7 de valores alrededor del punto con botón de acercar (zoom) y factor de escala, celdas coloreadas según cercanía a un valor L, registro de acercamientos, trayectorias (ejes, rectas, parábolas) con tabla y gráfico, vista 3D de la superficie cerca del punto y actividades con solución.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Sofia+Sans+Condensed:wght@800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1a1e);--ink:light-dark(#10191c,#f2f6f7);--mute:light-dark(#33434a,#cfdbde);--line:light-dark(#a9b8bc,#4b5f64);--card:light-dark(#f3f7f8,#13262b);--acc:light-dark(#0f4c5c,#7fc4d3);--on-acc:light-dark(#ffffff,#0c1a1e);--brand:#e09f3e;--dom:light-dark(#0043c9,#7aa7ff);--near:25,170,160}
+:root[data-theme=light]{color-scheme:light}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--near:0,90,85}}:root[data-theme=dark]{--near:0,90,85}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(18px,3vw,40px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:26px}
+h3{font-size:20px;margin-top:18px}
+.top{background:var(--acc);color:var(--on-acc);padding-bottom:20px;border-bottom:6px solid var(--brand)}
+.top p{margin:.4em 0 0;max-width:72ch;font-size:17px}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:end;padding-top:18px;padding-bottom:6px}
+label{font-size:14px;color:var(--mute);display:block}
+input,select,button{font:inherit;font-size:16px;color:var(--ink)}
+input[type=text],input[type=number],select{display:block;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg)}
+input[type=number]{width:6em}
+#fx{width:min(100%,360px);font-weight:600}
+#preset{width:min(100%,330px)}
+:focus-visible{outline:3px solid var(--dom);outline-offset:2px}
+button{min-height:44px;padding:8px 16px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);cursor:pointer;font-weight:600}
+button.main{background:var(--ink);color:var(--bg)}
+button.hot{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+button.soft{font-weight:400;border-color:var(--line)}
+button:hover{filter:brightness(.95)}
+button:disabled{opacity:.45;cursor:default}
+#msg{min-height:1.5em;color:var(--acc);font-weight:600;margin:6px 0 0}
+.help{font-size:14px;color:var(--mute);margin:8px 0 0;max-width:110ch}
+code{font-size:14px;background:var(--card);padding:1px 5px;border-radius:4px}
+.lim{font-size:20px;margin:4px 0 8px;overflow-x:auto}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;align-items:start}
+.grid.solo{grid-template-columns:minmax(0,1fr)}
+@media (max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel h2{margin-bottom:6px}
+.panel h2 small{font:14px "Instrument Sans",sans-serif;color:var(--mute);font-weight:400}
+.zoombar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin:6px 0 12px}
+.hnow{font-size:17px;padding-bottom:9px}
+.hnow b{font-variant-numeric:tabular-nums;color:var(--acc)}
+.tw{overflow-x:auto;border-radius:10px;background:var(--card);padding:6px}
+table.t{border-collapse:separate;border-spacing:3px;font-variant-numeric:tabular-nums;font-size:15px;width:100%}
+table.t th,table.t td{padding:6px 6px;text-align:right;white-space:nowrap;border-radius:5px}
+table.t th{font-weight:600;color:var(--mute);background:var(--bg)}
+table.t th.c{color:var(--acc)}
+table.t td{background:var(--bg)}
+table.t td.ctr{text-align:center;color:var(--mute);font-size:12px;outline:2px dashed var(--acc);outline-offset:-2px}
+table.t td.nd{color:var(--mute);font-style:italic}
+table.t .corner{font-style:italic;text-align:center}
+.legend{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mute);margin-top:8px}
+.legend span.sw{display:inline-block;width:22px;height:16px;border-radius:4px;border:1px solid var(--line);vertical-align:middle}
+.chk{display:flex;flex-wrap:wrap;gap:2px 18px;align-items:center}
+.chk label{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--ink);font-size:15px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.lbox{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink)}
+.lbox input{width:9.5em}
+.rings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin-top:14px}
+.ring{background:var(--card);border-radius:10px;padding:10px 12px;font-size:14px}
+.ring b{font-variant-numeric:tabular-nums}
+.ring .w{font-size:16px}
+.note{font-size:14px;color:var(--mute);margin:10px 0 0}
+details.log{margin-top:14px}
+details.log summary{cursor:pointer;font-weight:600}
+table.h{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;margin-top:8px;width:100%}
+table.h th,table.h td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right}
+table.h th{color:var(--mute);font-weight:600}
+canvas{display:block;width:100%;border-radius:10px;background:var(--card);touch-action:none}
+#c3{aspect-ratio:1/1;max-height:70vh;cursor:grab}#c3:active{cursor:grabbing}
+#cg{aspect-ratio:16/9;max-height:60vh}
+.vbt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.vbt button{font-weight:400;border-color:var(--line);padding:8px 12px}
+.paths{background:var(--card)}
+.paths canvas{background:var(--bg)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:999px;padding:4px 6px 4px 12px;background:var(--bg);cursor:pointer;font-size:15px}
+.chip.on{border-color:var(--ink)}
+.chip i{display:inline-block;width:14px;height:14px;border-radius:50%}
+.chip small{color:var(--mute);font-variant-numeric:tabular-nums}
+.chip button{min-height:32px;padding:0 10px;border:0;background:transparent;font-size:18px;line-height:1}
+.pgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:980px){.pgrid{grid-template-columns:minmax(0,1fr)}}
+.ptw{overflow-x:auto;background:var(--bg);border-radius:10px;padding:6px 10px}
+.ideas{background:var(--card)}
+.acts{background:var(--bg)}
+details.q{background:var(--bg);border-radius:10px;padding:12px 16px;margin-bottom:10px}
+.acts details.q{background:var(--card)}
+details.q summary{cursor:pointer;font-weight:600}
+details.q p{margin:.6em 0 0}
+.qlist{margin-top:12px;max-width:95ch}
+.load{margin-top:8px;font-weight:400;min-height:38px;padding:4px 12px;border-color:var(--line)}
+mjx-container{font-size:105%!important}mjx-container[display=true]{margin:.5em 0!important;overflow-x:auto;overflow-y:hidden}
+</style>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code','option','select','canvas']},chtml:{scale:1}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<h1>Explorador numérico de límites</h1>
+<p>Queremos saber a qué se acerca \(f(x,y)\) cuando \((x,y)\) se acerca a \((a,b)\). La tabla calcula \(f\) en puntos alrededor de \((a,b)\), y el botón <b>Acercar</b> los junta cada vez más. Si el límite existe y vale \(L\), los valores se van agrupando cerca de \(L\). Si la tabla no se «calma», hay que sospechar que el límite no existe.</p>
+</div></header>
+
+<section class="band" style="padding-bottom:0"><div class="wrap">
+<div class="ctl">
+  <div><label for="preset">Ejemplos y actividades</label><select id="preset"></select></div>
+  <div><label for="fx">\(f(x,y)=\)</label><input id="fx" type="text" spellcheck="false" autocomplete="off"></div>
+  <div><label for="ia">\(a\)</label><input id="ia" type="number" step="any"></div>
+  <div><label for="ib">\(b\)</label><input id="ib" type="number" step="any"></div>
+  <div><label for="ih">paso inicial \(h\)</label><input id="ih" type="number" step="any" min="0"></div>
+  <div><label for="ik">factor de escala \(k\)</label><input id="ik" type="number" step="any" min="0.01" max="0.9"></div>
+  <button id="go" class="main">Construir tabla</button>
+</div>
+<p id="msg" role="status"></p>
+<p class="help">Escribe la función como en la calculadora: <code>(x+y)/(x^2+y^2)</code>, <code>x^2 y^3/(x^2+y^4)</code>, <code>sin(x^2+y^2)/(x^2+y^2)</code>. Sirven <code>sin</code> o <code>sen</code>, <code>cos</code>, <code>tan</code>, <code>exp</code>, <code>ln</code>, <code>log</code> (base 10), <code>sqrt</code>, <code>abs</code>, <code>pi</code> y <code>e</code>. Los decimales se escriben con punto.</p>
+</div></section>
+
+<main class="band" style="padding-top:12px"><div class="wrap">
+<div class="lim" id="lim"></div>
+<div class="grid solo">
+  <div class="panel">
+    <h2>Tabla de valores alrededor de \((a,b)\)</h2>
+    <div class="zoombar">
+      <div class="hnow" id="hNow"></div>
+      <button id="zin" class="hot">Acercar (zoom)</button>
+      <button id="zout" class="soft">Alejar</button>
+      <button id="zre" class="soft">Volver al inicio</button>
+    </div>
+    <div class="tw"><table class="t" id="tab"></table></div>
+    <div class="chk" style="margin-top:6px">
+      <label><input type="checkbox" id="oCol" checked> Colorear según cercanía a \(L\)</label>
+      <span class="lbox"><label for="iL" style="color:var(--ink);font-size:15px">\(L=\)</label><input id="iL" type="number" step="any" placeholder="automático"></span>
+      <label><input type="checkbox" id="oCtr"> Mostrar \(f(a,b)\) en el centro</label>
+    </div>
+    <div class="legend" id="leg"></div>
+  </div>
+</div>
+<div class="chk" style="margin-top:18px"><label><input type="checkbox" id="o3" checked> Mostrar vista 3D</label></div>
+<div class="grid g2" id="grid">
+  <div class="panel">
+    <h2>¿Se agrupan los valores?</h2>
+    <div class="rings" id="rings" style="margin-top:6px"></div>
+    <p class="note">Cada «anillo» son las celdas que están a la misma distancia (en cuadrado) del centro. Si el límite existe, el ancho \(\text{máx}-\text{mín}\) del anillo más cercano debería achicarse al acercar.</p>
+    <details class="log" open><summary>Registro de acercamientos</summary><table class="h" id="hist"></table></details>
+  </div>
+  <div class="panel" id="p3">
+    <h2>Superficie cerca del punto <small>arrastra para girar</small></h2>
+    <canvas id="c3" aria-label="Vista tridimensional de la superficie z = f(x,y) en un cuadrado alrededor de (a,b)"></canvas>
+    <div class="chk">
+      <label><input type="checkbox" id="oPts" checked> Puntos de la tabla</label>
+      <label><input type="checkbox" id="oPath" checked> Trayectorias</label>
+      <label><input type="checkbox" id="oMesh" checked> Malla</label>
+    </div>
+    <div class="vbt"><button id="v0">Vista inicial</button><button id="vT">Desde arriba</button><button id="vF">De frente</button><button id="vS">De lado</button></div>
+    <p class="note">La ventana es el cuadrado \([a-h,\,a+h]\times[b-h,\,b+h]\): sigue al zoom de la tabla. Los valores muy grandes se recortan para que la figura quepa.</p>
+  </div>
+</div>
+</div></main>
+
+<section class="band paths"><div class="wrap">
+<h2>Acercarse por trayectorias</h2>
+<p class="help" style="font-size:15px;color:var(--ink)">Otra forma de explorar: caminar hacia \((a,b)\) por una curva. El parámetro \(t\) mide cuánto falta para llegar, y \(t\to0\) por ambos lados. Si dos caminos dan valores distintos, el límite no existe.</p>
+<div class="ctl">
+  <div><label for="pt">Tipo de camino</label><select id="pt">
+    <option value="ex">Eje horizontal: y = b</option>
+    <option value="ey">Eje vertical: x = a</option>
+    <option value="rec" selected>Recta: y − b = m(x − a)</option>
+    <option value="par">Parábola: y − b = m(x − a)²</option>
+    <option value="parx">Parábola acostada: x − a = m(y − b)²</option>
+    <option value="cub">Cúbica: y − b = m(x − a)³</option>
+  </select></div>
+  <div id="mBox"><label for="pm">\(m\)</label><input id="pm" type="number" step="any" value="1"></div>
+  <button id="padd" class="main">Agregar camino</button>
+  <button id="pfan" class="soft">Abanico de rectas</button>
+  <button id="pclr" class="soft">Borrar caminos</button>
+</div>
+<div class="chips" id="chips"></div>
+<div class="pgrid">
+  <div><canvas id="cg" aria-label="Gráfico de los valores de f a lo largo de cada camino, a medida que t se acerca a 0"></canvas>
+  <p class="note">Hacia la derecha \(|t|\) se achica (\(0.1,\ 0.01,\ \dots\)). Línea continua: \(t>0\). Línea punteada: \(t<0\).<span id="cmp"></span></p></div>
+  <div><h3 id="ptHead" style="margin-top:0"></h3><div class="ptw"><table class="h" id="ptab"></table></div></div>
+</div>
+</div></section>
+
+<section class="band acts"><div class="wrap">
+<h2>Actividades</h2>
+<div class="qlist">
+<details class="q"><summary>Actividad 1. Ingresa \(f(x,y)=\dfrac{x+y}{x^2+y^2}\) y \((a,b)=(0,0)\). Explora numéricamente el límite. ¿Qué puedes concluir? Verifícalo.</summary>
+<button class="load" data-ex="0">Cargar en la tabla</button>
+<p><b>Lo que muestra la tabla.</b> Al acercar, muchos valores crecen sin control (por ejemplo \(f(0.001,0)=1000\)) y aparecen con signos distintos. En la diagonal \(y=-x\) los valores son \(0\). La tabla no se calma: sospechamos que el límite no existe.</p>
+<p><b>Verificación.</b> Por el eje \(x\) (\(y=0\)): \(f(x,0)=\dfrac{x}{x^2}=\dfrac1x\), que no tiene límite finito cuando \(x\to0\). Por la recta \(y=-x\): \(f(x,-x)=\dfrac{0}{2x^2}=0\to0\). Dos caminos dan resultados distintos, así que \(\displaystyle\lim_{(x,y)\to(0,0)}\frac{x+y}{x^2+y^2}\) no existe.</p></details>
+<details class="q"><summary>Actividad 2. Lo mismo para \(f(x,y)=\dfrac{x^2+y^2}{x^2-xy-y^2}\) y \((a,b)=(0,0)\).</summary>
+<button class="load" data-ex="1">Cargar en la tabla</button>
+<p><b>Lo que muestra la tabla.</b> Al acercar, la tabla casi no cambia: cada dirección conserva su valor. En el eje \(x\) se ve \(1\), en el eje \(y\) se ve \(-1\). Los valores no se agrupan en un solo número.</p>
+<p><b>Verificación.</b> Por la recta \(y=mx\) (con \(x\neq0\)): \(f(x,mx)=\dfrac{x^2(1+m^2)}{x^2(1-m-m^2)}=\dfrac{1+m^2}{1-m-m^2}\). Con \(m=0\) da \(1\) y con \(m=1\) da \(-2\). El valor depende de la recta, por lo tanto el límite no existe. Ojo: la función no está definida en las rectas donde \(1-m-m^2=0\), es decir \(m=\frac{-1\pm\sqrt5}{2}\); cerca de ellas los valores se disparan.</p></details>
+<details class="q"><summary>Actividad 3. Lo mismo para \(f(x,y)=\dfrac{x^2y^3}{x^2+y^4}\) y \((a,b)=(0,0)\).</summary>
+<button class="load" data-ex="2">Cargar en la tabla</button>
+<p><b>Lo que muestra la tabla.</b> Con cada acercamiento los valores se achican mucho (las celdas se ponen cada vez más oscuras con \(L=0\)). Sospechamos que el límite es \(0\).</p>
+<p><b>Verificación.</b> Como \(x^2\le x^2+y^4\), se tiene \(\dfrac{x^2}{x^2+y^4}\le1\). Entonces \(\left|\dfrac{x^2y^3}{x^2+y^4}\right|\le|y|^3\to0\). Por el teorema del sándwich, \(\displaystyle\lim_{(x,y)\to(0,0)}\frac{x^2y^3}{x^2+y^4}=0\).</p></details>
+</div>
+</div></section>
+
+<section class="band ideas"><div class="wrap">
+<h2>Preguntas para la clase</h2>
+<div class="qlist">
+<details class="q"><summary>1. Carga \(\dfrac{xy}{x^2+y^2}\). Mira la diagonal de la tabla y acerca varias veces. ¿Por qué los valores de la diagonal no cambian?</summary><p>En la recta \(y=x\): \(f(x,x)=\frac{x^2}{2x^2}=\frac12\) siempre. En \(y=-x\) vale \(-\frac12\) y en los ejes vale \(0\). Por más que nos acerquemos, cada dirección guarda su valor, así que el límite no existe.</p></details>
+<details class="q"><summary>2. Carga \(\dfrac{x^2y}{x^4+y^2}\) y pulsa «Abanico de rectas». ¿Todas las rectas dan lo mismo? Ahora agrega la parábola \(y=x^2\) (\(m=1\)).</summary><p>Por \(y=mx\): \(f=\frac{m x^3}{x^4+m^2x^2}=\frac{m x}{x^2+m^2}\to0\). Todas las rectas dan \(0\). Pero por \(y=mx^2\): \(f=\frac{m x^4}{x^4+m^2x^4}=\frac{m}{1+m^2}\), que con \(m=1\) es \(\frac12\). El límite no existe. Moraleja: que todas las rectas coincidan <b>no</b> prueba que el límite exista.</p></details>
+<details class="q"><summary>3. Carga \(\dfrac{x^2-y^2}{x^2+y^2}\) y mira la vista 3D mientras acercas. ¿Por qué la figura se ve igual en cada zoom?</summary><p>Si se cambia \((x,y)\) por \((tx,ty)\), los \(t^2\) se simplifican: \(f(tx,ty)=f(x,y)\). El valor solo depende de la dirección. En polares, \(f=\cos 2\theta\). Cada dirección da un valor distinto entre \(-1\) y \(1\), así que el límite no existe.</p></details>
+<details class="q"><summary>4. Carga \(\dfrac{\operatorname{sen}(x^2+y^2)}{x^2+y^2}\). ¿A qué número se acerca la tabla? Justifícalo.</summary><p>A \(1\). Con \(u=x^2+y^2\), cuando \((x,y)\to(0,0)\) se tiene \(u\to0^+\), y \(\frac{\operatorname{sen}u}{u}\to1\). La vista 3D se va aplanando a la altura \(1\).</p></details>
+<details class="q"><summary>5. Trampa del computador: carga \(\dfrac{1-\cos(x^2+y^2)}{(x^2+y^2)^2}\) y acerca muchas veces. ¿Qué pasa cuando \(h\) es del orden de \(10^{-4}\) o menor?</summary><p>El límite verdadero es \(\frac12\), porque \(1-\cos u\approx\frac{u^2}{2}\) para \(u\) pequeño. Pero cuando \(u=x^2+y^2\) es muy pequeño, el computador calcula \(\cos u\) como exactamente \(1\) (solo guarda unos 16 dígitos), el numerador da \(0\) y la tabla muestra \(0\). La exploración numérica sugiere; la demostración decide.</p></details>
+<details class="q"><summary>6. Si en la tabla todos los valores se agrupan cerca de \(L\), ¿queda demostrado que el límite es \(L\)?</summary><p>No. La tabla usa solo 48 puntos y unas pocas escalas; puede haber caminos que la tabla no toca. Para afirmar que el límite existe hay que demostrarlo (por ejemplo con una desigualdad y el teorema del sándwich, o con coordenadas polares). En cambio, para mostrar que <b>no</b> existe, basta encontrar dos caminos con resultados distintos.</p></details>
+<details class="q"><summary>7. Carga «Función continua en \((1,2)\)» y marca «Mostrar \(f(a,b)\) en el centro». ¿Qué relación hay entre el valor del centro y el límite?</summary><p>Para \(f(x,y)=x^2y+3y\), los valores de la tabla se agrupan alrededor de \(8\), que es justo \(f(1,2)=2+6=8\). Cuando \(f\) es continua en \((a,b)\), el límite es simplemente \(f(a,b)\). La exploración interesa cuando \(f(a,b)\) no está definida, como en \(\frac{0}{0}\).</p></details>
+</div>
+</div></section>
+
+<span id="kInk" style="color:var(--ink);display:none"></span><span id="kMute" style="color:var(--mute);display:none"></span><span id="kLine" style="color:var(--line);display:none"></span><span id="kCard" style="color:var(--card);display:none"></span><span id="kBg" style="color:var(--bg);display:none"></span>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+/* MathJax: tipografía de fórmulas en contenido que cambia */
+const tex=el=>{const M=window.MathJax;if(!(M&&M.typesetPromise&&el))return;if(el._tb){el._tp=1;return}el._tb=1;M.startup.promise.then(()=>M.typesetPromise([el])).catch(()=>{}).then(()=>{el._tb=0;if(el._tp){el._tp=0;if(/\\[(\[]/.test(el.textContent))tex(el)}})};
+const watchTex=(...ids)=>{for(const id of ids){const el=$(id);if(!el)continue;new MutationObserver(()=>{if(/\\[(\[]/.test(el.textContent))tex(el)}).observe(el,{childList:true,characterData:true,subtree:true})}};
+const put=(id,h)=>{const el=$(id);if(el._h!==h){el._h=h;el.innerHTML=h}};
+watchTex('msg','lim','hNow','rings','chips','ptHead','cmp');
+
+/* ---------- Lector de fórmulas (sin eval) ---------- */
+const FN={sin:['sen',Math.sin],sen:['sen',Math.sin],cos:['cos',Math.cos],tan:['tan',Math.tan],tg:['tan',Math.tan],asin:['arcsen',Math.asin],arcsin:['arcsen',Math.asin],arcsen:['arcsen',Math.asin],acos:['arccos',Math.acos],arccos:['arccos',Math.acos],atan:['arctan',Math.atan],arctan:['arctan',Math.atan],arctg:['arctan',Math.atan],sinh:['senh',Math.sinh],senh:['senh',Math.sinh],cosh:['cosh',Math.cosh],tanh:['tanh',Math.tanh],exp:['exp',Math.exp],ln:['ln',Math.log],log:['log',Math.log10],sqrt:['sqrt',Math.sqrt],raiz:['sqrt',Math.sqrt],abs:['abs',Math.abs],cbrt:['cbrt',Math.cbrt]};
+const NAMES=[...Object.keys(FN),'pi','x','y','e'].sort((a,b)=>b.length-a.length);
+function lex(s){
+  s=s.toLowerCase().replace(/\*\*/g,'^').replace(/π/g,'pi').replace(/[·×]/g,'*').replace(/[−–]/g,'-').replace(/√/g,'sqrt').replace(/,/g,'.').replace(/²/g,'^2').replace(/³/g,'^3');
+  const out=[];let i=0;
+  while(i<s.length){
+    const c=s[i];
+    if(/\s/.test(c)){i++;continue}
+    if(/[0-9.]/.test(c)){let j=i;while(j<s.length&&/[0-9.]/.test(s[j]))j++;const t=s.slice(i,j),v=Number(t);if(isNaN(v))throw Error('Número mal escrito: '+t);out.push({t:'n',v,s:t});i=j;continue}
+    if(/[a-zñ]/.test(c)){let j=i;while(j<s.length&&/[a-zñ]/.test(s[j]))j++;let w=s.slice(i,j);
+      while(w){const nm=NAMES.find(n=>w.startsWith(n));if(!nm)throw Error('No reconozco «'+w+'». Usa \\(x\\), \\(y\\) y funciones como sin, cos, exp, sqrt, ln.');
+        if(FN[nm])out.push({t:'f',name:FN[nm][0],f:FN[nm][1]});else if(nm==='pi')out.push({t:'n',v:Math.PI,s:'\\pi'});else if(nm==='e')out.push({t:'n',v:Math.E,s:'e'});else out.push({t:'v',name:nm});
+        w=w.slice(nm.length)}
+      i=j;continue}
+    if('+-*/^()'.includes(c)){out.push({t:c});i++;continue}
+    throw Error('Símbolo no válido: «'+c+'»');
+  }
+  return out;
+}
+/* Devuelve un árbol: {k:'n'|'v'|'+'|'-'|'*'|'/'|'^'|'neg'|'f', ...} */
+function parse(src){
+  const tk=lex(src);let p=0;
+  if(!tk.length)throw Error('Escribe una función.');
+  const peek=()=>tk[p],next=()=>tk[p++];
+  const starts=t=>t&&(t.t==='n'||t.t==='v'||t.t==='f'||t.t==='(');
+  function expr(){let a=term();while(peek()&&(peek().t==='+'||peek().t==='-')){const o=next().t;a={k:o,a,b:term()}}return a}
+  function term(){let a=unary();for(;;){const t=peek();
+    if(t&&(t.t==='*'||t.t==='/')){next();a={k:t.t,a,b:unary()}}
+    else if(starts(t)){a={k:'*',a,b:power(),imp:1}}
+    else return a}}
+  function unary(){const t=peek();if(t&&t.t==='-'){next();return {k:'neg',a:unary()}}if(t&&t.t==='+'){next();return unary()}return power()}
+  function power(){const b=atom();if(peek()&&peek().t==='^'){next();return {k:'^',a:b,b:unary()}}return b}
+  function atom(){const t=next();if(!t)throw Error('A la expresión le falta algo al final.');
+    if(t.t==='n')return {k:'n',v:t.v,s:t.s};
+    if(t.t==='v')return {k:'v',n:t.name};
+    if(t.t==='('){const a=expr();if(!peek()||peek().t!==')')throw Error('Falta cerrar un paréntesis.');next();return {k:'(',a}}
+    if(t.t==='f'){const a=(peek()&&peek().t==='(')?atom():power();return {k:'f',name:t.name,f:t.f,a:a.k==='('?a.a:a}}
+    throw Error('Hay un «'+t.t+'» fuera de lugar.')}
+  const n=expr();
+  if(p<tk.length)throw Error(tk[p].t===')'?'Sobra un paréntesis «)».':'La expresión tiene algo de más.');
+  return n;
+}
+function compile(n){
+  switch(n.k){
+    case 'n':{const v=n.v;return ()=>v}
+    case 'v':return n.n==='x'?(x,y)=>x:(x,y)=>y;
+    case '(':return compile(n.a);
+    case 'neg':{const a=compile(n.a);return (x,y)=>-a(x,y)}
+    case 'f':{const a=compile(n.a),f=n.f;return (x,y)=>f(a(x,y))}
+    case '^':{const a=compile(n.a),b=compile(n.b);return (x,y)=>Math.pow(a(x,y),b(x,y))}
+  }
+  const a=compile(n.a),b=compile(n.b);
+  return n.k==='+'?(x,y)=>a(x,y)+b(x,y):n.k==='-'?(x,y)=>a(x,y)-b(x,y):n.k==='*'?(x,y)=>a(x,y)*b(x,y):(x,y)=>a(x,y)/b(x,y);
+}
+/* Árbol → LaTeX */
+const strip=n=>n.k==='('?strip(n.a):n;
+const PR={'+':1,'-':1,'*':2,'/':3,neg:2,'^':4,f:5,n:6,v:6};
+function toTeX(n){
+  n=strip(n);
+  const W=(m,c)=>c?'\\left('+toTeX(m)+'\\right)':toTeX(m);
+  const pr=m=>PR[strip(m).k];
+  switch(n.k){
+    case 'n':return n.s||String(n.v);
+    case 'v':return n.n;
+    case '+':return toTeX(n.a)+'+'+toTeX(n.b);
+    case '-':return toTeX(n.a)+'-'+W(n.b,pr(n.b)<=1||strip(n.b).k==='neg');
+    case 'neg':return '-'+W(n.a,pr(n.a)<=2&&strip(n.a).k!=='/');
+    case '/':return '\\dfrac{'+toTeX(n.a)+'}{'+toTeX(n.b)+'}';
+    case '*':{const A=strip(n.a),B=strip(n.b);const l=W(A,pr(A)<2||A.k==='neg'),r=W(B,pr(B)<=2);
+      const dot=B.k==='n'||(B.k==='^'&&strip(B.a).k==='n')||(A.k==='/'&&B.k==='/');return l+(dot?'\\cdot ':' ')+r}
+    case '^':{const A=strip(n.a);const base=(A.k==='n'||A.k==='v')?toTeX(A):'\\left('+toTeX(A)+'\\right)';return base+'^{'+toTeX(n.b)+'}'}
+    case 'f':{const a=toTeX(n.a);
+      if(n.name==='sqrt')return '\\sqrt{'+a+'}';if(n.name==='cbrt')return '\\sqrt[3]{'+a+'}';
+      if(n.name==='abs')return '\\left|'+a+'\\right|';if(n.name==='exp')return 'e^{'+a+'}';
+      const nm={sen:'\\operatorname{sen}',cos:'\\cos',tan:'\\tan',arcsen:'\\operatorname{arcsen}',arccos:'\\arccos',arctan:'\\arctan',senh:'\\operatorname{senh}',cosh:'\\cosh',tanh:'\\tanh',ln:'\\ln',log:'\\log'}[n.name]||n.name;
+      return nm+'\\left('+a+'\\right)'}
+  }
+  return '?';
+}
+
+/* ---------- Formato de números (punto decimal) ---------- */
+const SUP={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+const sup=s=>String(s).split('').map(c=>SUP[c]||c).join('');
+const minus=s=>s.replace(/-/g,'−');
+function sci(v,d){const e=Math.floor(Math.log10(Math.abs(v)));let m=v/Math.pow(10,e);let ms=(+m.toFixed(d-1)).toString();
+  if(Math.abs(+ms)>=10){ms=(+(m/10).toFixed(d-1)).toString();return sciS(ms,e+1)}return sciS(ms,e)}
+const sciS=(ms,e)=>minus(ms==='1'?'10'+sup(e):ms==='-1'?'-10'+sup(e):ms+'·10'+sup(e));
+function fmtCell(v){if(!Number.isFinite(v))return 'no def.';if(v===0)return '0';const a=Math.abs(v);
+  if(a>=1e6||a<1e-4)return sci(v,4);const d=a<1?6:Math.max(1,6-Math.floor(Math.log10(a)));return minus(v.toFixed(d))}
+function fmtC(v){if(v===0||Math.abs(v)<1e-300)return '0';const s=String(parseFloat(v.toPrecision(10)));
+  if(s.includes('e')){return sci(parseFloat(v.toPrecision(10)),6)}return minus(s)}
+const fmtT=v=>String(parseFloat(v.toPrecision(6)));            // para LaTeX
+const texSci=v=>{if(v===0)return '0';const s=String(parseFloat(v.toPrecision(6)));if(!s.includes('e'))return s;const [m,e]=s.split('e');return (m==='1'?'':m==='-1'?'-':m+'\\cdot ')+'10^{'+(+e)+'}'};
+
+/* ---------- Ejemplos ---------- */
+const EX=[
+  ['Actividad 1: (x + y)/(x² + y²)','(x+y)/(x^2+y^2)',0,0,[['ex'],['ey'],['rec',-1]]],
+  ['Actividad 2: (x² + y²)/(x² − xy − y²)','(x^2+y^2)/(x^2-xy-y^2)',0,0,[['ex'],['ey'],['rec',1]]],
+  ['Actividad 3: x²y³/(x² + y⁴)','x^2 y^3/(x^2+y^4)',0,0,[['ex'],['rec',1],['parx',1]]],
+  ['xy/(x² + y²)','xy/(x^2+y^2)',0,0,[['ex'],['rec',1],['rec',-1]]],
+  ['x²y/(x⁴ + y²): rectas engañosas','x^2 y/(x^4+y^2)',0,0,[['ex'],['ey'],['rec',1]]],
+  ['(x² − y²)/(x² + y²)','(x^2-y^2)/(x^2+y^2)',0,0,[['ex'],['ey'],['rec',1]]],
+  ['3x²y/(x² + y²): límite 0','3x^2 y/(x^2+y^2)',0,0,[['ex'],['rec',1],['par',1]]],
+  ['sen(x² + y²)/(x² + y²)','sin(x^2+y^2)/(x^2+y^2)',0,0,[['ex'],['rec',1]]],
+  ['Trampa: (1 − cos(x² + y²))/(x² + y²)²','(1-cos(x^2+y^2))/(x^2+y^2)^2',0,0,[['ex'],['rec',1]]],
+  ['Centro trasladado: (x − 1)y/((x − 1)² + y²) en (1,0)','(x-1)y/((x-1)^2+y^2)',1,0,[['ex'],['ey'],['rec',1]]],
+  ['Función continua en (1,2): x²y + 3y','x^2 y+3y',1,2,[['ex'],['ey'],['rec',1]]]
+];
+$('preset').innerHTML='<option value="">Elige un ejemplo…</option>'+EX.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join('');
+
+/* ---------- Estado ---------- */
+let F=null,AST=null,A=0,B=0,H0=.1,KK=.1,h=.1,hist=[],paths=[],sel=0;
+const PC=['#e09f3e','#0a5cff','#12a150','#b8008a','#d99000','#6b4ce6','#0098b8','#7a5230'];
+const ev=(x,y)=>{const z=F(x,y);return Number.isFinite(z)?z:NaN};
+const offs=()=>[-h,-h*KK,-h*KK*KK,0,h*KK*KK,h*KK,h];
+
+function readNum(id){const s=String($(id).value).trim().replace(',','.');return s===''?NaN:parseFloat(s)}
+function build(keepPaths){
+  let ast,a,b,h0,k;
+  try{
+    ast=parse($('fx').value);a=readNum('ia');b=readNum('ib');h0=readNum('ih');k=readNum('ik');
+    if(isNaN(a)||isNaN(b))throw Error('Escribe el punto \\((a,b)\\).');
+    if(!(h0>0))throw Error('El paso inicial \\(h\\) debe ser positivo.');
+    if(!(k>=0.01&&k<=0.9))throw Error('El factor de escala \\(k\\) debe estar entre \\(0.01\\) y \\(0.9\\) (por ejemplo \\(0.1\\)).');
+  }catch(e){$('msg').innerHTML=e.message;return false}
+  AST=ast;F=compile(ast);A=a;B=b;H0=h0;KK=k;h=h0;hist=[];
+  $('msg').textContent='';
+  const lim=`\\[\\lim_{(x,y)\\to(${fmtT(A)},\\,${fmtT(B)})}\\ ${toTeX(AST)}\\]`;
+  put('lim',lim);
+  if(!keepPaths){paths=[];sel=0}
+  log();render();renderPaths();return true;
+}
+
+/* ---------- Tabla ---------- */
+function grid(){const o=offs(),xs=o.map(d=>A+d),ys=o.map(d=>B+d).reverse(),V=[];
+  for(let r=0;r<7;r++){V.push([]);for(let c=0;c<7;c++)V[r].push(r===3&&c===3?NaN:ev(xs[c],ys[r]))}
+  return {xs,ys,V}}
+const ringOf=(r,c)=>Math.max(Math.abs(r-3),Math.abs(c-3));   // 3: distancia h, 2: hk, 1: hk²
+function ringStats(V){const S={1:[],2:[],3:[]};for(let r=0;r<7;r++)for(let c=0;c<7;c++){const q=ringOf(r,c);if(q&&Number.isFinite(V[r][c]))S[q].push(V[r][c])}
+  const o={};for(const q of [1,2,3]){const a=S[q];o[q]=a.length?{min:Math.min(...a),max:Math.max(...a),n:a.length}:null}return o}
+function median(a){const s=[...a].sort((p,q)=>p-q);return s.length?s[Math.floor(s.length/2)]:NaN}
+function getL(V){const v=readNum('iL');if(!isNaN(v))return {L:v,auto:false};
+  const inner=[];for(let r=2;r<=4;r++)for(let c=2;c<=4;c++)if((r!==3||c!==3)&&Number.isFinite(V[r][c]))inner.push(V[r][c]);
+  return {L:median(inner),auto:true}}
+const LV=[1e-4,1e-3,1e-2,1e-1,1],LA=[.85,.62,.42,.26,.12];
+const lvl=d=>{for(let i=0;i<LV.length;i++)if(d<LV[i])return i;return -1};
+function render(){
+  if(!F)return;
+  const {xs,ys,V}=grid(),col=$('oCol').checked,{L,auto}=getL(V);
+  let s='<tr><th class="corner">y \\ x</th>'+xs.map((x,c)=>`<th class="${c===3?'c':''}">${fmtC(x)}</th>`).join('')+'</tr>';
+  for(let r=0;r<7;r++){
+    s+=`<tr><th class="${r===3?'c':''}">${fmtC(ys[r])}</th>`;
+    for(let c=0;c<7;c++){
+      if(r===3&&c===3){
+        if($('oCtr').checked){const z=ev(A,B);s+=`<td class="ctr" title="f(a,b)" style="font-size:14px">${Number.isFinite(z)?fmtCell(z):'no def.'}</td>`}
+        else s+='<td class="ctr">(a, b)</td>';continue}
+      const v=V[r][c];
+      if(!Number.isFinite(v)){s+='<td class="nd">no def.</td>';continue}
+      let st='';if(col&&Number.isFinite(L)){const i=lvl(Math.abs(v-L));if(i>=0)st=` style="background:rgba(var(--near),${LA[i]})"`}
+      s+=`<td${st} title="f(${fmtC(xs[c])}, ${fmtC(ys[r])}) = ${v.toPrecision(15)}">${fmtCell(v)}</td>`;
+    }
+    s+='</tr>';
+  }
+  $('tab').innerHTML=s;
+  // leyenda
+  $('leg').hidden=!col;
+  if(col)$('leg').innerHTML=(Number.isFinite(L)?`Distancia a L = ${fmtCell(L)}${auto?' (tomado del anillo más cercano; escribe tu propio L)':''}: `:'Sin valor L. ')+
+    ['< 0.0001','< 0.001','< 0.01','< 0.1','< 1','≥ 1'].map((t,i)=>`<span><span class="sw" style="background:${i<5?`rgba(var(--near),${LA[i]})`:'var(--bg)'}"></span> ${t}</span>`).join(' ');
+  // h actual
+  put('hNow',`Paso actual: \\(h=\\) <b>${fmtC(h)}</b> &nbsp;·&nbsp; acercamientos: <b>${hist.length-1}</b>`);
+  // anillos
+  const R=ringStats(V),nm={3:['más lejano','h'],2:['intermedio','h\\,k'],1:['más cercano','h\\,k^2']};
+  put('rings',[3,2,1].map(q=>{const o=R[q],d=q===3?h:q===2?h*KK:h*KK*KK;
+    return `<div class="ring">Anillo ${nm[q][0]} \\((${nm[q][1]}=${texSci(+d.toPrecision(6))})\\)<br>`+(o?`mín <b>${fmtCell(o.min)}</b> · máx <b>${fmtCell(o.max)}</b><br><span class="w">ancho <b>${fmtCell(o.max-o.min)}</b></span>`:'sin valores definidos')+'</div>'}).join(''));
+  // registro
+  $('hist').innerHTML='<tr><th>paso</th><th>h</th><th>mín (anillo más cercano)</th><th>máx</th><th>ancho</th></tr>'+hist.map((e,i)=>`<tr><td>${i}</td><td>${fmtC(e.h)}</td><td>${e.r?fmtCell(e.r.min):'—'}</td><td>${e.r?fmtCell(e.r.max):'—'}</td><td>${e.r?fmtCell(e.r.max-e.r.min):'—'}</td></tr>`).join('');
+  $('zout').disabled=h>=H0*(1-1e-9);$('zre').disabled=hist.length<=1;
+  draw3();
+}
+function log(){const {V}=grid();hist.push({h,r:ringStats(V)[1]})}
+$('zin').onclick=()=>{if(!F)return;if(h*KK<1e-14){$('msg').textContent='Ya estamos demasiado cerca: con números tan pequeños el computador ya no distingue bien los puntos.';return}
+  h*=KK;log();
+  $('msg').textContent=h<1e-6?'Atención: con pasos tan pequeños el computador puede redondear mal (ver pregunta 5).':'';render()};
+$('zout').onclick=()=>{if(!F)return;h=Math.min(H0,h/KK);if(Math.abs(h-H0)<H0*1e-9)h=H0;hist.pop();if(!hist.length)log();$('msg').textContent='';render()};
+$('zre').onclick=()=>{if(!F)return;h=H0;hist=[];log();$('msg').textContent='';render()};
+$('oCol').onchange=$('oCtr').onchange=render;
+$('iL').addEventListener('input',()=>{render();drawG()});
+
+/* ---------- Caminos ---------- */
+const cpt=(p,t)=>{switch(p.type){
+  case 'ex':return [A+t,B];case 'ey':return [A,B+t];
+  case 'rec':return [A+t,B+p.m*t];case 'par':return [A+t,B+p.m*t*t];case 'cub':return [A+t,B+p.m*t*t*t];
+  case 'parx':return [A+p.m*t*t,B+t]}};
+function sh(n,c){return c===0?n:c>0?`${n}-${fmtT(c)}`:`${n}+${fmtT(-c)}`}
+function coef(m){return m===1?'':m===-1?'-':fmtT(m)}
+function pTeX(p){const X=sh('x',A),Y=sh('y',B),Xp=A===0?'x':`(${X})`,Yp=B===0?'y':`(${Y})`;
+  switch(p.type){
+    case 'ex':return `y=${fmtT(B)}`;case 'ey':return `x=${fmtT(A)}`;
+    case 'rec':return p.m===0?`y=${fmtT(B)}`:`${Y}=${coef(p.m)}${Xp}`;
+    case 'par':return `${Y}=${coef(p.m)}${Xp}^2`;case 'cub':return `${Y}=${coef(p.m)}${Xp}^3`;
+    case 'parx':return `${X}=${coef(p.m)}${Yp}^2`}}
+function pParam(p){const a=A===0?'':fmtT(A)+'+',b=B===0?'':fmtT(B)+'+',m=coef(p.m);
+  switch(p.type){
+    case 'ex':return `x=${a}t,\\ y=${fmtT(B)}`;case 'ey':return `x=${fmtT(A)},\\ y=${b}t`;
+    case 'rec':return `x=${a}t,\\ y=${b}${p.m===0?'0':m+'t'}`;case 'par':return `x=${a}t,\\ y=${b}${m}t^2`;case 'cub':return `x=${a}t,\\ y=${b}${m}t^3`;
+    case 'parx':return `x=${a}${m}t^2,\\ y=${b}t`}}
+const TS=[1,2,3,4,5,6,7].map(i=>Math.pow(10,-i));
+function pVals(p){return TS.map(t=>{const P=cpt(p,t),Q=cpt(p,-t);return {t,P,Q,fp:ev(...P),fm:ev(...Q)}})}
+function addPath(type,m){if(paths.length>=8)paths.shift();const used=new Set(paths.map(p=>p.col));const col=PC.find(c=>!used.has(c))||PC[0];
+  paths.push({type,m:(type==='ex'||type==='ey')?0:m,col});sel=paths.length-1}
+function renderPaths(){
+  if(!F)return;
+  put('chips',paths.length?paths.map((p,i)=>{const v=pVals(p),z=v[v.length-1];
+    return `<div class="chip${i===sel?' on':''}" data-i="${i}" role="button" tabindex="0"><i style="background:${p.col}"></i>\\(${pTeX(p)}\\) <small>en \\(t=\\pm10^{-7}\\): ${fmtCell(z.fp)} | ${fmtCell(z.fm)}</small><button data-del="${i}" aria-label="Quitar camino">×</button></div>`}).join(''):'<span class="note">Agrega un camino para ver cómo cambia \\(f\\) a lo largo de él.</span>');
+  const p=paths[sel];
+  if(p){put('ptHead',`Valores por \\(${pTeX(p)}\\) <span style="font:15px 'Instrument Sans';color:var(--mute)">(\\(${pParam(p)}\\))</span>`);
+    $('ptab').innerHTML='<tr><th>|t|</th><th>f con t &gt; 0</th><th>f con t &lt; 0</th></tr>'+pVals(p).map(r=>`<tr><td>${fmtC(r.t)}</td><td title="(x,y)=(${fmtC(r.P[0])}, ${fmtC(r.P[1])})">${fmtCell(r.fp)}</td><td title="(x,y)=(${fmtC(r.Q[0])}, ${fmtC(r.Q[1])})">${fmtCell(r.fm)}</td></tr>`).join('')}
+  else{put('ptHead','');$('ptab').innerHTML=''}
+  // comparación
+  const ends=paths.map(p=>{const z=pVals(p).slice(-1)[0];return [z.fp,z.fm]}).flat().filter(Number.isFinite);
+  let c='';if(paths.length>=1){const big=paths.some(p=>{const v=pVals(p);return Math.abs(v[6].fp)>1e4||Math.abs(v[6].fm)>1e4});
+    const spread=ends.length?Math.max(...ends)-Math.min(...ends):0;
+    if(big)c=' En algún camino los valores crecen sin control: por ahí no hay límite finito.';
+    else if(paths.length>1&&spread>1e-3)c=' Los caminos llegan a valores distintos: eso indica que el límite no existe.';
+    else if(paths.length>1)c=' Todos los caminos llegan cerca del mismo valor. Eso no prueba que el límite exista, pero es una buena pista.'}
+  put('cmp',c);
+  drawG();draw3();
+}
+$('chips').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){paths.splice(+d.dataset.del,1);sel=Math.max(0,Math.min(sel,paths.length-1));renderPaths();return}
+  const c=e.target.closest('.chip');if(c){sel=+c.dataset.i;renderPaths()}});
+$('chips').addEventListener('keydown',e=>{const c=e.target.closest('.chip');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();sel=+c.dataset.i;renderPaths()}});
+const mUsed=()=>!['ex','ey'].includes($('pt').value);
+$('pt').onchange=()=>{$('mBox').hidden=!mUsed()};
+$('padd').onclick=()=>{const m=readNum('pm');if(mUsed()&&isNaN(m)){$('msg').textContent='Escribe un valor para m.';return}addPath($('pt').value,m);renderPaths()};
+$('pfan').onclick=()=>{paths=[];addPath('ex');addPath('ey');for(const m of [1,-1,2,-2,.5,-.5])addPath('rec',m);sel=0;renderPaths()};
+$('pclr').onclick=()=>{paths=[];sel=0;renderPaths()};
+
+/* ---------- Colores del tema ---------- */
+let K={};
+function readColors(){for(const [k,id] of [['ink','kInk'],['mute','kMute'],['line','kLine'],['card','kCard'],['bg','kBg']])K[k]=getComputedStyle($(id)).color}
+const STOPS=[[31,79,214],[25,170,160],[245,180,0],[255,74,28]];
+function hcol(t,a=1){t=Math.max(0,Math.min(1,t))*(STOPS.length-1);const i=Math.min(STOPS.length-2,Math.floor(t)),u=t-i,P=STOPS[i],Q=STOPS[i+1];
+  return `rgba(${P.map((c,k)=>Math.round(c+(Q[k]-c)*u)).join(',')},${a})`}
+function nice(r){const e=Math.pow(10,Math.floor(Math.log10(r/5)));const m=r/5/e;return e*(m<1.5?1:m<3.5?2:m<7.5?5:10)}
+function ticks(a,b){const s=nice(b-a||1),o=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-12*Math.abs(b-a);v+=s)o.push(+v.toPrecision(10));return o}
+function fitCanvas(c){const dpr=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);return [g,w,h]}
+
+/* ---------- Gráfico de caminos ---------- */
+const cg=$('cg');
+function drawG(){
+  if(!cg.clientWidth)return;const [g,w,hh]=fitCanvas(cg);
+  const all=[];for(const p of paths)for(const r of pVals(p))for(const v of [r.fp,r.fm])if(Number.isFinite(v))all.push(v);
+  const Lv=readNum('iL');if(Number.isFinite(Lv))all.push(Lv);
+  if(!all.length){g.fillStyle=K.mute;g.font='15px "Instrument Sans",sans-serif';g.textAlign='center';g.fillText(paths.length?'Sin valores definidos en estos caminos':'Agrega un camino',w/2,hh/2);g.textAlign='left';return}
+  const comp=Math.max(...all.map(Math.abs))>100,T=v=>comp?Math.asinh(v):v;
+  let lo=Math.min(...all.map(T)),hi=Math.max(...all.map(T));if(hi-lo<1e-9){lo-=1;hi+=1}const pd=(hi-lo)*.08;lo-=pd;hi+=pd;
+  const ml=70,mr=18,mt=16,mb=40,X=i=>ml+(i-1)/6*(w-ml-mr),Y=v=>mt+(hi-T(v))/(hi-lo)*(hh-mt-mb);
+  // ejes y marcas
+  g.font='13px "Instrument Sans",sans-serif';g.lineWidth=1;g.strokeStyle=K.line;g.fillStyle=K.mute;g.textAlign='right';
+  let yt=[];if(comp){yt=[0];for(let e=0;e<=20;e++)for(const s of [1,-1]){const v=s*Math.pow(10,e);if(T(v)>=lo&&T(v)<=hi)yt.push(v)}}else yt=ticks(lo,hi);
+  for(const v of yt){const y=Y(v);g.beginPath();g.moveTo(ml,y);g.lineTo(w-mr,y);g.stroke();g.fillText(comp&&Math.abs(v)>=1000?sci(v,2):fmtC(v),ml-6,y+4)}
+  g.textAlign='center';
+  for(let i=1;i<=7;i++){g.beginPath();g.moveTo(X(i),mt);g.lineTo(X(i),hh-mb);g.stroke();g.fillText(i===1?'0.1':'10'+sup(-i),X(i),hh-mb+17)}
+  g.fillText('|t| → 0',(ml+w-mr)/2,hh-6);g.textAlign='left';
+  if(comp){g.fillText('eje vertical comprimido',ml+4,mt+12)}
+  if(Number.isFinite(Lv)){g.setLineDash([6,4]);g.strokeStyle=K.ink;g.beginPath();g.moveTo(ml,Y(Lv));g.lineTo(w-mr,Y(Lv));g.stroke();g.setLineDash([]);g.fillStyle=K.ink;g.fillText('L',w-mr-12,Y(Lv)-5)}
+  // curvas
+  paths.forEach((p,j)=>{const v=pVals(p);
+    for(const side of ['fp','fm']){g.strokeStyle=p.col;g.fillStyle=p.col;g.lineWidth=j===sel?3:2;g.setLineDash(side==='fm'?[6,5]:[]);
+      g.beginPath();let on=false;v.forEach((r,i)=>{const z=r[side];if(!Number.isFinite(z)){on=false;return}const x=X(i+1),y=Y(z);on?g.lineTo(x,y):g.moveTo(x,y);on=true});g.stroke();g.setLineDash([]);
+      v.forEach((r,i)=>{const z=r[side];if(Number.isFinite(z)){g.beginPath();g.arc(X(i+1),Y(z),side==='fp'?4:3,0,Math.PI*2);side==='fp'?g.fill():(g.lineWidth=1.5,g.stroke())}})}
+  });
+}
+
+/* ---------- Vista 3D ---------- */
+const c3=$('c3');const V3={az:-2.3,el:.5};let S3={};
+function proj(x,y,z){const X=(x-A)/h,Y=(y-B)/h,Z=(Math.max(S3.lo,Math.min(S3.hi,z))-S3.zc)/S3.zr;
+  const ca=Math.cos(V3.az),sa=Math.sin(V3.az),ce=Math.cos(V3.el),se=Math.sin(V3.el);
+  const x1=X*ca-Y*sa,y1=X*sa+Y*ca,sy=Z*ce+y1*se,dd=y1*ce-Z*se,k=5/(5+dd);return [S3.cx+x1*S3.s*k,S3.cy-sy*S3.s*k,dd]}
+function draw3(){
+  if($('p3').hidden||!F||!c3.clientWidth)return;const [g,w,hh]=fitCanvas(c3);
+  const N=41,P=[],zs=[];
+  for(let i=0;i<=N;i++){P.push([]);for(let j=0;j<=N;j++){const x=A-h+2*h*i/N,y=B-h+2*h*j/N,z=ev(x,y);P[i].push([x,y,z]);if(Number.isFinite(z))zs.push(z)}}
+  if(!zs.length){g.fillStyle=K.mute;g.font='15px "Instrument Sans",sans-serif';g.fillText('La función no está definida en esta ventana.',16,30);return}
+  zs.sort((p,q)=>p-q);let lo=zs[Math.floor(zs.length*.04)],hi=zs[Math.ceil(zs.length*.96)-1];
+  const Lv=readNum('iL');if(Number.isFinite(Lv)&&Math.abs(Lv-(lo+hi)/2)<3*(hi-lo+1e-300)){lo=Math.min(lo,Lv);hi=Math.max(hi,Lv)}
+  let sp=hi-lo,mid=(lo+hi)/2;const minSp=1e-6*Math.max(1,Math.abs(mid));if(sp<minSp)sp=minSp;
+  lo=mid-sp*.65;hi=mid+sp*.65;
+  S3={lo,hi,zc:mid,zr:sp*.65,s:Math.min(w,hh)*.3,cx:w/2,cy:hh/2+hh*.04};
+  // base
+  g.lineWidth=1;g.strokeStyle=K.line;
+  const base=(x,y)=>proj(x,y,lo);
+  for(let i=0;i<=4;i++){const u=-h+2*h*i/4;let p=base(A+u,B-h),q=base(A+u,B+h);g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke();p=base(A-h,B+u);q=base(A+h,B+u);g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke()}
+  // etiquetas de la base
+  g.fillStyle=K.mute;g.font='12px "Instrument Sans",sans-serif';
+  const lab=(t,x,y)=>{const p=base(x,y);g.fillText(t,p[0]+3,p[1]+14)};
+  lab('x = '+fmtC(A+h),A+h,B-h);lab('x = '+fmtC(A-h),A-h,B-h);lab('y = '+fmtC(B+h),A+h,B+h);
+  // eje vertical en (a,b)
+  const pb=proj(A,B,lo),pt=proj(A,B,hi);
+  // cuadriláteros
+  const Q=[];
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++){const c=[P[i][j],P[i+1][j],P[i+1][j+1],P[i][j+1]];if(c.some(q=>!Number.isFinite(q[2])))continue;
+    const zm=(c[0][2]+c[1][2]+c[2][2]+c[3][2])/4,pp=c.map(q=>proj(...q));Q.push({pp,d:(pp[0][2]+pp[1][2]+pp[2][2]+pp[3][2])/4,t:(Math.max(lo,Math.min(hi,zm))-lo)/(hi-lo),cut:c.some(q=>q[2]>hi||q[2]<lo)})}
+  Q.sort((p,q)=>q.d-p.d);
+  const mesh=$('oMesh').checked;
+  for(const q of Q){g.beginPath();q.pp.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle=hcol(q.t,q.cut?.35:.92);g.fill();if(mesh){g.strokeStyle='rgba(0,0,0,.16)';g.lineWidth=.6;g.stroke()}}
+  // línea vertical en (a,b)
+  g.setLineDash([5,4]);g.strokeStyle=K.ink;g.lineWidth=1.5;g.beginPath();g.moveTo(pb[0],pb[1]);g.lineTo(pt[0],pt[1]);g.stroke();g.setLineDash([]);
+  g.fillStyle=K.ink;g.font='600 13px "Instrument Sans",sans-serif';g.fillText('(a, b)',pb[0]+6,pb[1]+14);
+  // caminos
+  if($('oPath').checked)for(const p of paths){g.strokeStyle=p.col;g.lineWidth=3;g.beginPath();let on=false;
+    for(let i=-120;i<=120;i++){const t=h*i/120,[x,y]=cpt(p,t);if(Math.abs(x-A)>h*1.0001||Math.abs(y-B)>h*1.0001||i===0){on=false;continue}const z=ev(x,y);if(!Number.isFinite(z)){on=false;continue}const q=proj(x,y,z);on?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);on=true}
+    g.stroke()}
+  // puntos de la tabla
+  if($('oPts').checked){const o=offs();for(const dx of o)for(const dy of o){if(dx===0&&dy===0)continue;const z=ev(A+dx,B+dy);if(!Number.isFinite(z))continue;const q=proj(A+dx,B+dy,z);g.fillStyle=K.ink;g.strokeStyle=K.bg;g.lineWidth=1.5;g.beginPath();g.arc(q[0],q[1],3.2,0,Math.PI*2);g.fill();g.stroke()}}
+  // L
+  if(Number.isFinite(Lv)&&Lv>=lo&&Lv<=hi){const q=proj(A,B,Lv);g.fillStyle='#e09f3e';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(q[0],q[1],6,0,Math.PI*2);g.fill();g.stroke();g.fillStyle=K.ink;g.fillText('L',q[0]+9,q[1]-6)}
+  // escala z
+  g.fillStyle=K.mute;g.font='12px "Instrument Sans",sans-serif';g.fillText('altura de '+fmtCell(lo)+' (azul) a '+fmtCell(hi)+' (bermellón)',10,hh-10);
+}
+let drag=null;
+c3.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];c3.setPointerCapture(e.pointerId)});
+c3.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag[0],dy=e.clientY-drag[1];drag=[e.clientX,e.clientY];V3.az-=dx*.01;V3.el=Math.max(-1.55,Math.min(1.55,V3.el+dy*.01));draw3()});
+const up=()=>{drag=null};c3.addEventListener('pointerup',up);c3.addEventListener('pointercancel',up);
+const view=(az,el)=>{V3.az=az;V3.el=el;draw3()};
+$('v0').onclick=()=>view(-2.3,.5);$('vT').onclick=()=>view(0,1.55);$('vF').onclick=()=>view(0,0);$('vS').onclick=()=>view(-Math.PI/2,0);
+$('oPts').onchange=$('oPath').onchange=$('oMesh').onchange=draw3;
+$('o3').onchange=e=>{$('p3').hidden=!e.target.checked;$('grid').classList.toggle('solo',!e.target.checked);draw3()};
+
+/* ---------- Carga de ejemplos ---------- */
+function load(i){const p=EX[i];if(!p)return;$('fx').value=p[1];$('ia').value=p[2];$('ib').value=p[3];$('ih').value=0.1;$('ik').value=0.1;$('iL').value='';
+  if(build(true)){paths=[];for(const [t,m] of p[4])addPath(t,m===undefined?1:m);sel=0;renderPaths()}}
+$('preset').onchange=e=>load(e.target.value);
+document.querySelectorAll('.load').forEach(b=>b.onclick=()=>{load(+b.dataset.ex);$('preset').value=b.dataset.ex;$('lim').scrollIntoView({behavior:'smooth',block:'start'})});
+$('go').onclick=()=>{build(true);renderPaths()};
+for(const id of ['fx','ia','ib','ih','ik'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){build(true);renderPaths()}});
+
+/* ---------- Tema y tamaño ---------- */
+readColors();
+const redraw=()=>{readColors();drawG();draw3()};
+new MutationObserver(redraw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);
+const ro=new ResizeObserver(()=>{drawG();draw3()});ro.observe(c3);ro.observe(cg);
+document.fonts&&document.fonts.ready.then(redraw);
+
+/* ---------- Inicio: Actividad 1 con un acercamiento ya hecho ---------- */
+load(0);$('preset').value='0';$('zin').click();
+}
+</script>
+</body>
+</html>

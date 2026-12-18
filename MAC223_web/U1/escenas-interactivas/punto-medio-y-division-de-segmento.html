@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Punto medio y división de un segmento</title>
+<meta name="claude:search" content="Escena interactiva de cálculo en varias variables sobre el punto medio de un segmento en el espacio y la división de un segmento en una razón dada. Se mueven dos puntos en una vista 3D que se puede girar, se deduce el punto medio coordenada a coordenada con una animación, y un deslizador t recorre el segmento con P1 + t(P2 − P1) hasta salir a la recta. Incluye razón m:n, partes iguales, práctica para calcular y preguntas de clase con solución.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Sofia+Sans+Condensed:wght@800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1a1e);--ink:light-dark(#10191c,#f2f6f7);--mute:light-dark(#33434a,#cfdbde);--line:light-dark(#a9b8bc,#4b5f64);--card:light-dark(#f3f7f8,#13262b);--acc:light-dark(#0f4c5c,#7fc4d3);--on-acc:light-dark(#ffffff,#0c1a1e);--brand:#e09f3e;
+--cx:light-dark(#991d49,#ff7da9);--cy:light-dark(#1d5d2a,#51cf66);--cz:light-dark(#164da7,#6ea8ff);--h:light-dark(#8f5a0a,#f0b44f);--pt:light-dark(#622ebb,#b197fc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(18px,3vw,40px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:24px}
+h3{font-size:20px;margin-bottom:8px}
+.top{background:var(--acc);color:var(--on-acc);padding-bottom:20px;border-bottom:6px solid var(--brand)}
+.top p{margin:.4em 0 0;max-width:74ch;font-size:17px}
+.top b{font-weight:600}
+label{font-size:14px;color:var(--mute)}
+input,select,button{font:inherit;font-size:16px;color:var(--ink)}
+input[type=number],input[type=text],select{min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg)}
+input[type=number]{width:5em}
+:focus-visible{outline:3px solid var(--cz);outline-offset:2px}
+button{min-height:44px;padding:8px 14px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);cursor:pointer;font-weight:600}
+button.hot{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+button:hover{filter:brightness(.95)}
+button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
+.stage{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:901px){.panel{position:sticky;top:12px}canvas{max-height:62vh}}
+.panel h2{margin-bottom:6px}
+.panel h2 small{font:14px "Instrument Sans",sans-serif;color:var(--mute);font-weight:400}
+canvas{display:block;width:100%;aspect-ratio:10/8.4;max-height:78vh;border-radius:10px;background:var(--card);touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.vbt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.vbt button{font-weight:400;border-color:var(--line);padding:8px 12px}
+.read{margin-top:12px;font-size:17px}
+.big{font-size:26px;font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;line-height:1.2}
+.big b{color:var(--acc)}
+.read p{margin:4px 0}
+#steps{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
+#steps li{padding:8px 12px;border-radius:8px;background:var(--card);color:var(--mute);border-left:5px solid var(--line);font-variant-numeric:tabular-nums}
+#steps li.on{color:var(--ink);font-weight:600}
+#steps li.ok{color:var(--ink)}
+#steps li[data-k=x].on,#steps li[data-k=x].ok{border-color:var(--cx)}
+#steps li[data-k=y].on,#steps li[data-k=y].ok{border-color:var(--cy)}
+#steps li[data-k=z].on,#steps li[data-k=z].ok{border-color:var(--cz)}
+#steps li[data-k=h].on,#steps li[data-k=h].ok{border-color:var(--h)}
+#steps li[data-k=d].on,#steps li[data-k=d].ok{border-color:var(--acc)}
+#steps li i{font-weight:400}
+.side section{border-top:1.5px solid var(--line);padding:14px 0 16px}
+.side section:first-child{border-top:0;padding-top:0}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0}
+.pts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 20px}
+@media(max-width:420px){.pts{grid-template-columns:minmax(0,1fr)}}
+.pts h4{margin:0;font-size:17px}
+.pts h4 .sw{vertical-align:-1px;margin-right:6px}
+.coord{display:grid;grid-template-columns:1.8em minmax(0,1fr) 4.6em;align-items:center;gap:8px;margin:2px 0}
+.coord span{font-weight:600;font-size:17px;font-style:italic}
+.coord input[type=number]{width:100%}
+input[type=range]{accent-color:var(--acc);width:100%;min-height:32px}
+.chk{display:flex;flex-wrap:wrap;gap:0 18px}
+.chk label{display:flex;align-items:center;gap:8px;min-height:40px;color:var(--ink);font-size:15px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--acc);margin:0}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px}
+.kx{background:var(--cx)}.ky{background:var(--cy)}.kz{background:var(--cz)}.kh{background:var(--h)}.kd{background:var(--acc)}.kp{background:var(--ink);border-radius:50%}
+.pre{display:flex;flex-wrap:wrap;gap:6px}
+.pre button{font-weight:400;font-size:14px;border-color:var(--line);padding:6px 10px}
+.note{font-size:15px;color:var(--mute);margin:6px 0 0}
+.note b{color:var(--ink)}
+#vT2{font-variant-numeric:tabular-nums;font-size:14px;color:var(--mute)}
+#cmsg{font-weight:600;color:var(--acc);min-height:1.4em;margin:6px 0 0}
+#ans{width:9em}
+.ideas{background:var(--card);margin-top:20px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px 40px;margin-top:12px}
+details{background:var(--bg);border-radius:10px;padding:12px 16px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600}
+details p{margin:.6em 0 0}
+.facts{margin:10px 0 0;padding-left:1.2em}
+.facts li{margin-bottom:8px}
+.fx{font-size:22px;font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;background:var(--bg);border-radius:10px;padding:12px 16px;margin:10px 0}
+.small{font-size:14px;color:var(--mute)}
+</style>
+<style>
+.kt{background:var(--pt);border-radius:50%}.km{background:var(--h);border-radius:50%}
+#msteps{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
+#msteps li{padding:8px 12px;border-radius:8px;background:var(--card);color:var(--mute);border-left:5px solid var(--line)}
+#msteps li.on{color:var(--ink);font-weight:600}#msteps li.ok{color:var(--ink)}
+#msteps li[data-k=x].on,#msteps li[data-k=x].ok{border-color:var(--cx)}
+#msteps li[data-k=y].on,#msteps li[data-k=y].ok{border-color:var(--cy)}
+#msteps li[data-k=z].on,#msteps li[data-k=z].ok{border-color:var(--cz)}
+#msteps li[data-k=m].on,#msteps li[data-k=m].ok{border-color:var(--h)}
+#rP{border-left:5px solid var(--pt);background:var(--card);border-radius:8px;padding:8px 12px;margin-top:8px}
+#rP p{margin:2px 0}
+#tMsg{font-weight:600;color:var(--pt)}
+.tbar{position:relative;height:38px;margin:14px 6px 4px}
+.tbar .ax{position:absolute;left:0;right:0;top:12px;height:2px;background:var(--line)}
+.tbar .sg{position:absolute;top:10px;height:6px;background:var(--ink);border-radius:3px}
+.tbar i{position:absolute;top:6px;width:14px;height:14px;margin-left:-7px;border-radius:50%;border:2px solid var(--bg)}
+.tbar span{position:absolute;top:22px;font-size:13px;color:var(--mute);transform:translateX(-50%);white-space:nowrap}
+.tval{display:grid;grid-template-columns:minmax(0,1fr) 5.2em;gap:10px;align-items:center}
+.tval input[type=number]{width:100%}
+#rR{background:var(--card);border-radius:8px;padding:8px 12px;margin-top:8px}
+.ratio input[type=number]{width:4.2em}
+.ans3{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ans3 input{width:5.2em}
+.ans3 input.bad{border-color:var(--acc)}
+.ans3 input.good{border-color:var(--cy)}
+#task{font-weight:600}
+.seg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.seg3 div{background:var(--bg);border-radius:10px;padding:10px 12px;border-top:5px solid var(--pt)}
+.seg3 div:nth-child(2){border-top-color:var(--ink)}
+.seg3 b{display:block;font-family:"Sofia Sans Condensed",sans-serif;font-size:19px}
+@media(max-width:520px){.seg3{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code','option','select','canvas']},chtml:{scale:1}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+<style>mjx-container{font-size:105%!important}mjx-container[display=true]{margin:.5em 0!important;overflow-x:auto;overflow-y:hidden}</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<h1>Punto medio y división de un segmento</h1>
+<p>Mueve \(P_1\) y \(P_2\). El <b>punto medio</b> \(M\) se obtiene <b>coordenada a coordenada</b>: en cada eje se promedian las dos coordenadas. Después, el deslizador \(t\) recorre el segmento con \(P(t)=P_1+t\,(P_2-P_1)\). Si \(t\) sale de \([0,1]\), el punto sigue sobre la <b>recta</b> que pasa por \(P_1\) y \(P_2\).</p>
+</div></header>
+
+<main class="band"><div class="wrap stage">
+<div class="panel">
+  <h2>Espacio \(xyz\) <small>arrastra para girar, rueda o botones para acercar</small></h2>
+  <canvas id="cv" aria-label="Vista tridimensional del segmento entre P1 y P2, su punto medio M y el punto P(t)"></canvas>
+  <div class="vbt">
+    <button id="v0">Vista inicial</button><button id="vT">Desde arriba</button><button id="vF">De frente</button><button id="vS">De lado</button><button id="rot">Girar sola</button><button id="zIn" aria-label="Acercar">+</button><button id="zOut" aria-label="Alejar">−</button>
+  </div>
+  <div class="read">
+    <div class="big" id="rM"></div>
+    <div id="rP"></div>
+    <ol id="msteps"></ol>
+  </div>
+</div>
+
+<div class="side">
+  <section>
+    <h3>Los dos puntos</h3>
+    <div class="pts">
+      <div>
+        <h4><i class="sw kp"></i>\(P_1\)</h4>
+        <div class="coord"><span>\(x_1\)</span><input type="range" id="s0" min="-5" max="5" step="0.5" aria-label="x1"><input type="number" id="n0" step="0.5" min="-5" max="5" aria-label="valor de x1"></div>
+        <div class="coord"><span>\(y_1\)</span><input type="range" id="s1" min="-5" max="5" step="0.5" aria-label="y1"><input type="number" id="n1" step="0.5" min="-5" max="5" aria-label="valor de y1"></div>
+        <div class="coord"><span>\(z_1\)</span><input type="range" id="s2" min="-5" max="5" step="0.5" aria-label="z1"><input type="number" id="n2" step="0.5" min="-5" max="5" aria-label="valor de z1"></div>
+      </div>
+      <div>
+        <h4><i class="sw kd"></i>\(P_2\)</h4>
+        <div class="coord"><span>\(x_2\)</span><input type="range" id="s3" min="-5" max="5" step="0.5" aria-label="x2"><input type="number" id="n3" step="0.5" min="-5" max="5" aria-label="valor de x2"></div>
+        <div class="coord"><span>\(y_2\)</span><input type="range" id="s4" min="-5" max="5" step="0.5" aria-label="y2"><input type="number" id="n4" step="0.5" min="-5" max="5" aria-label="valor de y2"></div>
+        <div class="coord"><span>\(z_2\)</span><input type="range" id="s5" min="-5" max="5" step="0.5" aria-label="z2"><input type="number" id="n5" step="0.5" min="-5" max="5" aria-label="valor de z2"></div>
+      </div>
+    </div>
+    <div class="row"><button id="swap">Intercambiar \(P_1\) y \(P_2\)</button></div>
+    <p class="note">Ejemplos:</p>
+    <div class="pre" id="pre"></div>
+  </section>
+
+  <section>
+    <h3>1. El punto medio, coordenada a coordenada</h3>
+    <p class="note">En cada eje se miran las «sombras» de \(P_1\) y \(P_2\). Dos flechas salen de ellas y se encuentran justo a mitad de camino: ese número es el promedio. Al final se arma \(M\) con los tres promedios.</p>
+    <div class="row">
+      <button id="mPlay" class="hot">Paso a paso</button>
+      <button id="mNext">Paso siguiente</button>
+      <button id="mFull">Ver completo</button>
+    </div>
+    <div class="row"><label for="vel">Velocidad</label><input type="range" id="vel" min="1" max="10" step="1" value="4" style="width:130px"><span id="vT2"></span></div>
+  </section>
+
+  <section>
+    <h3>2. Recorrer el segmento con \(t\)</h3>
+    <div class="tval"><input type="range" id="tS" min="-1" max="2" step="0.01" aria-label="parámetro t"><input type="number" id="tN" min="-1" max="2" step="0.05" aria-label="valor de t"></div>
+    <div class="tbar" id="tbar" aria-hidden="true"></div>
+    <p id="tMsg" role="status"></p>
+    <div class="row">
+      <button id="tPlay" class="hot">Recorrer de \(P_1\) a \(P_2\)</button>
+      <button id="tLine">Salir del segmento</button>
+      <button id="tStop">Detener</button>
+    </div>
+    <p class="note">Valores de \(t\):</p>
+    <div class="pre" id="tPre"></div>
+  </section>
+
+  <section>
+    <h3>3. Dividir en una razón dada</h3>
+    <p class="note">El punto \(P\) divide \(\overline{P_1P_2}\) en razón \(m:n\) (medida desde \(P_1\)) cuando \(\;|P_1P|:|PP_2|=m:n\).</p>
+    <div class="row ratio"><label for="rm">\(m\)</label><input type="number" id="rm" min="1" max="20" step="1" value="1"><span>:</span><label for="rn">\(n\)</label><input type="number" id="rn" min="1" max="20" step="1" value="2"><button id="rGo">Llevar \(P(t)\) a ese punto</button></div>
+    <div id="rR"></div>
+    <div class="row"><label for="kP">Dividir en partes iguales</label>
+      <select id="kP"><option value="0">no</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option></select></div>
+  </section>
+
+  <section>
+    <h3>Mostrar</h3>
+    <div class="chk">
+      <label><input type="checkbox" id="oM" checked> <span>Punto medio \(M\)</span></label>
+      <label><input type="checkbox" id="oCons" checked> Construcción en los ejes</label>
+      <label><input type="checkbox" id="oP" checked> <span>Punto \(P(t)\)</span></label>
+      <label><input type="checkbox" id="oVec"> <span>Vectores \(\overrightarrow{OP_1}\) y \(t\,(P_2-P_1)\)</span></label>
+      <label><input type="checkbox" id="oLine"> Recta completa</label>
+      <label><input type="checkbox" id="oTr"> Dejar rastro</label>
+      <label><input type="checkbox" id="oCo" checked> Coordenadas de los puntos</label>
+    </div>
+    <div class="chk">
+      <label><input type="checkbox" id="oAx" checked> Ejes</label>
+      <label><input type="checkbox" id="pXY" checked> <span>Plano \(xy\)</span></label>
+      <label><input type="checkbox" id="oGrid" checked> Cuadrícula</label>
+    </div>
+  </section>
+
+  <section>
+    <h3>Practica: calcula tú</h3>
+    <p class="note">Aparecen dos puntos nuevos y una tarea. Escribe las tres coordenadas como decimal (por ejemplo <b>2.5</b>) o como fracción (<b>7/3</b>).</p>
+    <div class="row"><button id="chal">Nueva tarea</button></div>
+    <div id="chalBox" hidden>
+      <p id="task"></p>
+      <div class="ans3">\((\)<input type="text" id="a0" inputmode="decimal" autocomplete="off" aria-label="coordenada x">,<input type="text" id="a1" inputmode="decimal" autocomplete="off" aria-label="coordenada y">,<input type="text" id="a2" inputmode="decimal" autocomplete="off" aria-label="coordenada z">\()\)</div>
+      <div class="row"><button id="chk" class="hot">Comprobar</button><button id="show">Ver solución</button></div>
+    </div>
+    <p id="cmsg" role="status"></p>
+  </section>
+</div>
+</div></main>
+
+<section class="band ideas"><div class="wrap">
+<h2>Para recordar</h2>
+<div class="cols">
+  <div>
+    <div class="fx">\(M=\left(\dfrac{x_1+x_2}{2},\dfrac{y_1+y_2}{2},\dfrac{z_1+z_2}{2}\right)\)</div>
+    <ul class="facts">
+      <li>Cada coordenada de \(M\) es el <b>promedio</b> de las coordenadas correspondientes. Es lo mismo que en la recta numérica, repetido tres veces.</li>
+      <li>¿Por qué se puede trabajar por separado? Al proyectar el segmento sobre un eje (sombras perpendiculares), el punto medio del segmento cae en el punto medio de la sombra. Es el teorema de Thales: las proyecciones paralelas conservan las razones.</li>
+      <li>Comprobación: \(d(P_1,M)=d(M,P_2)=\tfrac12\,d(P_1,P_2)\).</li>
+      <li>Error frecuente: \(\dfrac{x_2-x_1}{2}\) es la <b>mitad de \(\Delta x\)</b>, no la coordenada del punto medio. Falta sumarle \(x_1\): \(x_1+\dfrac{x_2-x_1}{2}=\dfrac{x_1+x_2}{2}\).</li>
+    </ul>
+  </div>
+  <div>
+    <div class="fx">\(P(t)=P_1+t\,(P_2-P_1)=(1-t)\,P_1+t\,P_2\)</div>
+    <ul class="facts">
+      <li>\(P_2-P_1=(\Delta x,\Delta y,\Delta z)\) es el vector que va de \(P_1\) a \(P_2\). Se parte de \(P_1\) y se avanza la fracción \(t\) de ese vector.</li>
+      <li>Razón \(m:n\) desde \(P_1\): \(\;t=\dfrac{m}{m+n}\;\) y \(\;P=\dfrac{n\,P_1+m\,P_2}{m+n}\). El punto medio es la razón \(1:1\), es decir \(t=\tfrac12\).</li>
+      <li>Error frecuente: usar \(t=\dfrac{m}{n}\). Para la razón \(1:2\) el punto está a <b>un tercio</b> del camino, no a la mitad.</li>
+      <li>Error frecuente: escribir \(P_2+P_1\) en vez de \(P_2-P_1\).</li>
+    </ul>
+  </div>
+</div>
+<h3 style="margin-top:20px">Dónde queda \(P(t)\) según \(t\)</h3>
+<div class="seg3">
+  <div><b>\(t&lt;0\)</b>Sobre la recta, antes de \(P_1\) (del lado opuesto a \(P_2\)).</div>
+  <div><b>\(0\le t\le 1\)</b>Sobre el segmento. \(t=0\) da \(P_1\), \(t=\tfrac12\) da \(M\), \(t=1\) da \(P_2\).</div>
+  <div><b>\(t&gt;1\)</b>Sobre la recta, después de \(P_2\).</div>
+</div>
+<p class="note" style="margin-top:10px">Si \(t\) recorre <b>todos los números reales</b>, \(P(t)\) recorre la recta completa. Con \(\vec v=P_2-P_1\) se obtiene la <b>ecuación vectorial de la recta</b>: \(\;\vec r(t)=P_1+t\,\vec v,\; t\in\mathbb R\).</p>
+
+<h2 style="margin-top:28px">Preguntas para la clase</h2>
+<div class="cols">
+  <div>
+    <details><summary>1. Con \(P_1=(3,-2,1)\) y \(P_2=(-1,4,4)\) (ejemplo «M entera»), calcula \(M\) a mano. Luego compruébalo con «Paso a paso».</summary><p>\(M=\left(\frac{3+(-1)}{2},\frac{-2+4}{2},\frac{1+4}{2}\right)=(1,\,1,\,2.5)\).</p></details>
+    <details><summary>2. ¿Por qué el punto medio se puede calcular «un eje a la vez»? Usa la construcción en los ejes.</summary><p>Si se proyecta el segmento sobre el eje \(x\) (sombras perpendiculares al eje), la sombra de \(M\) cae en el punto medio de la sombra del segmento, porque las proyecciones paralelas conservan las razones (Thales). En el eje \(x\), el punto medio entre \(x_1\) y \(x_2\) es su promedio. Lo mismo pasa en \(y\) y en \(z\).</p></details>
+    <details><summary>3. Si \(d(P_1,Q)=d(Q,P_2)\), ¿es \(Q\) necesariamente el punto medio?</summary><p>No. Todos los puntos del plano perpendicular al segmento que pasa por \(M\) (el plano mediador) están a igual distancia de \(P_1\) y de \(P_2\). Además hace falta que \(Q\) esté en el segmento, es decir \(d(P_1,Q)+d(Q,P_2)=d(P_1,P_2)\).</p></details>
+    <details><summary>4. \(M=(1,2,3)\) es el punto medio de \(\overline{P_1P_2}\) y \(P_1=(0,-1,5)\). Halla \(P_2\).</summary><p>De \(\frac{x_1+x_2}{2}=1\) sale \(x_2=2-0=2\), y así con cada coordenada: \(P_2=2M-P_1=(2,\,5,\,1)\).</p></details>
+    <details><summary>5. ¿Qué \(t\) da el punto que está a un tercio del camino de \(P_1\) a \(P_2\)? ¿Y el que divide el segmento en razón \(3:1\)?</summary><p>Un tercio del camino: \(t=\tfrac13\) (es la razón \(1:2\)). Razón \(3:1\): \(t=\frac{3}{3+1}=\tfrac34\). Compruébalo en la sección 3.</p></details>
+  </div>
+  <div>
+    <details><summary>6. Pon \(t=-1\) y luego \(t=2\). ¿Qué puntos son? Descríbelos sin fórmulas.</summary><p>\(P(-1)=P_1-(P_2-P_1)=2P_1-P_2\): es el simétrico de \(P_2\) respecto de \(P_1\) (\(P_1\) queda en el medio). \(P(2)=2P_2-P_1\): el simétrico de \(P_1\) respecto de \(P_2\).</p></details>
+    <details><summary>7. Pulsa «Intercambiar \(P_1\) y \(P_2\)». ¿Cambia \(M\)? ¿Y el punto \(P(t)\) para el mismo \(t\)?</summary><p>\(M\) no cambia, porque la suma no depende del orden. \(P(t)\) sí cambia: con los puntos intercambiados se obtiene el punto que antes correspondía a \(1-t\). Por eso la razón se mide siempre «desde \(P_1\)».</p></details>
+    <details><summary>8. Escribe la ecuación vectorial y las ecuaciones paramétricas de la recta que pasa por \((1,0,2)\) y \((3,1,-1)\).</summary><p>\(\vec v=(3,1,-1)-(1,0,2)=(2,1,-3)\). Vectorial: \(\vec r(t)=(1,0,2)+t\,(2,1,-3)\). Paramétricas: \(x=1+2t,\; y=t,\; z=2-3t\), con \(t\in\mathbb R\).</p></details>
+    <details><summary>9. Activa «Dejar rastro» y pulsa «Salir del segmento». ¿Qué figura dibuja \(P(t)\)? ¿Cambia la figura si se usa \(P(t)=P_1+t\,(P_2-P_1)\) con \(P_1, P_2\) en otro orden?</summary><p>Dibuja la recta que pasa por \(P_1\) y \(P_2\). Intercambiar los puntos da la misma recta, recorrida en sentido contrario: una recta tiene muchas ecuaciones vectoriales distintas.</p></details>
+    <details><summary>10. Desafío: en el triángulo \(ABC\), el baricentro \(G\) está en cada mediana, a \(\tfrac23\) del camino desde el vértice. Muestra que \(G=\frac{A+B+C}{3}\).</summary><p>Sea \(M\) el punto medio de \(\overline{BC}\): \(M=\frac{B+C}{2}\). Con \(t=\tfrac23\): \(G=A+\tfrac23(M-A)=\tfrac13A+\tfrac23\cdot\frac{B+C}{2}=\frac{A+B+C}{3}\).</p></details>
+  </div>
+</div>
+<p class="small" style="margin-top:14px">Supuestos de esta versión: las coordenadas van de \(-5\) a \(5\) en pasos de \(0.5\); \(t\) va de \(-1\) a \(2\); la razón \(m:n\) se mide desde \(P_1\) y con \(m,n\) positivos (división interior); se usa punto decimal.</p>
+</div></section>
+<script>
+{
+const $=id=>document.getElementById(id);
+/* MathJax: re-tipografía del contenido que cambia */
+const tex=el=>{const M=window.MathJax;if(!(M&&M.typesetPromise&&el))return;if(el._tb){el._tp=1;return}el._tb=1;M.startup.promise.then(()=>M.typesetPromise([el])).catch(()=>{}).then(()=>{el._tb=0;if(el._tp){el._tp=0;if(/\\[(\[]/.test(el.textContent))tex(el)}})};
+const TXO=[];const watchTex=(...ids)=>{for(const id of ids){const el=$(id);if(!el)continue;const ob=new MutationObserver(()=>{if(/\\[(\[]/.test(el.textContent))tex(el)});ob.observe(el,{childList:true,characterData:true,subtree:true});TXO.push(ob)}};
+const put=(el,h)=>{if(typeof el==='string')el=$(el);if(el&&el._h!==h){el._h=h;el.innerHTML=h}};
+const TM=s=>'\\('+s+'\\)';
+const L=5,AX={x:0,y:1,z:2},XYZ='xyz';
+const PRE=[
+  ['M entera',[3,-2,1],[-1,4,4]],
+  ['desde el origen',[0,0,0],[-2,4,3]],
+  ['mismo z',[-4,1,2],[2,-3,2]],
+  ['vertical',[2,2,-2],[2,2,4]],
+  ['negativos',[-4,-3,-2],[2,1,-4]],
+  ['razón 1:2',[-3,0,-2],[3,3,4]]
+];
+const TPRE=[[0,'0'],[.25,'\\tfrac14'],[1/3,'\\tfrac13'],[.5,'\\tfrac12'],[2/3,'\\tfrac23'],[1,'1'],[-.5,'-\\tfrac12'],[1.5,'\\tfrac32'],[2,'2'],[-1,'-1']];
+
+/* ---------- Estado ---------- */
+let C=[3,-2,1,-1,4,4],T=.25;
+const V={az:-2.25,el:0.42,zoom:1};
+let mA={t:4,target:4,on:false,last:0},tA={on:false,to:1,last:0},trail=[],chal=null,spin=null,before=null;
+const ids=['oM','oCons','oP','oVec','oLine','oTr','oCo','oAx','pXY','oGrid'];
+const on=id=>$(id).checked;
+const P1=()=>C.slice(0,3),P2=()=>C.slice(3);
+const Mid=()=>[0,1,2].map(i=>(C[i]+C[i+3])/2);
+const Pt=t=>[0,1,2].map(i=>C[i]+t*(C[i+3]-C[i]));
+
+/* ---------- Utilidades ---------- */
+function fmt(v){let s=(Math.round(v*100)/100).toString();if(s==='-0')s='0';return s.replace('-','−')}
+const fm=v=>fmt(v).replace('−','-'); // para LaTeX
+const par=v=>v<0?`(${fm(v)})`:fm(v);
+const pt=p=>`(${p.map(fmt).join(', ')})`;
+const ptc=p=>`(${p.map(fm).join(',\\,')})`;
+function frac(v){ // fracción en LaTeX si es sencilla
+  for(let q=1;q<=12;q++){const p=Math.round(v*q);if(Math.abs(p/q-v)<1e-9){if(q===1)return String(p);return (p<0?'-':'')+`\\tfrac{${Math.abs(p)}}{${q}}`}}
+  return fm(v);
+}
+const lerp=(P,Q,u)=>P.map((v,k)=>v+(Q[k]-v)*u);
+const dist=(P,Q)=>Math.hypot(...P.map((v,k)=>Q[k]-v));
+watchTex('rM','rP','msteps','tMsg','rR','task','cmsg','tbar');
+
+/* ---------- Colores ---------- */
+let K={};
+function readColors(){for(const k of ['ink','mute','line','card','bg','cx','cy','cz','acc','h','pt']){const s=document.createElement('span');s.style.color=`var(--${k})`;s.style.display='none';document.body.appendChild(s);K[k]=getComputedStyle(s).color;s.remove()}}
+function A(col,al){const m=col.match(/[\d.]+/g);return m?`rgba(${m[0]},${m[1]},${m[2]},${al})`:col}
+const AXC=ax=>K['c'+ax];
+
+/* ---------- Proyección 3D ---------- */
+const cv=$('cv'),g=cv.getContext('2d');let S,CX,CY,W,H;
+function proj(x,y,z){
+  const X=x/L,Y=y/L,Z=z/L,ca=Math.cos(V.az),sa=Math.sin(V.az),ce=Math.cos(V.el),se=Math.sin(V.el);
+  const x1=X*ca-Y*sa,y1=X*sa+Y*ca,sy=Z*ce+y1*se,dd=y1*ce-Z*se,k=6/(6+dd);
+  return [CX+x1*S*k,CY-sy*S*k,dd];
+}
+function seg(P,Q,col,w=1.4,dash){const p=proj(...P),q=proj(...Q);g.strokeStyle=col;g.lineWidth=w;g.setLineDash(dash||[]);g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke();g.setLineDash([]);return [p,q]}
+function poly(Ps,fill,stroke,w=1.2){g.beginPath();Ps.forEach((P,i)=>{const p=proj(...P);i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])});g.closePath();if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=w;g.stroke()}}
+function dot(P,r,fill,ring){const p=proj(...P);g.beginPath();g.arc(p[0],p[1],r,0,Math.PI*2);g.fillStyle=fill;g.fill();if(ring){g.strokeStyle=ring;g.lineWidth=2.2;g.stroke()}return p}
+function text(P,s,col,font,dx=8,dy=-8,bg){const p=proj(...P);g.font=font||'600 14px "Instrument Sans",sans-serif';const w=g.measureText(s).width;
+  const x=Math.min(Math.max(p[0]+dx,4),W-w-4),y=Math.min(Math.max(p[1]+dy,16),H-6);
+  if(bg){g.fillStyle=A(K.card,.85);g.fillRect(x-3,y-14,w+6,19)}g.fillStyle=col;g.fillText(s,x,y)}
+function arrowHead(p,q,col,s=11){const a=Math.atan2(q[1]-p[1],q[0]-p[0]);g.fillStyle=col;g.beginPath();g.moveTo(q[0],q[1]);g.lineTo(q[0]-s*Math.cos(a-.38),q[1]-s*Math.sin(a-.38));g.lineTo(q[0]-s*Math.cos(a+.38),q[1]-s*Math.sin(a+.38));g.closePath();g.fill()}
+function arrow(P,Q,col,w=2.5){if(dist(P,Q)<1e-9)return;const [p,q]=seg(P,Q,col,w);arrowHead(p,q,col)}
+const axPt=(i,v)=>{const r=[0,0,0];r[i]=v;return r};
+
+/* ---------- Pasos del punto medio ---------- */
+// pasos 0,1,2: eje x, y, z (las flechas se encuentran en el promedio); paso 3: armar M desde O
+function mLen(i){const p=P1(),q=P2(),m=Mid();if(i<3)return Math.abs(q[i]-p[i])/2;return Math.abs(m[0])+Math.abs(m[1])+Math.abs(m[2])}
+const mp=i=>Math.max(0,Math.min(1,mA.t-i));
+
+/* recta recortada a una caja */
+function lineRange(B){const p=P1(),v=P2().map((x,i)=>x-p[i]);let a=-1e9,b=1e9;
+  for(let i=0;i<3;i++){if(Math.abs(v[i])<1e-12){if(Math.abs(p[i])>B)return null;continue}let s=(-B-p[i])/v[i],e=(B-p[i])/v[i];if(s>e)[s,e]=[e,s];a=Math.max(a,s);b=Math.min(b,e)}
+  return a<b&&Math.hypot(...v)>1e-9?[a,b]:null}
+
+/* ---------- Dibujo ---------- */
+function draw(){
+  const dpr=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  S=Math.min(W,H)*.31*V.zoom;CX=W/2;CY=H/2+H*.04;
+  const p=P1(),q=P2(),m=Mid(),co=on('oCo');
+  // plano xy
+  if(on('pXY')){poly([[-L,-L,0],[L,-L,0],[L,L,0],[-L,L,0]],A(K.cz,.06),A(K.cz,.35));
+    if(on('oGrid'))for(let v=-L;v<=L;v++){seg([v,-L,0],[v,L,0],A(K.cz,.14),1);seg([-L,v,0],[L,v,0],A(K.cz,.14),1)}}
+  // ejes
+  if(on('oAx'))for(const ax of XYZ){const i=AX[ax],c=AXC(ax),v=t=>axPt(i,t);
+    seg(v(-L),v(0),A(c,.7),1.5,[6,5]);const [a,b]=seg(v(0),v(L+.9),c,2);arrowHead(a,b,c);
+    text(v(L+.9),ax,c,'italic 700 18px "Instrument Sans",sans-serif',6,4);
+    g.font='12px "Instrument Sans",sans-serif';
+    for(let t=-L;t<=L;t++){if(!t)continue;const s=proj(...v(t));g.fillStyle=c;g.beginPath();g.arc(s[0],s[1],2,0,7);g.fill();
+      if(Math.abs(t)%5===0||t===1){g.fillText(fmt(t),s[0]+(i===2?7:-4),s[1]+(i===2?4:15))}}
+    dot([0,0,0],3,K.ink);text([0,0,0],'O',K.ink,null,-16,16)}
+  // recta completa
+  if(on('oLine')){const r=lineRange(7);if(r)seg(Pt(r[0]),Pt(r[1]),A(K.pt,.75),1.6,[8,6])}
+  // construcción del punto medio en los ejes
+  const cons=on('oCons')&&!chal&&mA.t>0;
+  if(cons){
+    for(let i=0;i<3;i++){const u=mp(i);if(u<=0)continue;const ax=XYZ[i],c=AXC(ax),a1=axPt(i,p[i]),a2=axPt(i,q[i]),mm=axPt(i,m[i]);
+      const cur=mA.on&&Math.floor(mA.t)===i,al=cur||mA.t<4?1:.55;
+      seg(p,a1,A(c,.6*al),1.2,[3,4]);seg(q,a2,A(c,.6*al),1.2,[3,4]);
+      seg(a1,a2,A(c,.25),7);
+      dot(a1,4.5,K.ink);dot(a2,4.5,K.acc);
+      if(p[i]!==q[i]&&u<1){arrow(a1,lerp(a1,mm,u),c,3);arrow(a2,lerp(a2,mm,u),c,3)}
+      if(u>=1){dot(mm,6,K.h,K.bg);if(al===1)text(mm,`${ax}: (${fmt(p[i])} + ${q[i]<0?'('+fmt(q[i])+')':fmt(q[i])})/2 = ${fmt(m[i])}`,c,'700 13px "Instrument Sans",sans-serif',8,i===2?-6:22,true)}
+    }
+    // paso 4: armar M desde el origen
+    const u=mp(3);if(u>0){const A1=[m[0],0,0],A2=[m[0],m[1],0],ls=[Math.abs(m[0]),Math.abs(m[1]),Math.abs(m[2])],tot=ls[0]+ls[1]+ls[2]||1;let rem=u*tot;
+      const legs=[[[0,0,0],A1,'x'],[A1,A2,'y'],[A2,m,'z']];
+      legs.forEach(([P,Q,ax],k)=>{if(ls[k]<1e-9||rem<=0)return;const f=Math.min(1,rem/ls[k]);rem-=ls[k];const E=lerp(P,Q,f);const [a,b]=seg(P,E,AXC(ax),3.2);if(f<1)arrowHead(a,b,AXC(ax))});
+    }
+  }
+  // rastro
+  if(on('oTr')&&!chal)for(const r of trail)dot(r,2.4,A(K.pt,.7));
+  // segmento
+  seg(p,q,K.ink,3.2);
+  // partes iguales
+  const k=+$('kP').value;
+  if(k>1&&!chal)for(let j=1;j<k;j++){const D=Pt(j/k);dot(D,4.5,K.bg,K.ink);if(k<=6)text(D,`${j}/${k}`,K.mute,'12px "Instrument Sans",sans-serif',-10,20)}
+  // punto P(t)
+  const showP=on('oP')&&!chal,P=Pt(T);
+  if(showP&&on('oVec')){arrow([0,0,0],p,A(K.ink,.75),2);arrow(p,P,K.pt,3.4);
+    text(lerp(p,P,.5),'t·(P₂ − P₁)',K.pt,'600 13px "Instrument Sans",sans-serif',8,-10,true)}
+  // M
+  const showM=on('oM')&&!chal&&(mA.t>=4||!on('oCons'));
+  if(showM){dot(m,7,K.h,K.bg);text(m,'M'+(co?' '+pt(m):''),K.h,'700 15px "Instrument Sans",sans-serif',10,20)}
+  // P1, P2
+  dot(p,8,K.ink,K.bg);dot(q,8,K.acc,K.bg);
+  text(p,'P₁'+(co?' '+pt(p):''),K.ink,'600 15px "Instrument Sans",sans-serif',-12,-14);
+  text(q,'P₂'+(co?' '+pt(q):''),K.acc,'700 15px "Instrument Sans",sans-serif',12,-12);
+  if(showP){dot(P,7,K.pt,K.bg);text(P,`P(${fmt(T)})`+(co?' '+pt(P):''),K.pt,'700 14px "Instrument Sans",sans-serif',12,22,true)}
+}
+
+/* ---------- Lecturas ---------- */
+function readout(){
+  const p=P1(),q=P2(),m=Mid(),d=dist(p,q);
+  if(chal){put('rM',`${TM('P_1='+ptc(p))}, ${TM('P_2='+ptc(q))}`);put('rP','');put('msteps','');put('tbar','');return}
+  put('rM',`${TM('M=')} <b>${mA.t>=4||!on('oCons')?TM(ptc(m)):'?'}</b>`);
+  // P(t)
+  const P=Pt(T),D=[0,1,2].map(i=>q[i]-p[i]),tf=frac(T);
+  put('rP',on('oP')?`<p>${TM(`P(t)=P_1+t\\,(P_2-P_1)=${ptc(p)}${T<0?'-':'+'}${tf==='1'?'':frac(Math.abs(T))+'\\,'}${ptc(D)}`)}</p><p>${TM(`P(${tf})=\\mathbf{${ptc(P)}}`)}</p>`:`<p class="note">Activa «Punto \\(P(t)\\)» para ver la fórmula.</p>`);
+  // pasos del punto medio
+  if(on('oCons')&&mA.t>0){
+    const st=[0,1,2].map(i=>{const k=XYZ[i];return [k,`Paso ${i+1}. En el eje ${TM(k)}: ${TM(`${k}_1=${fm(p[i])}`)} y ${TM(`${k}_2=${fm(q[i])}`)}. A mitad de camino está el promedio: ${TM(`\\dfrac{${k}_1+${k}_2}{2}=\\dfrac{${fm(p[i])}+${par(q[i])}}{2}=\\mathbf{${fm(m[i])}}`)}`]});
+    st.push(['m',`Paso 4. Con los tres promedios se arma ${TM(`M=${ptc(m)}`)}: se avanza ${fmt(m[0])} en ${TM('x')}, ${fmt(m[1])} en ${TM('y')} y ${fmt(m[2])} en ${TM('z')}, y se llega justo a la mitad del segmento.`]);
+    let h=st.map(([k,s],i)=>{const cls=mA.t>=i+1?'ok':(mA.on&&Math.floor(mA.t)===i)?'on':'';return `<li data-k="${k}" class="${cls}">${s}</li>`}).join('');
+    if(mA.t>=4)h+=`<li data-k="m" class="ok">Comprobación: ${TM(`d(P_1,M)=d(M,P_2)=${fm(d/2)}`)}, la mitad de ${TM(`d(P_1,P_2)=${fm(d)}`)}.</li>`;
+    put('msteps',h);
+  }else put('msteps','');
+  // mensaje de t
+  const e=1e-9,dP=Math.abs(T)*d;let msg;
+  if(d<e)msg='Los dos puntos coinciden: no hay segmento.';
+  else if(Math.abs(T)<e)msg=`Con ${TM('t=0')} se obtiene ${TM('P_1')}.`;
+  else if(Math.abs(T-1)<e)msg=`Con ${TM('t=1')} se obtiene ${TM('P_2')}.`;
+  else if(Math.abs(T-.5)<e)msg=`Con ${TM('t=\\tfrac12')} se obtiene el punto medio ${TM('M')}.`;
+  else if(T>0&&T<1)msg=`${TM('P')} está en el segmento, a la fracción ${TM(tf)} del camino. Lo divide en razón ${TM(`t:(1-t)=${frac(T)}:${frac(1-T)}`)}.`;
+  else if(T<0)msg=`${TM('t<0')}: ${TM('P')} está fuera del segmento, sobre la recta, <b>antes</b> de ${TM('P_1')}.`;
+  else msg=`${TM('t>1')}: ${TM('P')} está fuera del segmento, sobre la recta, <b>después</b> de ${TM('P_2')}.`;
+  if(d>e)msg+=` ${TM(`|P_1P|=|t|\\cdot|P_1P_2|=${fm(dP)}`)}.`;
+  put('tMsg',msg);
+  // barra de t
+  const X=v=>((v+1)/3*100).toFixed(2)+'%';
+  put('tbar',`<div class="ax"></div><div class="sg" style="left:${X(0)};width:${(100/3).toFixed(2)}%"></div>`+
+    `<i style="left:${X(0)};background:var(--ink)"></i><i style="left:${X(1)};background:var(--acc)"></i><i style="left:${X(.5)};background:var(--h)"></i><i style="left:${X(T)};background:var(--pt)"></i>`+
+    [[-1,'−1'],[0,'0 (P₁)'],[.5,'½ (M)'],[1,'1 (P₂)'],[2,'2']].map(([v,s])=>`<span style="left:${X(v)}">${s}</span>`).join(''));
+  // razón
+  const rm=Math.max(1,Math.round(+$('rm').value||1)),rn=Math.max(1,Math.round(+$('rn').value||1)),tr=rm/(rm+rn),R=Pt(tr);
+  put('rR',`${TM(`t=\\dfrac{m}{m+n}=\\dfrac{${rm}}{${rm+rn}}`)}, ${TM(`P=\\dfrac{n\\,P_1+m\\,P_2}{m+n}=\\dfrac{${rn}\\,${ptc(p)}+${rm}\\,${ptc(q)}}{${rm+rn}}=\\mathbf{${ptc(R)}}`)}`);
+}
+let queued=false;
+function redraw(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;draw();readout()})}
+
+/* ---------- Controles de los puntos ---------- */
+const clamp=v=>Math.max(-L,Math.min(L,Math.round(v*2)/2));
+function sync(){for(let i=0;i<6;i++){$('s'+i).value=C[i];$('n'+i).value=C[i]}$('tS').value=T;$('tN').value=Math.round(T*100)/100}
+const moved=()=>{trail=[];save();redraw()};
+for(let i=0;i<6;i++){
+  $('s'+i).oninput=e=>{C[i]=+e.target.value;$('n'+i).value=C[i];moved()};
+  $('n'+i).onchange=e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(!isNaN(v))C[i]=clamp(v);sync();moved()};
+}
+$('swap').onclick=()=>{C=[...C.slice(3),...C.slice(0,3)];sync();moved()};
+$('pre').innerHTML=PRE.map((e,i)=>`<button type="button" data-i="${i}">${e[0]}</button>`).join('');
+$('pre').onclick=e=>{const b=e.target.closest('button');if(!b||chal)return;const [,a,c]=PRE[+b.dataset.i];C=[...a,...c];sync();moved();$('oCons').checked=true;mA.t=0;mGo(4)};
+
+/* ---------- Velocidad ---------- */
+const RATES=[.5,.75,1,1.5,2,3,4,6,8,12];
+const rate=()=>RATES[+$('vel').value-1];
+function showVel(){$('vT2').textContent=fmt(rate())+(rate()===1?' unidad por segundo':' unidades por segundo')}
+$('vel').oninput=showVel;showVel();
+const red=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Animación del punto medio ---------- */
+function mTick(now){
+  if(!mA.on)return;
+  let dt=Math.min(now-mA.last,100)/1000;mA.last=now;
+  while(dt>0&&mA.t<mA.target){
+    const i=Math.floor(mA.t),len=Math.max(mLen(i),.6);
+    if(red()){mA.t=i+1;continue}
+    const need=(i+1-mA.t)*len/rate();
+    if(dt>=need){mA.t=i+1;dt-=need}else{mA.t+=dt*rate()/len;dt=0}
+  }
+  if(mA.t>=mA.target){mA.t=mA.target;mA.on=false}
+  redraw();if(mA.on)requestAnimationFrame(mTick);
+}
+function mGo(target){mA.target=target;mA.on=true;mA.last=performance.now();requestAnimationFrame(mTick)}
+$('mPlay').onclick=()=>{$('oCons').checked=true;mA.t=0;mGo(4)};
+$('mNext').onclick=()=>{$('oCons').checked=true;if(mA.on){mA.t=mA.target;mA.on=false}if(mA.t>=4)mA.t=0;mGo(Math.min(4,Math.floor(mA.t)+1))};
+$('mFull').onclick=()=>{$('oCons').checked=true;mA.on=false;mA.t=4;redraw()};
+
+/* ---------- Parámetro t ---------- */
+function setT(v,keepTrail){T=Math.max(-1,Math.min(2,v));$('tS').value=T;$('tN').value=Math.round(T*100)/100;if(on('oTr')&&keepTrail)trail.push(Pt(T));redraw()}
+$('tS').oninput=e=>{tA.on=false;setT(+e.target.value,true)};
+$('tN').onchange=e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(!isNaN(v)){tA.on=false;setT(v)}else setT(T)};
+$('tPre').innerHTML=TPRE.map(([,s],i)=>`<button type="button" data-i="${i}">\\(t=${s}\\)</button>`).join('');
+$('tPre').onclick=e=>{const b=e.target.closest('button');if(!b||chal)return;tA.on=false;$('oP').checked=true;setT(TPRE[+b.dataset.i][0])};
+function tTick(now){
+  if(!tA.on)return;
+  const dt=Math.min(now-tA.last,100)/1000;tA.last=now;
+  const len=Math.max(dist(P1(),P2()),.5),dir=Math.sign(tA.to-T);
+  let v=red()?tA.to:T+dir*dt*rate()/len;
+  if((dir>0&&v>=tA.to)||(dir<0&&v<=tA.to)||!dir){v=tA.to;tA.on=false}
+  setT(v,true);
+  if(tA.on)requestAnimationFrame(tTick);
+}
+function tGo(from,to){if(chal)return;$('oP').checked=true;trail=[];setT(from,true);tA={on:true,to,last:performance.now()};requestAnimationFrame(tTick)}
+$('tPlay').onclick=()=>tGo(0,1);
+$('tLine').onclick=()=>{$('oLine').checked=true;tGo(-1,2)};
+$('tStop').onclick=()=>{tA.on=false};
+
+/* ---------- Razón ---------- */
+const rFix=id=>{const el=$(id),v=Math.round(+el.value);el.value=isNaN(v)?1:Math.max(1,Math.min(20,v));redraw()};
+$('rm').onchange=()=>rFix('rm');$('rn').onchange=()=>rFix('rn');
+$('rm').oninput=$('rn').oninput=()=>redraw();
+$('rGo').onclick=()=>{if(chal)return;const m=Math.max(1,+$('rm').value||1),n=Math.max(1,+$('rn').value||1);tA.on=false;$('oP').checked=true;setT(m/(m+n))};
+$('kP').onchange=()=>{save();redraw()};
+for(const id of ids)$(id).onchange=()=>{if(id==='oTr')trail=[];save();redraw()};
+
+/* ---------- Práctica ---------- */
+const TASKS=[
+  {t:1/2,q:1,txt:'Calcula el <b>punto medio</b> de \\(\\overline{P_1P_2}\\).'},
+  {t:1/3,q:3,txt:'Calcula el punto que divide \\(\\overline{P_1P_2}\\) en razón \\(1:2\\) (desde \\(P_1\\)).'},
+  {t:2/3,q:3,txt:'Calcula el punto que divide \\(\\overline{P_1P_2}\\) en razón \\(2:1\\) (desde \\(P_1\\)).'},
+  {t:1/4,q:4,txt:'Calcula el punto que está a <b>un cuarto</b> del camino de \\(P_1\\) a \\(P_2\\).'},
+  {t:-1,q:1,txt:'Calcula \\(P(-1)=P_1-(P_2-P_1)\\), el simétrico de \\(P_2\\) respecto de \\(P_1\\).'},
+  {t:2,q:1,txt:'Calcula \\(P(2)=P_1+2\\,(P_2-P_1)\\), el simétrico de \\(P_1\\) respecto de \\(P_2\\).'}
+];
+function lock(x){for(let i=0;i<6;i++){$('s'+i).disabled=x;$('n'+i).disabled=x}for(const id of ['swap','tS','tN','tPlay','tLine','rGo','mPlay','mNext','mFull'])$(id).disabled=x}
+function parseNum(s){s=String(s).trim().replace(/,/g,'.').replace(/\s+/g,'').replace(/−/g,'-');
+  const f=s.match(/^(-?\d+\.?\d*)\/(\d+\.?\d*)$/);if(f)return parseFloat(f[1])/parseFloat(f[2]);
+  return /^-?\d*\.?\d+$/.test(s)?parseFloat(s):NaN}
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+$('chal').onclick=()=>{
+  if(!chal)before={C:[...C],T};
+  const k=ri(0,TASKS.length-1),tk=TASKS[k];let n;
+  for(let tries=0;tries<500;tries++){n=[];let ok=true;
+    for(let i=0;i<3;i++){const a=ri(-4,4);let st;
+      if(tk.t<0||tk.t>1){const lim=Math.floor(4/1);st=ri(-2,2)}else st=ri(-Math.floor(8/tk.q),Math.floor(8/tk.q));
+      const b=a+st*tk.q;n.push([a,b]);if(Math.abs(b)>4)ok=false}
+    if(ok&&n.some(([a,b])=>a!==b)&&n.filter(([a,b])=>a!==b).length>=2)break}
+  C=[n[0][0],n[1][0],n[2][0],n[0][1],n[1][1],n[2][1]];
+  chal=tk;mA.on=false;tA.on=false;trail=[];sync();lock(true);$('chalBox').hidden=false;
+  put('task',tk.txt);for(let i=0;i<3;i++){$('a'+i).value='';$('a'+i).className=''}
+  put('cmsg','Lee \\(P_1\\) y \\(P_2\\) bajo la escena.');$('a0').focus({preventScroll:true});redraw()};
+function endChal(msg){const tk=chal;chal=null;lock(false);$('chalBox').hidden=true;put('cmsg',msg);$('oP').checked=true;setT(tk.t);if(tk.t===.5){$('oCons').checked=true;mA.t=0;mGo(4)}save()}
+$('chk').onclick=()=>{
+  const v=[0,1,2].map(i=>parseNum($('a'+i).value));
+  if(v.some(isNaN)){put('cmsg','Escribe las tres coordenadas, por ejemplo \\(2.5\\) o \\(7/3\\).');return}
+  const ans=Pt(chal.t),good=v.map((x,i)=>Math.abs(x-ans[i])<0.011);
+  good.forEach((ok,i)=>$('a'+i).className=ok?'good':'bad');
+  if(good.every(Boolean)){endChal(`¡Correcto! El punto es ${TM(ptc(ans))}, con ${TM('t='+frac(chal.t))}.`);return}
+  const p=P1(),q=P2(),D=[0,1,2].map(i=>q[i]-p[i]),close=(w)=>v.every((x,i)=>Math.abs(x-w[i])<0.011);
+  if(close(D.map(x=>x*chal.t)))put('cmsg',`Calculaste ${TM('t\\,(P_2-P_1)')}, que es el desplazamiento. Falta sumarle ${TM('P_1')}.`);
+  else if(close(Pt(1-chal.t)))put('cmsg',`Ese es el punto medido desde ${TM('P_2')}. La razón se mide desde ${TM('P_1')}.`);
+  else if(chal.t>0&&chal.t<1&&chal.q>1&&close(Pt(Math.min(2,chal.t/(1-chal.t)))))put('cmsg',`Cuidado: para la razón ${TM('m:n')} se usa ${TM('t=\\tfrac{m}{m+n}')}, no ${TM('\\tfrac{m}{n}')}.`);
+  else if(close(p.map((x,i)=>x+chal.t*(q[i]+x))))put('cmsg',`Revisa: el vector es ${TM('P_2-P_1')} (resta), no ${TM('P_2+P_1')}.`);
+  else put('cmsg',`Hay coordenadas por revisar (marcadas). Usa ${TM('x=x_1+t\\,(x_2-x_1)')} en cada eje y cuida los signos.`);
+};
+for(let i=0;i<3;i++)$('a'+i).onkeydown=e=>{if(e.key==='Enter')$('chk').click()};
+$('show').onclick=()=>{const ans=Pt(chal.t),p=P1(),q=P2(),tf=frac(chal.t);
+  endChal(`Con ${TM('t='+tf)}: ${TM(`P=${ptc(p)}${chal.t<0?'-':'+'}${frac(Math.abs(chal.t))}\\,${ptc([0,1,2].map(i=>q[i]-p[i]))}=${ptc(ans)}`)}.`)};
+
+/* ---------- Vista: girar y acercar ---------- */
+let drag=null;
+cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);stopSpin()});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag[0],dy=e.clientY-drag[1];drag=[e.clientX,e.clientY];
+  V.az-=dx*.01;V.el=Math.max(-1.55,Math.min(1.55,V.el+dy*.01));redraw()});
+const up=()=>{drag=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();V.zoom=Math.max(.5,Math.min(3,V.zoom*Math.exp(-e.deltaY*.0015)));redraw()},{passive:false});
+const view=(az,el)=>{stopSpin();V.az=az;V.el=el;redraw()};
+$('v0').onclick=()=>{V.zoom=1;view(-2.25,.42)};
+$('vT').onclick=()=>view(0,1.55);
+$('vF').onclick=()=>view(0,0);
+$('vS').onclick=()=>view(-Math.PI/2,0);
+$('zIn').onclick=()=>{V.zoom=Math.min(3,V.zoom*1.2);redraw()};
+$('zOut').onclick=()=>{V.zoom=Math.max(.5,V.zoom/1.2);redraw()};
+function stopSpin(){if(spin){cancelAnimationFrame(spin);spin=null;$('rot').textContent='Girar sola'}}
+$('rot').onclick=()=>{if(spin){stopSpin();return}$('rot').textContent='Detener giro';let t0=performance.now();
+  const f=now=>{V.az-=(now-t0)*.0004;t0=now;redraw();spin=requestAnimationFrame(f)};spin=requestAnimationFrame(f)};
+
+/* ---------- Guardar ---------- */
+function save(){try{const b=chal?before:{C,T};localStorage.setItem('pmedio3d',JSON.stringify({C:b.C,T:b.T,k:$('kP').value,m:$('rm').value,n:$('rn').value,o:Object.fromEntries(ids.map(id=>[id,on(id)]))}))}catch(e){}}
+try{const s=JSON.parse(localStorage.getItem('pmedio3d')||'null');
+  if(s){if(Array.isArray(s.C)&&s.C.length===6)C=s.C.map(clamp);if(typeof s.T==='number')T=Math.max(-1,Math.min(2,s.T));
+    if(s.k)$('kP').value=s.k;if(s.m)$('rm').value=s.m;if(s.n)$('rn').value=s.n;for(const id of ids)if(s.o&&id in s.o)$(id).checked=!!s.o[id]}}catch(e){}
+sync();
+addEventListener('pagehide',save);
+
+/* ---------- Tema y tamaño ---------- */
+readColors();
+new MutationObserver(()=>{readColors();redraw()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{readColors();redraw()});
+const ro=new ResizeObserver(redraw);ro.observe(cv);
+document.fonts&&document.fonts.ready.then(redraw);
+redraw();
+}
+</script>
+</body>
+</html>

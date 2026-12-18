@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coordenadas en el espacio</title>
+<meta name="claude:search" content="Escena interactiva de cálculo en varias variables sobre coordenadas rectangulares en el espacio: se grafica un punto (a, b, c) paso a paso con animación de velocidad regulable, en una vista 3D que se puede girar. Permite mostrar u ocultar ejes y planos coordenados, ver los ocho octantes con sus signos, dibujar planos x = a, y = b, z = c y sus intersecciones, la caja de proyecciones y distancias. Los planos muestran dónde cortan a los ejes. Incluye un desafío de punto misterioso y preguntas de clase con solución, similar a una actividad de GeoGebra 3D.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Sofia+Sans+Condensed:wght@800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1a1e);--ink:light-dark(#10191c,#f2f6f7);--mute:light-dark(#33434a,#cfdbde);--line:light-dark(#a9b8bc,#4b5f64);--card:light-dark(#f3f7f8,#13262b);--acc:light-dark(#0f4c5c,#7fc4d3);--on-acc:light-dark(#ffffff,#0c1a1e);--brand:#e09f3e;
+--cx:light-dark(#991d49,#ff7da9);--cy:light-dark(#1d5d2a,#51cf66);--cz:light-dark(#164da7,#6ea8ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(18px,3vw,40px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:24px}
+h3{font-size:20px;margin-bottom:8px}
+.top{background:var(--acc);color:var(--on-acc);padding-bottom:20px;border-bottom:6px solid var(--brand)}
+.top p{margin:.4em 0 0;max-width:72ch;font-size:17px}
+.top b{font-weight:600}
+label{font-size:14px;color:var(--mute)}
+input,select,button{font:inherit;font-size:16px;color:var(--ink)}
+input[type=number],select{min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg)}
+input[type=number]{width:5em}
+:focus-visible{outline:3px solid var(--cz);outline-offset:2px}
+button{min-height:44px;padding:8px 14px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);cursor:pointer;font-weight:600}
+button.hot{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+button:hover{filter:brightness(.95)}
+button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
+.stage{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:901px){.panel{position:sticky;top:12px}canvas{max-height:64vh}}
+.panel h2{margin-bottom:6px}
+.panel h2 small{font:14px "Instrument Sans",sans-serif;color:var(--mute);font-weight:400}
+canvas{display:block;width:100%;aspect-ratio:10/8.4;max-height:78vh;border-radius:10px;background:var(--card);touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.vbt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.vbt button{font-weight:400;border-color:var(--line);padding:8px 12px}
+.read{margin-top:12px;font-size:17px}
+.big{font-size:24px;font-family:"Sofia Sans Condensed",sans-serif;font-weight:800}
+.big b{color:var(--acc)}
+.read p{margin:4px 0}
+.read b{font-variant-numeric:tabular-nums}
+#steps{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
+#steps li{padding:8px 12px;border-radius:8px;background:var(--card);color:var(--mute);border-left:5px solid var(--line)}
+#steps li.on{color:var(--ink);font-weight:600}
+#steps li.ok{color:var(--ink)}
+#steps li[data-ax=x].on,#steps li[data-ax=x].ok{border-color:var(--cx)}
+#steps li[data-ax=y].on,#steps li[data-ax=y].ok{border-color:var(--cy)}
+#steps li[data-ax=z].on,#steps li[data-ax=z].ok{border-color:var(--cz)}
+.side section{border-top:1.5px solid var(--line);padding:14px 0 16px}
+.side section:first-child{border-top:0;padding-top:0}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0}
+.coord{display:grid;grid-template-columns:2.2em minmax(0,1fr) 5em;align-items:center;gap:10px;margin:4px 0}
+.coord span{font-weight:600;font-size:18px;font-style:italic}
+input[type=range]{accent-color:var(--acc);width:100%;min-height:32px}
+.chk{display:flex;flex-wrap:wrap;gap:0 18px}
+.chk label{display:flex;align-items:center;gap:8px;min-height:40px;color:var(--ink);font-size:15px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--acc);margin:0}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px}
+.kx{background:var(--cx)}.ky{background:var(--cy)}.kz{background:var(--cz)}
+.oct{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}
+.oct button{padding:6px 4px;font-weight:400;font-size:14px;border-color:var(--line);line-height:1.2}
+.oct button b{display:block;font-size:16px}
+.oct button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.oct button.mine{border-color:var(--acc);border-width:2.5px}
+.pl{display:grid;grid-template-columns:auto minmax(0,1fr) 5em;align-items:center;gap:10px;margin:4px 0}
+.pl label{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:16px;min-height:40px;cursor:pointer;font-style:italic;font-weight:600}
+.pl input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--acc)}
+.note{font-size:15px;color:var(--mute);margin:6px 0 0}
+.note b{color:var(--ink)}
+#vT2{font-variant-numeric:tabular-nums;font-size:14px;color:var(--mute)}
+#cmsg{font-weight:600;color:var(--acc);min-height:1.4em;margin:6px 0 0}
+.ideas{background:var(--card);margin-top:20px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px 40px;margin-top:12px}
+details{background:var(--bg);border-radius:10px;padding:12px 16px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600}
+details p{margin:.6em 0 0}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;background:var(--bg);border-radius:10px;overflow:hidden}
+th,td{padding:7px 10px;text-align:center;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--mute);font-weight:600}
+.facts{margin:10px 0 0;padding-left:1.2em}
+.facts li{margin-bottom:6px}
+.small{font-size:14px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code','option','select','canvas']},chtml:{scale:1}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+<style>mjx-container{font-size:105%!important}mjx-container[display=true]{margin:.5em 0!important;overflow-x:auto;overflow-y:hidden}</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<h1>Coordenadas rectangulares en el espacio</h1>
+<p>Cada punto \(P\) del espacio queda determinado por tres números \((a,b,c)\): cuánto avanzar en la dirección del eje \(x\), del eje \(y\) y del eje \(z\), partiendo desde el origen. Gira la vista arrastrando y activa lo que quieras mostrar.</p>
+</div></header>
+
+<main class="band"><div class="wrap stage">
+<div class="panel">
+  <h2>Espacio \(xyz\) <small>arrastra para girar, rueda o botones para acercar</small></h2>
+  <canvas id="cv" aria-label="Vista tridimensional del sistema de coordenadas con el punto P"></canvas>
+  <div class="vbt">
+    <button id="v0">Vista inicial</button><button id="vT">Desde arriba (plano \(xy\))</button><button id="vF">De frente (plano \(xz\))</button><button id="vS">De lado (plano \(yz\))</button><button id="rot">Girar sola</button><button id="zIn" aria-label="Acercar">+</button><button id="zOut" aria-label="Alejar">−</button>
+  </div>
+  <div class="read">
+    <div class="big">\(P=\) <b id="rP"></b></div>
+    <p id="rO"></p>
+    <p id="rD"></p>
+    <ol id="steps"></ol>
+  </div>
+</div>
+
+<div class="side">
+  <section>
+    <h3>Punto \(P\)</h3>
+    <div class="coord"><span>\(a\)</span><input type="range" id="sa" min="-5" max="5" step="0.5" aria-label="coordenada a"><input type="number" id="na" step="0.5" min="-5" max="5" aria-label="valor de a"></div>
+    <div class="coord"><span>\(b\)</span><input type="range" id="sb" min="-5" max="5" step="0.5" aria-label="coordenada b"><input type="number" id="nb" step="0.5" min="-5" max="5" aria-label="valor de b"></div>
+    <div class="coord"><span>\(c\)</span><input type="range" id="sc" min="-5" max="5" step="0.5" aria-label="coordenada c"><input type="number" id="nc" step="0.5" min="-5" max="5" aria-label="valor de c"></div>
+    <div class="row">
+      <button id="play" class="hot">Graficar paso a paso</button>
+      <button id="next">Paso siguiente</button>
+      <button id="full">Ver completo</button>
+    </div>
+    <div class="row">
+      <label for="ord">Orden del recorrido</label>
+      <select id="ord"><option value="xyz">x, luego y, luego z</option><option value="yxz">y, luego x, luego z</option><option value="zxy">z, luego x, luego y</option><option value="xzy">x, luego z, luego y</option><option value="yzx">y, luego z, luego x</option><option value="zyx">z, luego y, luego x</option></select>
+    </div>
+    <div class="row"><label for="vel">Velocidad</label><input type="range" id="vel" min="1" max="10" step="1" value="4" style="width:130px"><span id="vT2"></span></div>
+    <div class="chk">
+      <label><input type="checkbox" id="oP" checked> <span>Mostrar el punto \(P\)</span></label>
+      <label><input type="checkbox" id="oPath" checked> Recorrido</label>
+      <label><input type="checkbox" id="oBox" checked> Caja (paralelepípedo)</label>
+      <label><input type="checkbox" id="oProj"> Proyecciones en los planos</label>
+    </div>
+  </section>
+
+  <section>
+    <h3>Mostrar</h3>
+    <div class="chk">
+      <label><input type="checkbox" id="eX" checked> <i class="sw kx"></i> <span>Eje \(x\)</span></label>
+      <label><input type="checkbox" id="eY" checked> <i class="sw ky"></i> <span>Eje \(y\)</span></label>
+      <label><input type="checkbox" id="eZ" checked> <i class="sw kz"></i> <span>Eje \(z\)</span></label>
+    </div>
+    <div class="chk">
+      <label><input type="checkbox" id="pXY" checked> <span>Plano \(xy\) (\(z=0\))</span></label>
+      <label><input type="checkbox" id="pXZ"> <span>Plano \(xz\) (\(y=0\))</span></label>
+      <label><input type="checkbox" id="pYZ"> <span>Plano \(yz\) (\(x=0\))</span></label>
+    </div>
+    <div class="chk">
+      <label><input type="checkbox" id="oGrid" checked> Cuadrícula en los planos</label>
+      <label><input type="checkbox" id="oHand"> Regla de la mano derecha</label>
+    </div>
+  </section>
+
+  <section>
+    <h3>Octantes</h3>
+    <div class="chk"><label><input type="checkbox" id="oOct"> Mostrar números y signos de los octantes</label></div>
+    <p class="note">Toca un octante para resaltarlo. El marco bermellón indica dónde está \(P\).</p>
+    <div class="oct" id="octs"></div>
+  </section>
+
+  <section>
+    <h3>Planos \(x=k\), \(y=k\), \(z=k\)</h3>
+    <div class="pl"><label><input type="checkbox" id="kXo"> <span>\(x=\)</span></label><input type="range" id="kXs" min="-5" max="5" step="0.5" aria-label="valor del plano x"><input type="number" id="kXn" step="0.5" min="-5" max="5" aria-label="valor del plano x"></div>
+    <div class="pl"><label><input type="checkbox" id="kYo"> <span>\(y=\)</span></label><input type="range" id="kYs" min="-5" max="5" step="0.5" aria-label="valor del plano y"><input type="number" id="kYn" step="0.5" min="-5" max="5" aria-label="valor del plano y"></div>
+    <div class="pl"><label><input type="checkbox" id="kZo"> <span>\(z=\)</span></label><input type="range" id="kZs" min="-5" max="5" step="0.5" aria-label="valor del plano z"><input type="number" id="kZn" step="0.5" min="-5" max="5" aria-label="valor del plano z"></div>
+    <div class="row"><button id="kP">Los tres planos por \(P\)</button><button id="kOff">Quitar planos</button></div>
+    <p class="note" id="rI"></p>
+  </section>
+
+  <section>
+    <h3>Distancias</h3>
+    <div class="chk">
+      <label><input type="checkbox" id="oOP"> <span>Distancia de \(P\) al origen</span></label>
+      <label><input type="checkbox" id="oQ"> <span>Segundo punto \(Q\) y distancia \(PQ\)</span></label>
+    </div>
+    <div class="row" id="qIn" hidden>
+      <span>\(Q=\)</span>
+      <input type="number" id="qa" step="0.5" min="-5" max="5" aria-label="primera coordenada de Q">
+      <input type="number" id="qb" step="0.5" min="-5" max="5" aria-label="segunda coordenada de Q">
+      <input type="number" id="qc" step="0.5" min="-5" max="5" aria-label="tercera coordenada de Q">
+    </div>
+  </section>
+
+  <section>
+    <h3>Desafío: punto misterioso</h3>
+    <p class="note">Aparece un punto con su caja, sin números. Lee sus coordenadas en la figura (gira la vista si hace falta).</p>
+    <div class="row"><button id="chal">Nuevo punto misterioso</button></div>
+    <div id="chalBox" hidden>
+      <div class="row">
+        <span style="font-weight:600;font-style:italic">(</span>
+        <input type="number" id="ga" step="1" aria-label="tu valor de a"><input type="number" id="gb" step="1" aria-label="tu valor de b"><input type="number" id="gc" step="1" aria-label="tu valor de c">
+        <span style="font-weight:600;font-style:italic">)</span>
+      </div>
+      <div class="row"><button id="chk" class="hot">Comprobar</button><button id="show">Mostrar respuesta</button></div>
+    </div>
+    <p id="cmsg" role="status"></p>
+  </section>
+</div>
+</div></main>
+
+<section class="band ideas"><div class="wrap">
+<h2>Para recordar</h2>
+<div class="cols">
+  <div>
+    <ul class="facts">
+      <li>El <b>origen</b> es \(O=(0,0,0)\). Los ejes se cortan ahí y son perpendiculares entre sí.</li>
+      <li>Cada plano coordenado es el lugar donde una coordenada vale cero: plano \(xy\): \(z=0\); plano \(xz\): \(y=0\); plano \(yz\): \(x=0\).</li>
+      <li>Los puntos de un eje tienen dos coordenadas nulas: el eje \(z\) son los puntos \((0,0,c)\).</li>
+      <li>En el espacio, \(x=a\) no es una recta: es un plano paralelo al plano \(yz\). Dos de estos planos se cortan en una recta y tres (uno de cada tipo) en un solo punto, que es \((a,b,c)\).</li>
+      <li><b>Sistema de mano derecha:</b> si los dedos de la mano derecha giran del eje \(x\) positivo hacia el eje \(y\) positivo, el pulgar apunta al eje \(z\) positivo.</li>
+      <li><b>Distancia</b> entre \(P_1=(x_1,y_1,z_1)\) y \(P_2=(x_2,y_2,z_2)\): \[d(P_1,P_2)=\sqrt{(x_2-x_1)^2+(y_2-y_1)^2+(z_2-z_1)^2}.\] Es Pitágoras aplicado dos veces, en la diagonal de la caja.</li>
+    </ul>
+  </div>
+  <div>
+    <table>
+      <thead><tr><th>Octante</th><th>signo de \(x\)</th><th>signo de \(y\)</th><th>signo de \(z\)</th></tr></thead>
+      <tbody id="octT"></tbody>
+    </table>
+    <p class="small">Supuesto de esta versión: solo el primer octante \((+,+,+)\) tiene nombre fijo en todos los textos. Aquí se usa la numeración I–IV arriba del plano \(xy\) (girando como en el plano) y V–VIII debajo, con V bajo el I. Si tu curso usa otra, se cambia.</p>
+  </div>
+</div>
+
+<h2 style="margin-top:28px">Preguntas para la clase</h2>
+<div class="cols">
+  <div>
+    <details><summary>1. Grafica \(P=(2,-3,4)\) con «Graficar paso a paso». ¿En qué octante está? Cambia el orden del recorrido: ¿llegas al mismo punto?</summary><p>Está en el octante IV, con signos \((+,-,+)\). Con cualquier orden se llega al mismo punto: cada recorrido sigue tres aristas distintas de la caja, que van de \(O\) a \(P\).</p></details>
+    <details><summary>2. ¿Qué tienen en común los puntos \((3,0,0)\), \((0,0,-2)\) y \((0,4,0)\)? ¿Y los puntos \((2,5,0)\) y \((-1,3,0)\)?</summary><p>Los primeros tres están sobre los ejes \(x\), \(z\) e \(y\): tienen dos coordenadas nulas. Los otros dos están en el plano \(xy\) (\(z=0\)). Ninguno de ellos pertenece a un octante.</p></details>
+    <details><summary>3. Activa solo el plano \(x=2\). ¿Es una recta o un plano? ¿A cuál plano coordenado es paralelo?</summary><p>Es un plano, paralelo al plano \(yz\) (que es \(x=0\)). En el plano \(xy\) la ecuación \(x=2\) sería una recta; en el espacio, \(y\) y \(z\) quedan libres.</p></details>
+  </div>
+  <div>
+    <details><summary>4. Activa \(x=1\) e \(y=2\). ¿Qué figura forman los puntos comunes? Agrega \(z=3\): ¿qué queda?</summary><p>Los dos planos se cortan en la recta de puntos \((1,2,t)\), paralela al eje \(z\). Con \(z=3\) queda un solo punto: \((1,2,3)\).</p></details>
+    <details><summary>5. Activa las proyecciones de \(P=(3,4,2)\). ¿Cuáles son las proyecciones sobre los planos \(xy\), \(xz\) e \(yz\)? ¿A qué distancia está \(P\) de cada plano?</summary><p>Son \((3,4,0)\), \((3,0,2)\) y \((0,4,2)\). La distancia de \(P\) a cada plano es el valor absoluto de la coordenada que falta: \(2\) al plano \(xy\), \(4\) al plano \(xz\) y \(3\) al plano \(yz\).</p></details>
+    <details><summary>6. Calcula la distancia de \(P=(3,4,2)\) al origen y luego compruébala con la escena. ¿Qué triángulos rectángulos aparecen en la caja?</summary><p>\(\sqrt{9+16+4}=\sqrt{29}\approx 5.39\). Primero, en el piso: la diagonal de \(O\) a \((3,4,0)\) mide \(\sqrt{9+16}=5\). Luego, el triángulo con catetos \(5\) y \(2\) da \(\sqrt{25+4}=\sqrt{29}\).</p></details>
+  </div>
+</div>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+/* MathJax: tipografía de fórmulas en contenido que cambia */
+const tex=el=>{const M=window.MathJax;if(!(M&&M.typesetPromise&&el))return;if(el._tb){el._tp=1;return}el._tb=1;M.startup.promise.then(()=>M.typesetPromise([el])).catch(()=>{}).then(()=>{el._tb=0;if(el._tp){el._tp=0;if(/\\[(\\[]/.test(el.textContent))tex(el)}})};
+const TXO=[];const watchTex=(...ids)=>{for(const id of ids){const el=typeof id==='string'?$(id):id;if(!el)continue;const ob=new MutationObserver(()=>{if(/\\[(\[]/.test(el.textContent))tex(el)});ob.observe(el,{childList:true,characterData:true,subtree:true});TXO.push(ob)}};
+const put=(el,h,txt)=>{if(typeof el==='string')el=$(el);if(el&&el._h!==h){el._h=h;if(txt)el.textContent=h;else el.innerHTML=h}};
+const TM=s=>'\\('+s+'\\)';
+const L=5;
+const ROMAN=['I','II','III','IV','V','VI','VII','VIII'];
+const OCT=[[1,1,1],[-1,1,1],[-1,-1,1],[1,-1,1],[1,1,-1],[-1,1,-1],[-1,-1,-1],[1,-1,-1]];
+const sg=s=>s>0?'+':'−';
+
+/* ---------- Estado ---------- */
+const P={a:3,b:4,c:2},Q={a:-2,b:1,c:4},Kp={x:2,y:3,z:1};
+const V={az:-2.25,el:0.42,zoom:1};
+let anim={t:3,target:3,on:false,last:0},octSel=null,chal=null,spin=null;
+const ids=['oP','oPath','oBox','oProj','eX','eY','eZ','pXY','pXZ','pYZ','oGrid','oHand','oOct','kXo','kYo','kZo','oOP','oQ'];
+const on=id=>$(id).checked;
+
+/* ---------- Utilidades ---------- */
+function fmt(v){let s=(Math.round(v*100)/100).toString();if(s==='-0')s='0';return s.replace('-','−')}
+const sq=v=>(v<0?`(${fmt(v)})`:fmt(v))+'²';
+const pt=(a,b,c)=>`(${fmt(a)}, ${fmt(b)}, ${fmt(c)})`;
+const ptT=(a,b,c)=>TM(`(${fmt(a)},${fmt(b)},${fmt(c)})`);
+const sqT=v=>(v<0?`(${fmt(v)})`:fmt(v))+'^2';
+watchTex('rP','rO','rD','steps','rI','cmsg');
+function octOf(a,b,c){if(!a||!b||!c)return -1;return OCT.findIndex(o=>o[0]===Math.sign(a)&&o[1]===Math.sign(b)&&o[2]===Math.sign(c))}
+function where(a,b,c){
+  const z=[a,b,c].filter(v=>v===0).length;
+  if(z===3)return '\\(P\\) es el origen.';
+  if(z===2)return `\\(P\\) está sobre el eje ${TM(a?'x':b?'y':'z')}: no pertenece a ningún octante.`;
+  if(z===1)return `\\(P\\) está sobre el plano ${!a?'\\(yz\\) (\\(x=0\\))':!b?'\\(xz\\) (\\(y=0\\))':'\\(xy\\) (\\(z=0\\))'}: no pertenece a ningún octante.`;
+  const i=octOf(a,b,c);return `\\(P\\) está en el <b>octante ${ROMAN[i]}</b>, signos ${TM('('+OCT[i].map(sg).join(',')+')')}.`;
+}
+
+/* ---------- Colores ---------- */
+let K={};
+function readColors(){for(const k of ['ink','mute','line','card','bg','cx','cy','cz','acc']){const s=document.createElement('span');s.style.color=`var(--${k})`;s.style.display='none';document.body.appendChild(s);K[k]=getComputedStyle(s).color;s.remove()}}
+function A(col,al){const m=col.match(/[\d.]+/g);return m?`rgba(${m[0]},${m[1]},${m[2]},${al})`:col}
+const AXC=ax=>K['c'+ax];
+
+/* ---------- Proyección 3D ---------- */
+const cv=$('cv'),g=cv.getContext('2d');let S,CX,CY,W,H;
+function proj(x,y,z){
+  const X=x/L,Y=y/L,Z=z/L,ca=Math.cos(V.az),sa=Math.sin(V.az),ce=Math.cos(V.el),se=Math.sin(V.el);
+  const x1=X*ca-Y*sa,y1=X*sa+Y*ca,sy=Z*ce+y1*se,dd=y1*ce-Z*se,k=6/(6+dd);
+  return [CX+x1*S*k,CY-sy*S*k,dd];
+}
+function seg(A,B,col,w=1.4,dash){const p=proj(...A),q=proj(...B);g.strokeStyle=col;g.lineWidth=w;g.setLineDash(dash||[]);g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke();g.setLineDash([]);return [p,q]}
+function poly(Ps,fill,stroke,w=1.2){g.beginPath();Ps.forEach((P,i)=>{const p=proj(...P);i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])});g.closePath();if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=w;g.stroke()}}
+function dot(P,r,fill,ring){const p=proj(...P);g.beginPath();g.arc(p[0],p[1],r,0,Math.PI*2);g.fillStyle=fill;g.fill();if(ring){g.strokeStyle=ring;g.lineWidth=2.2;g.stroke()}return p}
+function text(P,s,col,font,dx=8,dy=-8){const p=proj(...P);g.font=font||'600 14px "Instrument Sans",sans-serif';g.fillStyle=col;const w=g.measureText(s).width;g.fillText(s,Math.min(Math.max(p[0]+dx,4),W-w-4),Math.min(Math.max(p[1]+dy,16),H-6))}
+function arrowHead(p,q,col){const a=Math.atan2(q[1]-p[1],q[0]-p[0]);g.fillStyle=col;g.beginPath();g.moveTo(q[0],q[1]);g.lineTo(q[0]-11*Math.cos(a-.38),q[1]-11*Math.sin(a-.38));g.lineTo(q[0]-11*Math.cos(a+.38),q[1]-11*Math.sin(a+.38));g.closePath();g.fill()}
+
+/* plano rectangular fijo en una coordenada: ax='x'|'y'|'z', valor k */
+function planeQuad(ax,k,m=L){
+  if(ax==='x')return [[k,-m,-m],[k,m,-m],[k,m,m],[k,-m,m]];
+  if(ax==='y')return [[-m,k,-m],[m,k,-m],[m,k,m],[-m,k,m]];
+  return [[-m,-m,k],[m,-m,k],[m,m,k],[-m,m,k]];
+}
+function planeGrid(ax,k,col){
+  for(let v=-L;v<=L;v++){
+    if(ax==='z'){seg([v,-L,k],[v,L,k],col,1);seg([-L,v,k],[L,v,k],col,1)}
+    if(ax==='y'){seg([v,k,-L],[v,k,L],col,1);seg([-L,k,v],[L,k,v],col,1)}
+    if(ax==='x'){seg([k,v,-L],[k,v,L],col,1);seg([k,-L,v],[k,L,v],col,1)}
+  }
+}
+
+/* ---------- Recorrido ---------- */
+function corners(){const o=$('ord').value,cur=[0,0,0],out=[[0,0,0]],val={x:P.a,y:P.b,z:P.c},idx={x:0,y:1,z:2};
+  for(const ax of o){cur[idx[ax]]=val[ax];out.push([...cur])}return {o,out}}
+function posAt(t){const {out}=corners();const i=Math.min(2,Math.floor(t)),u=t-i;if(t>=3)return out[3];
+  return out[i].map((v,k)=>v+(out[i+1][k]-v)*u)}
+
+/* ---------- Dibujo ---------- */
+function draw(){
+  const dpr=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  S=Math.min(W,H)*.31*V.zoom;CX=W/2;CY=H/2+H*.04;
+  const grid=on('oGrid');
+  // planos coordenados
+  const CP=[['pXY','z'],['pXZ','y'],['pYZ','x']];
+  for(const [id,ax] of CP)if(on(id)){poly(planeQuad(ax,0),A(AXC(ax),.10),A(AXC(ax),.55));if(grid)planeGrid(ax,0,A(AXC(ax),.18))}
+  // octante resaltado
+  const hl=octSel!==null?octSel:-1;
+  if(hl>=0){const [sx,sy,sz]=OCT[hl].map(s=>s*L);const c=A(K.acc,.07),e=A(K.acc,.8);
+    poly([[0,0,0],[sx,0,0],[sx,sy,0],[0,sy,0]],c,e);poly([[0,0,sz],[sx,0,sz],[sx,sy,sz],[0,sy,sz]],c,e);
+    poly([[0,0,0],[sx,0,0],[sx,0,sz],[0,0,sz]],c,e);poly([[0,0,0],[0,sy,0],[0,sy,sz],[0,0,sz]],c,e);
+    poly([[sx,0,0],[sx,sy,0],[sx,sy,sz],[sx,0,sz]],c,e);poly([[0,sy,0],[sx,sy,0],[sx,sy,sz],[0,sy,sz]],c,e)}
+  // planos x=k, y=k, z=k
+  const KP=[['kXo','x'],['kYo','y'],['kZo','z']].filter(([id])=>on(id));
+  for(const [,ax] of KP){poly(planeQuad(ax,Kp[ax]),A(AXC(ax),.16),AXC(ax),1.6);if(grid)planeGrid(ax,Kp[ax],A(AXC(ax),.22))}
+  if(KP.length===2){const free='xyz'.split('').find(a=>!KP.some(k=>k[1]===a));const f=(v)=>({x:free==='x'?v:Kp.x,y:free==='y'?v:Kp.y,z:free==='z'?v:Kp.z});
+    const p1=f(-L),p2=f(L);seg([p1.x,p1.y,p1.z],[p2.x,p2.y,p2.z],K.ink,3)}
+  if(KP.length===3){dot([Kp.x,Kp.y,Kp.z],7,K.ink,K.bg);text([Kp.x,Kp.y,Kp.z],pt(Kp.x,Kp.y,Kp.z),K.ink,null,10,22)}
+  // ejes
+  const tickF='12px "Instrument Sans",sans-serif';
+  for(const [id,ax,i] of [['eX','x',0],['eY','y',1],['eZ','z',2]])if(on(id)){
+    const c=AXC(ax),v=(t)=>{const r=[0,0,0];r[i]=t;return r};
+    seg(v(-L),v(0),A(c,.75),1.6,[6,5]);
+    const [p,q]=seg(v(0),v(L+.9),c,2.2);arrowHead(p,q,c);
+    text(v(L+.9),ax,c,'italic 700 18px "Instrument Sans",sans-serif',6,4);
+    g.font=tickF;
+    for(let t=-L;t<=L;t++){if(!t)continue;const p=proj(...v(t));g.fillStyle=c;g.beginPath();g.arc(p[0],p[1],2.2,0,7);g.fill();
+      if(!chal||Math.abs(t)%5===0){g.fillStyle=A(c,.95);g.fillText(fmt(t),p[0]+(i===2?7:-4),p[1]+(i===2?4:15))}}
+  }
+  dot([0,0,0],3.5,K.ink);text([0,0,0],'O',K.ink,null,-16,16);
+  // cortes de los planos x=k, y=k, z=k con los ejes
+  for(const [ax,i] of [['x',0],['y',1],['z',2]])if(on('k'+ax.toUpperCase()+'o')){const k=Kp[ax],c=AXC(ax);
+    if(k===0){for(let j=0;j<3;j++)if(j!==i){const e=[0,0,0],f=[0,0,0];e[j]=-L;f[j]=L;seg(e,f,A(c,.35),8)}}
+    else{const q=[0,0,0];q[i]=k;dot(q,7,K.bg,c);text(q,pt(...q),c,'700 14px "Instrument Sans",sans-serif',-30,26)}}
+  // mano derecha
+  if(on('oHand')){const r=2.2,N=30;g.strokeStyle=K.acc;g.lineWidth=2.5;g.beginPath();let pr,pq;
+    for(let i=0;i<=N;i++){const t=(.08+.84*i/N)*Math.PI/2,p=proj(r*Math.cos(t),r*Math.sin(t),0);i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]);pr=pq;pq=p}
+    g.stroke();arrowHead(pr,pq,K.acc);
+    const [p,q]=seg([0,0,0],[0,0,3.2],K.acc,4);arrowHead(p,q,K.acc);
+    text([r*.75,r*.75,0],'giro de x hacia y',K.acc,null,6,18);text([0,0,3.2],'pulgar: +z',K.acc,null,10,0)}
+  // octantes: etiquetas
+  if(on('oOct'))OCT.forEach((o,i)=>{const c=o.map(s=>s*L*.62);const mine=octOf(P.a,P.b,P.c)===i&&!chal;
+    text(c,ROMAN[i],mine?K.acc:K.mute,'800 22px "Sofia Sans Condensed",sans-serif',-6,6);
+    text(c,`(${o.map(sg).join(',')})`,mine?K.acc:K.mute,'13px "Instrument Sans",sans-serif',-12,22)});
+  // segundo punto
+  const showP=on('oP')||chal||anim.on;
+  const showQ=on('oQ')&&!chal&&showP;
+  // caja
+  const {a,b,c}=P;
+  if(showP&&(on('oBox')||chal)){const E=[[[0,0,0],[a,0,0]],[[0,0,0],[0,b,0]],[[0,0,0],[0,0,c]],[[a,0,0],[a,b,0]],[[a,0,0],[a,0,c]],[[0,b,0],[a,b,0]],[[0,b,0],[0,b,c]],[[0,0,c],[a,0,c]],[[0,0,c],[0,b,c]],[[a,b,0],[a,b,c]],[[a,0,c],[a,b,c]],[[0,b,c],[a,b,c]]];
+    for(const [p,q] of E)seg(p,q,A(K.ink,.55),1.3,[5,4]);
+    poly([[0,0,0],[a,0,0],[a,b,0],[0,b,0]],A(K.acc,.06))}
+  // proyecciones
+  if(showP&&on('oProj')&&!chal){
+    const Pr=[[[a,b,0],'xy'],[[a,0,c],'xz'],[[0,b,c],'yz']];
+    for(const [q] of Pr)seg([a,b,c],q,A(K.acc,.8),1.6,[3,3]);
+    for(const [q] of Pr){dot(q,5.5,K.bg,K.acc);text(q,pt(...q),K.ink,'13px "Instrument Sans",sans-serif',8,16)}
+  }
+  // recorrido animado
+  const {o,out}=corners();
+  if(showP&&(on('oPath')||anim.t<3)){const idx={x:0,y:1,z:2};
+    for(let i=0;i<3;i++){if(anim.t<=i)break;const end=anim.t>=i+1?out[i+1]:posAt(anim.t);const col=AXC(o[i]);
+      if(Math.hypot(...end.map((v,k)=>v-out[i][k]))>1e-9){const [p,q]=seg(out[i],end,col,4.5);if(anim.t<i+1)arrowHead(p,q,col)}
+      if(anim.t>=i+1&&i<2&&!chal){dot(out[i+1],4.5,col);text(out[i+1],pt(...out[i+1]),col,'600 13px "Instrument Sans",sans-serif',8,16)}}
+  }
+  // distancia al origen
+  if(showP&&on('oOP')&&!chal){seg([0,0,0],[a,b,c],K.acc,2.4,[8,5]);text([a/2,b/2,c/2],'|OP| = '+fmt(Math.hypot(a,b,c)),K.acc,null,8,-6)}
+  if(showQ){seg([a,b,c],[Q.a,Q.b,Q.c],K.ink,2.4,[8,5]);dot([Q.a,Q.b,Q.c],7,K.ink,K.bg);text([Q.a,Q.b,Q.c],'Q '+pt(Q.a,Q.b,Q.c),K.ink,null,10,-8);
+    text([(a+Q.a)/2,(b+Q.b)/2,(c+Q.c)/2],'d(P,Q) = '+fmt(Math.hypot(a-Q.a,b-Q.b,c-Q.c)),K.ink,null,8,-6)}
+  // punto P (o punto móvil)
+  if(anim.t<3){dot(posAt(anim.t),7,K.acc,K.bg)}
+  else if(showP){dot([a,b,c],9,K.acc,K.bg);text([a,b,c],chal?'P = (?, ?, ?)':'P '+pt(a,b,c),K.ink,'600 16px "Instrument Sans",sans-serif',12,-12)}
+}
+
+/* ---------- Lecturas ---------- */
+function stepTxt(ax,v){const n=fmt(Math.abs(v)),u=Math.abs(v)===1?'unidad':'unidades',name={x:'a',y:'b',z:'c'}[ax];
+  if(v===0)return `No moverse en la dirección de ${TM(ax)}, porque ${TM(name+'=0')}.`;
+  return v>0?`Avanzar ${n} ${u} en la dirección positiva del eje ${TM(ax)} (${TM(name+'='+fmt(v))}).`:`Avanzar ${n} ${u} en la dirección negativa del eje ${TM(ax)} (${TM(name+'='+fmt(v))}).`}
+function readout(){
+  const {a,b,c}=P;
+  put('rP',chal?'(?, ?, ?)':ptT(a,b,c),1);
+  put('rO',chal?'¿En qué octante está? ¿Cuáles son sus coordenadas?':where(a,b,c));
+  const d=Math.hypot(a,b,c);
+  put('rD',chal?'':`Distancia al origen: ${TM(`|OP|=\\sqrt{${sqT(a)}+${sqT(b)}+${sqT(c)}}=\\sqrt{${fmt(a*a+b*b+c*c)}}\\approx`)} <b>${fmt(d)}</b>`+(on('oQ')?`<br>Distancia entre \\(P\\) y ${TM('Q='+pt(Q.a,Q.b,Q.c).replace(/ /g,''))}: <b>${fmt(Math.hypot(a-Q.a,b-Q.b,c-Q.c))}</b>`:''));
+  const {o}=corners(),val={x:a,y:b,z:c};
+  put('steps',chal?'':o.split('').map((ax,i)=>{const cls=anim.t>=i+1?'ok':(anim.t>=i&&anim.t<3&&(anim.on||anim.t>i))?'on':'';
+    return `<li data-ax="${ax}" class="${cls}">Paso ${i+1}. ${stepTxt(ax,val[ax])}</li>`}).join('')+
+    (anim.t>=3?`<li class="ok" style="border-color:var(--acc)">Llegamos a ${TM('P='+pt(a,b,c).replace(/ /g,''))}.</li>`:''));
+  // octantes
+  const mine=chal?-1:octOf(a,b,c);
+  document.querySelectorAll('#octs button').forEach((bt,i)=>{bt.classList.toggle('mine',i===mine);bt.setAttribute('aria-pressed',octSel===i)});
+  // intersección de planos
+  const KP=[['kXo','x'],['kYo','y'],['kZo','z']].filter(([id])=>on(id)).map(k=>k[1]);
+  const eq=ax=>TM(`${ax}=${fmt(Kp[ax])}`);
+  const par={x:'\\(yz\\)',y:'\\(xz\\)',z:'\\(xy\\)'};
+  const cut=ax=>{const k=Kp[ax],o='xyz'.replace(ax,'').split('');return k===0?`<br>${eq(ax)} es el plano ${par[ax]}: contiene a los ejes ${TM(o[0])} ${o[1]==='y'?'e':'y'} ${TM(o[1])}.`:`<br>${eq(ax)} corta al eje ${TM(ax)} en el punto ${TM(`(${ax==='x'?fmt(k):0},${ax==='y'?fmt(k):0},${ax==='z'?fmt(k):0})`)}. No corta a los ejes ${TM(o[0])} ni ${TM(o[1])}: es paralelo a ellos.`};
+  put('rI',(KP.length===0?'Activa uno o más planos.':KP.length===1?`<b>${eq(KP[0])}</b> es un plano paralelo al plano ${par[KP[0]]}.`:
+    KP.length===2?`Los planos <b>${eq(KP[0])}</b> ${KP[1]==='y'?'e':'y'} <b>${eq(KP[1])}</b> se cortan en una recta (línea gruesa), paralela al eje ${TM('xyz'.split('').find(a=>!KP.includes(a)))}.`:
+    `Los tres planos se cortan en un solo punto: ${ptT(Kp.x,Kp.y,Kp.z)}.`)+KP.map(cut).join(''));
+}
+let queued=false;
+function redraw(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;draw();readout()})}
+
+/* ---------- Controles de P ---------- */
+const clamp=v=>Math.max(-L,Math.min(L,Math.round(v*2)/2));
+function syncP(){for(const k of ['a','b','c']){$('s'+k).value=P[k];$('n'+k).value=P[k]}}
+for(const k of ['a','b','c']){
+  $('s'+k).oninput=e=>{P[k]=+e.target.value;$('n'+k).value=P[k];save();redraw()};
+  $('n'+k).onchange=e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(!isNaN(v))P[k]=clamp(v);syncP();save();redraw()};
+}
+const RATES=[.5,.75,1,1.5,2,3,4,6,8,12];
+const rate=()=>RATES[+$('vel').value-1];
+function showVel(){$('vT2').textContent=fmt(rate())+(rate()===1?' unidad por segundo':' unidades por segundo')}
+$('vel').oninput=showVel;showVel();
+function tick(now){
+  if(!anim.on)return;
+  let dt=Math.min(now-anim.last,100)/1000;anim.last=now;
+  const red=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const {out}=corners();
+  while(dt>0&&anim.t<anim.target){
+    const i=Math.floor(anim.t),len=Math.hypot(...out[i+1].map((v,k)=>v-out[i][k]));
+    if(len<1e-9||red){anim.t=i+1;continue}
+    const need=(i+1-anim.t)*len/rate();
+    if(dt>=need){anim.t=i+1;dt-=need}else{anim.t+=dt*rate()/len;dt=0}
+  }
+  if(anim.t>=anim.target){anim.t=anim.target;anim.on=false}
+  redraw();if(anim.on)requestAnimationFrame(tick);
+}
+function go(target){anim.target=target;anim.on=true;anim.last=performance.now();requestAnimationFrame(tick)}
+$('play').onclick=()=>{anim.t=0;go(3)};
+$('next').onclick=()=>{if(anim.t>=3)anim.t=0;if(anim.on){anim.t=anim.target;anim.on=false}go(Math.min(3,Math.floor(anim.t)+1))};
+$('full').onclick=()=>{anim.on=false;anim.t=3;redraw()};
+$('ord').onchange=()=>{save();redraw()};
+
+/* ---------- Opciones ---------- */
+for(const id of ids)$(id).onchange=()=>{$('qIn').hidden=!on('oQ');save();redraw()};
+
+/* ---------- Octantes ---------- */
+$('octs').innerHTML=OCT.map((o,i)=>`<button type="button" aria-pressed="false"><b>${ROMAN[i]}</b>(${o.map(sg).join(', ')})</button>`).join('');
+$('octT').innerHTML=OCT.map((o,i)=>`<tr><td><b>${ROMAN[i]}</b></td>${o.map(s=>`<td>${sg(s)}</td>`).join('')}</tr>`).join('');
+document.querySelectorAll('#octs button').forEach((bt,i)=>bt.onclick=()=>{octSel=octSel===i?null:i;redraw()});
+
+/* ---------- Planos x=k ---------- */
+function syncK(){for(const ax of ['X','Y','Z']){$('k'+ax+'s').value=Kp[ax.toLowerCase()];$('k'+ax+'n').value=Kp[ax.toLowerCase()]}}
+for(const ax of ['X','Y','Z']){const k=ax.toLowerCase();
+  $('k'+ax+'s').oninput=e=>{Kp[k]=+e.target.value;$('k'+ax+'n').value=Kp[k];$('k'+ax+'o').checked=true;save();redraw()};
+  $('k'+ax+'n').onchange=e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(!isNaN(v))Kp[k]=clamp(v);$('k'+ax+'o').checked=true;syncK();save();redraw()};
+}
+$('kP').onclick=()=>{Kp.x=P.a;Kp.y=P.b;Kp.z=P.c;for(const ax of ['X','Y','Z'])$('k'+ax+'o').checked=true;syncK();save();redraw()};
+$('kOff').onclick=()=>{for(const ax of ['X','Y','Z'])$('k'+ax+'o').checked=false;save();redraw()};
+
+/* ---------- Segundo punto ---------- */
+function syncQ(){$('qa').value=Q.a;$('qb').value=Q.b;$('qc').value=Q.c}
+for(const k of ['a','b','c'])$('q'+k).onchange=e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(!isNaN(v))Q[k]=clamp(v);syncQ();save();redraw()};
+
+/* ---------- Desafío ---------- */
+let before=null;
+function lockP(x){for(const k of ['a','b','c']){$('s'+k).disabled=x;$('n'+k).disabled=x}}
+$('chal').onclick=()=>{
+  if(!chal)before={...P};
+  const r=()=>{let v=0;while(!v)v=Math.floor(Math.random()*9)-4;return v};
+  chal={a:r(),b:r(),c:r()};Object.assign(P,chal);anim.on=false;anim.t=3;
+  lockP(true);$('chalBox').hidden=false;for(const k of ['a','b','c'])$('g'+k).value='';
+  $('cmsg').textContent='Las marcas de los ejes están cada 1 unidad.';$('ga').focus({preventScroll:true});redraw()};
+function endChal(msg){chal=null;lockP(false);$('chalBox').hidden=true;syncP();$('cmsg').textContent=msg;redraw()}
+$('chk').onclick=()=>{
+  const gv=['a','b','c'].map(k=>parseFloat(String($('g'+k).value).replace(',','.')));
+  if(gv.some(isNaN)){$('cmsg').textContent='Escribe las tres coordenadas.';return}
+  const ok=gv.map((v,i)=>v===chal['abc'[i]]);
+  if(ok.every(Boolean)){endChal(`¡Correcto! ${TM('P='+pt(chal.a,chal.b,chal.c).replace(/ /g,''))}, en el octante ${ROMAN[octOf(chal.a,chal.b,chal.c)]}.`);return}
+  const bad=ok.map((v,i)=>v?null:'abc'[i]).filter(Boolean);
+  $('cmsg').textContent=`Revisa ${bad.length===1?'la coordenada':'las coordenadas'} ${bad.map(TM).join(', ')}. Tip: mira el signo y gira la vista «De frente» o «De lado».`};
+$('show').onclick=()=>endChal(`Era ${TM('P='+pt(chal.a,chal.b,chal.c).replace(/ /g,''))}.`);
+
+/* ---------- Vista: girar y acercar ---------- */
+let drag=null;
+cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);stopSpin()});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag[0],dy=e.clientY-drag[1];drag=[e.clientX,e.clientY];
+  V.az-=dx*.01;V.el=Math.max(-1.55,Math.min(1.55,V.el+dy*.01));redraw()});
+const up=()=>{drag=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();V.zoom=Math.max(.5,Math.min(3,V.zoom*Math.exp(-e.deltaY*.0015)));redraw()},{passive:false});
+const view=(az,el)=>{stopSpin();V.az=az;V.el=el;redraw()};
+$('v0').onclick=()=>{V.zoom=1;view(-2.25,.42)};
+$('vT').onclick=()=>view(0,1.55);
+$('vF').onclick=()=>view(0,0);
+$('vS').onclick=()=>view(-Math.PI/2,0);
+$('zIn').onclick=()=>{V.zoom=Math.min(3,V.zoom*1.2);redraw()};
+$('zOut').onclick=()=>{V.zoom=Math.max(.5,V.zoom/1.2);redraw()};
+function stopSpin(){if(spin){cancelAnimationFrame(spin);spin=null;$('rot').textContent='Girar sola'}}
+$('rot').onclick=()=>{if(spin){stopSpin();return}$('rot').textContent='Detener giro';let t0=performance.now();
+  const f=now=>{V.az-=(now-t0)*.0004;t0=now;redraw();spin=requestAnimationFrame(f)};spin=requestAnimationFrame(f)};
+
+/* ---------- Guardar ---------- */
+function save(){try{localStorage.setItem('coord3d',JSON.stringify({P:chal?before:P,Q,Kp,ord:$('ord').value,o:Object.fromEntries(ids.map(id=>[id,on(id)]))}))}catch(e){}}
+try{const s=JSON.parse(localStorage.getItem('coord3d')||'null');
+  if(s){Object.assign(P,s.P||{});Object.assign(Q,s.Q||{});Object.assign(Kp,s.Kp||{});if(s.ord)$('ord').value=s.ord;for(const id of ids)if(s.o&&id in s.o)$(id).checked=!!s.o[id]}}catch(e){}
+syncP();syncK();syncQ();$('qIn').hidden=!on('oQ');
+
+/* ---------- Tema y tamaño ---------- */
+readColors();
+new MutationObserver(()=>{readColors();redraw()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{readColors();redraw()});
+const ro=new ResizeObserver(redraw);ro.observe(cv);
+document.fonts&&document.fonts.ready.then(redraw);
+redraw();
+}
+</script>
+</body>
+</html>
