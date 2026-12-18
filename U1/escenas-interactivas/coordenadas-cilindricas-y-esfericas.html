@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coordenadas cilíndricas y esféricas</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --p:#0f4c5c; --pl:#e6f0f2; --a:#e09f3e; --ao:#8f5a0a; --al:#fdf4e3;
+  --ok:#2f6b3a; --okl:#e3f1e5; --er:#9e2a2b; --erl:#fbeaea;
+  --ink:#10191c; --mute:#4a5568; --line:#c9d6d9; --bg:#f6f9fa;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Source Sans 3',system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:18px;line-height:1.45}
+header{background:linear-gradient(120deg,var(--p),#0a333e);color:#fff;padding:18px 28px}
+header .k{color:var(--a);font-size:14px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+header h1{margin:4px 0 2px;font-size:30px}
+header p{margin:0;opacity:.85}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px 28px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{font:600 16px 'Source Sans 3',sans-serif;border:2px solid var(--p);background:#fff;color:var(--p);padding:7px 14px;border-radius:999px;cursor:pointer}
+nav button.on{background:var(--p);color:#fff}
+nav button .n{display:inline-block;background:var(--a);color:#0a333e;border-radius:50%;width:22px;height:22px;line-height:22px;text-align:center;font-size:13px;margin-right:6px}
+main{display:grid;grid-template-columns:minmax(340px,1fr) minmax(360px,1.1fr);gap:20px;padding:20px 28px;max-width:1400px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+.card h2{margin:0 0 8px;color:var(--p);font-size:22px}
+.card h3{margin:12px 0 6px;color:var(--p);font-size:18px}
+.vin{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0}
+.vec{border-left:5px solid;padding:6px 10px;border-radius:6px;background:var(--bg)}
+.vec b{display:block;font-size:15px;margin-bottom:4px}
+.vec input{width:52px;font:500 16px 'JetBrains Mono',monospace;padding:4px;border:1px solid var(--line);border-radius:6px;text-align:center}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.btn{font:600 15px 'Source Sans 3',sans-serif;border:1px solid var(--p);background:var(--pl);color:var(--p);padding:5px 12px;border-radius:8px;cursor:pointer}
+.btn:hover{background:var(--p);color:#fff}
+.btn.acc{border-color:var(--ao);background:var(--al);color:var(--ao)}
+.btn.acc:hover{background:var(--ao);color:#fff}
+.calc{font-size:17px;background:var(--bg);border-radius:8px;padding:10px 12px;margin:6px 0;line-height:1.75;overflow-x:auto}
+.calc .r{color:var(--p);font-weight:700}
+.calc mjx-container{margin:0 !important}
+#tv{font-family:'JetBrains Mono',monospace}
+.box{border-left:5px solid var(--p);background:var(--pl);padding:10px 14px;border-radius:8px;margin:10px 0}
+.box.o{border-color:var(--ao);background:var(--al)}
+.box.g{border-color:var(--ok);background:var(--okl)}
+.box.r{border-color:var(--er);background:var(--erl)}
+.tag{display:inline-block;font-weight:700;font-size:15px;padding:3px 12px;border-radius:999px}
+.tag.ok{background:var(--okl);color:var(--ok)}.tag.no{background:var(--erl);color:var(--er)}.tag.pa{background:var(--pl);color:var(--p)}.tag.cr{background:var(--al);color:var(--ao)}
+.step{display:none}.step.on{display:block}
+.slider{display:flex;align-items:center;gap:10px;margin:6px 0}
+.slider input[type=range]{flex:1}
+#cv{width:100%;height:auto;aspect-ratio:1/0.9;background:#fff;border:1px solid var(--line);border-radius:12px;cursor:grab;touch-action:none;display:block}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:15px;margin-top:8px}
+.leg span::before{content:'';display:inline-block;width:16px;height:4px;border-radius:2px;background:currentColor;margin-right:6px;vertical-align:middle}
+.small{font-size:14px;color:var(--mute)}
+.q{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0}
+.q .enun{font-weight:600}
+.q input.ans{width:64px;font:500 16px 'JetBrains Mono',monospace;padding:4px;border:1px solid var(--line);border-radius:6px;text-align:center;margin:0 3px}
+.q select{font:16px 'Source Sans 3';padding:3px}
+.fb{margin-top:6px;font-weight:600}.fb.ok{color:var(--ok)}.fb.no{color:var(--er)}
+.score{font-size:20px;font-weight:700;color:var(--p)}
+footer{text-align:center;font-size:13px;color:var(--mute);padding:10px 0 20px}
+</style>
+<style>
+.ang{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.ang div{flex:1;min-width:150px;border-radius:10px;padding:8px 12px;text-align:center}
+.ang .lab{font-size:14px;color:var(--mute);display:block}
+.ang .v{font-size:24px;font-weight:700}
+.surf{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.surf .btn.on{background:var(--p);color:#fff}
+.slider b{min-width:150px}
+.planeSel .btn.on{background:var(--ao);color:#fff;border-color:var(--ao)}
+</style>
+<script>
+MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre']},chtml:{scale:1.0}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" id="MathJax-script" async></script>
+</head>
+<body>
+<header>
+  <div class="k">Cálculo en Varias Variables · MAC223 · Unidad 1 · Sesión 7</div>
+  <h1>Coordenadas cilíndricas y esféricas</h1>
+  <p>Mueve \(r,\theta,z\) o \(\rho,\theta,\phi\) y mira dónde queda el punto, qué superficies pasan por él y cuánto valen sus coordenadas rectangulares. Luego, ubica Talca en el globo.</p>
+</header>
+<nav id="tabs">
+  <button data-t="0" class="on"><span class="n">1</span>Cilíndricas</button>
+  <button data-t="1"><span class="n">2</span>Esféricas</button>
+  <button data-t="2"><span class="n">3</span>Talca en el globo</button>
+  <button data-t="3"><span class="n">4</span>Ponte a prueba</button>
+</nav>
+<main>
+<section>
+  <div class="card step on" id="s0">
+    <h2>1 · Coordenadas cilíndricas \((r,\theta,z)\)</h2>
+    <div class="slider"><b>\(r=\)</b><input type="range" id="cr" min="0" max="3" step="0.25" value="2"><span id="vcr" class="calc" style="margin:0;padding:3px 8px"></span></div>
+    <div class="slider"><b>\(\theta=\)</b><input type="range" id="ct" min="0" max="345" step="15" value="60"><span id="vct" class="calc" style="margin:0;padding:3px 8px"></span></div>
+    <div class="slider"><b>\(z=\)</b><input type="range" id="cz" min="-3" max="3" step="0.25" value="2"><span id="vcz" class="calc" style="margin:0;padding:3px 8px"></span></div>
+    <h3>Superficies que pasan por el punto</h3>
+    <div class="btns surf" id="cS"><button class="btn on" data-s="r">\(r=\) constante</button><button class="btn" data-s="t">\(\theta=\) constante</button><button class="btn" data-s="z">\(z=\) constante</button></div>
+    <div class="calc" id="cEq"></div>
+    <div class="box o">Prueba \(\theta=315^\circ\): el punto queda en el cuarto cuadrante. La calculadora da \(\arctan\frac{y}{x}=-45^\circ\); hay que sumar \(360^\circ\).</div>
+  </div>
+
+  <div class="card step" id="s1">
+    <h2>2 · Coordenadas esféricas \((\rho,\theta,\phi)\)</h2>
+    <div class="slider"><b>\(\rho=\)</b><input type="range" id="er" min="0" max="3" step="0.25" value="2.5"><span id="ver" class="calc" style="margin:0;padding:3px 8px"></span></div>
+    <div class="slider"><b>\(\theta=\)</b><input type="range" id="et" min="0" max="345" step="15" value="60"><span id="vet" class="calc" style="margin:0;padding:3px 8px"></span></div>
+    <div class="slider"><b>\(\phi=\)</b><input type="range" id="ep" min="0" max="180" step="15" value="45"><span id="vep" class="calc" style="margin:0;padding:3px 8px"></span></div>
+    <h3>Superficies que pasan por el punto</h3>
+    <div class="btns surf" id="eS"><button class="btn on" data-s="r">\(\rho=\) constante</button><button class="btn" data-s="p">\(\phi=\) constante</button><button class="btn" data-s="t">\(\theta=\) constante</button></div>
+    <div class="calc" id="eEq"></div>
+    <div class="box o">\(\phi\) se mide desde el semieje \(z\) positivo. Lleva \(\phi\) a \(90^\circ\): el cono se aplana y se vuelve el plano \(xy\). Sigue hasta \(135^\circ\): el cono se abre hacia abajo.</div>
+  </div>
+
+  <div class="card step" id="s2">
+    <h2>3 · Talca en el globo</h2>
+    <p class="small">Origen en el centro de la Tierra (radio 6371 km), eje \(z\) hacia el polo norte y eje \(x\) hacia el punto del ecuador en el meridiano de Greenwich.</p>
+    <div class="surf" id="cities"></div>
+    <div class="slider"><b>Latitud:</b><input type="range" id="la" min="-90" max="90" step="0.01" value="-35.43"><span id="vla" class="calc" style="margin:0;padding:3px 8px"></span></div>
+    <div class="slider"><b>Longitud:</b><input type="range" id="lo" min="-180" max="180" step="0.01" value="-71.66"><span id="vlo" class="calc" style="margin:0;padding:3px 8px"></span></div>
+    <div class="ang"><div style="background:var(--okl)"><span class="lab">distancia al eje terrestre</span><span class="v" id="dEje" style="color:#2f6b3a"></span></div><div style="background:var(--erl)"><span class="lab">velocidad de rotación</span><span class="v" id="vRot" style="color:#9e2a2b"></span></div></div>
+    <div class="calc" id="gEq"></div>
+    <div class="box o">La latitud se mide desde el ecuador; \(\phi\), desde el polo norte. Por eso \(\phi=90^\circ-\text{latitud}\). Las coordenadas de las ciudades (salvo Talca, \(35{,}43^\circ\) S, \(71{,}66^\circ\) O) son aproximadas.</div>
+  </div>
+
+  <div class="card step" id="s3">
+    <h2>4 · Ponte a prueba</h2>
+    <p class="small">Cada vez que presionas «Nuevos ejercicios» cambian los datos. Trabaja en tu cuaderno, sin calculadora, y elige la alternativa.</p>
+    <div class="btns"><button class="btn acc" id="newQ">Nuevos ejercicios</button><span class="score" id="score"></span></div>
+    <div id="quiz"></div>
+  </div>
+</section>
+
+<section>
+  <div class="card" style="position:sticky;top:64px">
+    <h2>Gráfico en el espacio</h2>
+    <canvas id="cv" width="760" height="684"></canvas>
+    <div class="leg" id="leg"></div>
+    <div class="btns">
+      <button class="btn" data-view="iso">Vista inicial</button>
+      <button class="btn" data-view="xy">Desde arriba</button>
+      <button class="btn" data-view="xz">De frente</button>
+      <button class="btn" data-view="yz">De lado</button>
+      <button class="btn" id="spin">Girar solo</button>
+    </div>
+    <p class="small">Arrastra para girar; la rueda del mouse acerca o aleja.</p>
+  </div>
+</section>
+</main>
+<footer>Depto. de Matemática, Física y Estadística · UCM · MAC223 · Elaborado con asistencia de Claude (Anthropic)</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const r2=x=>Math.round(x*100)/100;
+const T=x=>{x=r2(x);x=Object.is(x,-0)?0:x;return x.toString().replace('.','{,}')};
+const H=x=>{x=r2(x);x=Object.is(x,-0)?0:x;return x.toString().replace('.',',')};
+const KM=x=>{x=Math.round(x);const s=Math.abs(x).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'\u2009');return (x<0?'−':'')+s};
+const KMt=x=>{x=Math.round(x);const s=Math.abs(x).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'\\,');return (x<0?'-':'')+s};
+const m=s=>'\\('+s+'\\)';
+const D2R=Math.PI/180;
+function setTeX(el,html){el.innerHTML=html;if(window.MathJax&&MathJax.typesetPromise){MathJax.typesetClear&&MathJax.typesetClear([el]);MathJax.typesetPromise([el]).catch(()=>{})}}
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+function radTeX(deg){if(deg===0)return '0';const g=gcd(deg,180);let n=deg/g,d=180/g;const s=n<0?'-':'';n=Math.abs(n);
+  const num=(n===1?'':n)+'\\pi';return s+(d===1?num:'\\frac{'+num+'}{'+d+'}')}
+function radTxt(deg){if(deg===0)return '0';const g=gcd(deg,180);let n=deg/g,d=180/g;return (n<0?'−':'')+(Math.abs(n)===1?'':Math.abs(n))+'π'+(d===1?'':'/'+d)}
+let tab=0;
+
+// ---------- superficies (alambre) ----------
+function circ(c,u,v,R,n=60){const p=[];for(let i=0;i<=n;i++){const t=i/n*2*Math.PI;p.push([c[0]+R*(Math.cos(t)*u[0]+Math.sin(t)*v[0]),c[1]+R*(Math.cos(t)*u[1]+Math.sin(t)*v[1]),c[2]+R*(Math.cos(t)*u[2]+Math.sin(t)*v[2])])}return p}
+function sCyl(c){const L=[];if(c<=0)return L;for(let z=-3;z<=3.01;z+=0.75)L.push(circ([0,0,z],[1,0,0],[0,1,0],c));for(let i=0;i<16;i++){const t=i/16*2*Math.PI;L.push([[c*Math.cos(t),c*Math.sin(t),-3],[c*Math.cos(t),c*Math.sin(t),3]])}return L}
+function sHalf(t){const L=[],u=[Math.cos(t),Math.sin(t)];for(let z=-3;z<=3.01;z+=0.75)L.push([[0,0,z],[3*u[0],3*u[1],z]]);for(let s=0;s<=3.01;s+=0.75)L.push([[s*u[0],s*u[1],-3],[s*u[0],s*u[1],3]]);return L}
+function sPlz(c){const L=[];for(let s=-3;s<=3.01;s+=0.75){L.push([[s,-3,c],[s,3,c]]);L.push([[-3,s,c],[3,s,c]])}return L}
+function sSph(R,dp=15,dt=30){const L=[];if(R<=0)return L;for(let p=dp;p<180;p+=dp){const ph=p*D2R;L.push(circ([0,0,R*Math.cos(ph)],[1,0,0],[0,1,0],R*Math.sin(ph)))}
+  for(let t=0;t<360;t+=dt){const th=t*D2R;L.push(circ([0,0,0],[Math.cos(th),Math.sin(th),0],[0,0,1],R).slice(0,61))}return L}
+function sCone(ph){const L=[],Lr=3.2;if(ph<=0||ph>=Math.PI){L.push([[0,0,0],[0,0,ph<=0?Lr:-Lr]]);return L}
+  for(let i=0;i<24;i++){const t=i/24*2*Math.PI;L.push([[0,0,0],[Lr*Math.sin(ph)*Math.cos(t),Lr*Math.sin(ph)*Math.sin(t),Lr*Math.cos(ph)]])}
+  for(const s of [1,2,3])L.push(circ([0,0,s*Math.cos(ph)],[1,0,0],[0,1,0],s*Math.sin(ph)));return L}
+
+// ---------- pestaña 1: cilíndricas ----------
+let cSurf='r',eSurf='r';
+function cil(){const r=+$('cr').value,t=+$('ct').value,z=+$('cz').value;return {r,t,z,P:[r*Math.cos(t*D2R),r*Math.sin(t*D2R),z]}}
+function upd0(){const c=cil();$('vcr').textContent=H(c.r);$('vct').textContent=c.t+'° = '+radTxt(c.t);$('vcz').textContent=H(c.z)}
+function upd0TeX(){const c=cil(),[x,y]=c.P;
+  let h=`${m('x=r\\cos\\theta='+T(c.r)+'\\cos '+c.t+'^\\circ\\approx'+T(x))}<br>${m('y=r\\,\\mathrm{sen}\\,\\theta='+T(c.r)+'\\,\\mathrm{sen}\\,'+c.t+'^\\circ\\approx'+T(y))}<br>${m('z='+T(c.z))}<br>
+  <b>Punto:</b> <span class="r">${m('('+T(x)+';\\ '+T(y)+';\\ '+T(c.z)+')')}</span><br>`;
+  if(cSurf==='r')h+=c.r>0?`${m('r='+T(c.r))}: <b>cilindro</b> de radio ${m(T(c.r))} y eje ${m('z')}, es decir, ${m('x^2+y^2='+T(c.r*c.r))}.`:`Con ${m('r=0')} el punto está en el eje ${m('z')} (y ${m('\\theta')} no importa).`;
+  if(cSurf==='t')h+=`${m('\\theta='+radTeX(c.t))}: <b>semiplano</b> vertical que parte del eje ${m('z')}.`;
+  if(cSurf==='z')h+=`${m('z='+T(c.z))}: <b>plano</b> horizontal.`;
+  setTeX($('cEq'),h)}
+
+// ---------- pestaña 2: esféricas ----------
+function esf(){const R=+$('er').value,t=+$('et').value,p=+$('ep').value;const s=Math.sin(p*D2R);return {R,t,p,P:[R*s*Math.cos(t*D2R),R*s*Math.sin(t*D2R),R*Math.cos(p*D2R)]}}
+function upd1(){const e=esf();$('ver').textContent=H(e.R);$('vet').textContent=e.t+'° = '+radTxt(e.t);$('vep').textContent=e.p+'° = '+radTxt(e.p)}
+function upd1TeX(){const e=esf(),[x,y,z]=e.P,rr=e.R*Math.sin(e.p*D2R);
+  let h=`${m('r=\\rho\\,\\mathrm{sen}\\,\\phi\\approx'+T(rr))} (distancia al eje ${m('z')})<br>${m('x=r\\cos\\theta\\approx'+T(x))}, ${m('y=r\\,\\mathrm{sen}\\,\\theta\\approx'+T(y))}, ${m('z=\\rho\\cos\\phi\\approx'+T(z))}<br>
+  <b>Punto:</b> <span class="r">${m('('+T(x)+';\\ '+T(y)+';\\ '+T(z)+')')}</span><br>`;
+  if(eSurf==='r')h+=e.R>0?`${m('\\rho='+T(e.R))}: <b>esfera</b> de radio ${m(T(e.R))} centrada en el origen.`:`Con ${m('\\rho=0')} el punto es el origen (los ángulos no importan).`;
+  if(eSurf==='p'){if(e.p===0)h+=`${m('\\phi=0')}: el semieje ${m('z')} positivo.`;else if(e.p===180)h+=`${m('\\phi=\\pi')}: el semieje ${m('z')} negativo.`;else if(e.p===90)h+=`${m('\\phi=\\frac{\\pi}{2}')}: el <b>plano</b> ${m('xy')}.`;
+    else h+=`${m('\\phi='+radTeX(e.p))}: <b>cono</b> con vértice en el origen que se abre hacia ${e.p<90?'arriba':'abajo'}.`}
+  if(eSurf==='t')h+=`${m('\\theta='+radTeX(e.t))}: <b>semiplano</b> vertical que parte del eje ${m('z')}.`;
+  setTeX($('eEq'),h)}
+
+// ---------- pestaña 3: el globo ----------
+const RT=6371,GS=3/RT;
+const CIT=[['Talca',-35.43,-71.66],['Santiago (aprox.)',-33.45,-70.67],['Punta Arenas (aprox.)',-53.16,-70.91],['Quito (aprox.)',-0.18,-78.47],['Londres (aprox.)',51.51,-0.13],['Polo sur',-90,0]];
+function glo(){const la=+$('la').value,lo=+$('lo').value,ph=90-la,th=lo;const s=Math.sin(ph*D2R);
+  return {la,lo,ph,th,r:RT*s,P:[RT*s*Math.cos(th*D2R),RT*s*Math.sin(th*D2R),RT*Math.cos(ph*D2R)]}}
+const gms=x=>{const a=Math.abs(x);return a.toFixed(2).replace('.',',')+'°'};
+function upd2(){const g=glo();$('vla').textContent=gms(g.la)+(g.la<0?' S':g.la>0?' N':'');$('vlo').textContent=gms(g.lo)+(g.lo<0?' O':g.lo>0?' E':'');
+  $('dEje').textContent=KM(g.r)+' km';$('vRot').textContent=KM(2*Math.PI*g.r/24)+' km/h'}
+function upd2TeX(){const g=glo(),[x,y,z]=g.P;const th360=g.th<0?g.th+360:g.th;
+  const h=`${m('\\rho=6371')} km, ${m('\\phi=90^\\circ-('+T(g.la)+'^\\circ)='+T(g.ph)+'^\\circ')}, ${m('\\theta='+T(g.th)+'^\\circ')}${g.th<0?' (o '+m(T(th360)+'^\\circ')+')':''}<br>
+  ${m('r=\\rho\\,\\mathrm{sen}\\,\\phi\\approx'+KMt(g.r))} km<br>
+  <b>Coordenadas:</b> <span class="r">${m('(x,y,z)\\approx('+KMt(x)+';\\ '+KMt(y)+';\\ '+KMt(z)+')')}</span> km<br>
+  En un día recorre ${m('2\\pi r\\approx'+KMt(2*Math.PI*g.r))} km: unos ${m(KMt(2*Math.PI*g.r/24))} km/h.`;
+  setTeX($('gEq'),h)}
+
+// ---------- gráfico ----------
+const cv=$('cv'),ctx=cv.getContext('2d');
+let yaw=-0.75,pitch=0.38,zoom=1,spin=false;const S=3.4;
+function P(p){const [x,y,z]=p,cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  const X=x*cy-y*sy,Y=x*sy+y*cy,k=cv.width*0.36/S*zoom;return [cv.width/2+X*k,cv.height*0.52-(z*cp+Y*sp)*k]}
+function seg(a,b,col,w,dash){const A=P(a),B=P(b);ctx.beginPath();ctx.setLineDash(dash||[]);ctx.strokeStyle=col;ctx.lineWidth=w;ctx.moveTo(A[0],A[1]);ctx.lineTo(B[0],B[1]);ctx.stroke();ctx.setLineDash([])}
+function poly(pts,col,w,dash){if(pts.length<2)return;ctx.beginPath();ctx.setLineDash(dash||[]);pts.forEach((p,i)=>{const q=P(p);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])});ctx.strokeStyle=col;ctx.lineWidth=w;ctx.stroke();ctx.setLineDash([])}
+function wire(L,col,w){L.forEach(l=>poly(l,col,w))}
+function axes(L){[[[L,0,0],'x'],[[0,L,0],'y'],[[0,0,L],'z']].forEach(([e,l])=>{seg(e.map(v=>-v),e,'#9aa9ae',1.3);const q=P(e);ctx.font='italic 600 20px "Source Sans 3"';ctx.fillStyle='#4a5568';ctx.fillText(l,q[0]+5,q[1]+5)})}
+function dot(p,col,r=7){const q=P(p);ctx.beginPath();ctx.arc(q[0],q[1],r,0,2*Math.PI);ctx.fillStyle=col;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()}
+function label(p,t,col,dx=8,dy=-8){const q=P(p);ctx.font='italic 700 20px "Source Sans 3"';ctx.fillStyle=col;ctx.fillText(t,q[0]+dx,q[1]+dy)}
+function arcXY(t,R,col){const p=[];const n=Math.max(2,Math.round(Math.abs(t)/4));for(let i=0;i<=n;i++){const a=t*D2R*i/n;p.push([R*Math.cos(a),R*Math.sin(a),0])}poly(p,col,3);return p[Math.floor(n/2)]}
+function arcPh(ph,th,R,col){const p=[];const n=Math.max(2,Math.round(ph/4));for(let i=0;i<=n;i++){const a=ph*D2R*i/n;p.push([R*Math.sin(a)*Math.cos(th*D2R),R*Math.sin(a)*Math.sin(th*D2R),R*Math.cos(a)])}poly(p,col,3);return p[Math.floor(n/2)]}
+const SC='rgba(15,76,92,.32)',AM='#8f5a0a',RD='#9e2a2b',PT='#0f4c5c',GR='#2f6b3a';
+function draw(){
+  ctx.clearRect(0,0,cv.width,cv.height);const leg=[],Lg=(c,t)=>leg.push(`<span style="color:${c}">${t}</span>`);
+  if(tab===0){axes(3.6);const c=cil(),F=[c.P[0],c.P[1],0];
+    wire(cSurf==='r'?sCyl(c.r):cSurf==='t'?sHalf(c.t*D2R):sPlz(c.z),SC,1.2);
+    seg([0,0,0],F,PT,4);seg(F,c.P,'#555',2.5,[7,6]);seg([0,0,c.z],c.P,'#888',1.5,[3,5]);
+    if(c.t>0&&c.r>0){const q=arcXY(c.t,0.7,AM);label(q,'θ',AM,4,18)}
+    label([F[0]/2,F[1]/2,0],'r',PT,-4,24);dot(c.P,RD);label(c.P,'P',RD);
+    Lg(SC.replace('.32','.8'),'superficie elegida');Lg(PT,'r');Lg(AM,'θ');Lg(RD,'el punto')}
+  if(tab===1){axes(3.6);const e=esf(),F=[e.P[0],e.P[1],0];
+    wire(eSurf==='r'?sSph(e.R):eSurf==='p'?sCone(e.p*D2R):sHalf(e.t*D2R),SC,1.2);
+    seg([0,0,0],e.P,RD,4);seg(F,e.P,'#555',2,[7,6]);seg([0,0,0],F,'#555',2,[3,5]);
+    if(e.p>0&&e.R>0){const q=arcPh(e.p,e.t,0.9,AM);label(q,'ϕ',AM,6,0)}
+    if(e.t>0&&e.p%180!==0){const q=arcXY(e.t,0.6,'#c08a3a');label(q,'θ','#c08a3a',4,18)}
+    label(e.P.map(v=>v/2),'ρ',RD,-22,-4);dot(e.P,RD);label(e.P,'P',RD);
+    Lg(SC.replace('.32','.8'),'superficie elegida');Lg(RD,'ρ');Lg(AM,'ϕ (desde el eje z)');Lg('#c08a3a','θ')}
+  if(tab===2){axes(3.8);const g=glo(),Q=g.P.map(v=>v*GS);
+    wire(sSph(3,30,30),'rgba(15,76,92,.22)',1.1);
+    poly(circ([0,0,0],[1,0,0],[0,1,0],3),PT,2.5);
+    poly(circ([0,0,0],[0,0,1],[1,0,0],3).slice(0,31),'#c08a3a',2.5);
+    const pa=circ([0,0,Q[2]],[1,0,0],[0,1,0],g.r*GS);poly(pa,'rgba(158,42,43,.45)',1.5,[5,5]);
+    seg([0,0,0],Q,RD,3.5);seg([0,0,Q[2]],Q,GR,4);
+    if(g.ph>0){const q=arcPh(g.ph,g.th,0.8,AM);label(q,'ϕ',AM,6,0)}
+    dot(Q,RD);label(Q,'',RD);
+    Lg(PT,'ecuador');Lg('#c08a3a','meridiano de Greenwich');Lg(GR,'distancia al eje');Lg('rgba(158,42,43,.8)','paralelo de la ciudad');Lg(AM,'ϕ')}
+  if(tab===3&&QS){axes(3.6);wire(QS,'rgba(15,76,92,.45)',1.3);Lg('rgba(15,76,92,.8)','la superficie de la pregunta 4')}
+  $('leg').innerHTML=leg.join('');
+}
+let drag=null;
+cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.008;pitch=Math.max(-1.5,Math.min(1.5,pitch+(e.clientY-drag[1])*.008));drag=[e.clientX,e.clientY];draw()});
+cv.addEventListener('pointerup',()=>drag=null);
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.4,Math.min(3,zoom*(e.deltaY<0?1.1:.9)));draw()},{passive:false});
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{const v=b.dataset.view;if(v==='iso'){yaw=-.75;pitch=.38}else if(v==='xy'){yaw=0;pitch=1.5}else if(v==='xz'){yaw=0;pitch=0}else{yaw=-Math.PI/2;pitch=0}zoom=1;draw()});
+$('spin').onclick=()=>{spin=!spin;$('spin').textContent=spin?'Detener':'Girar solo';if(spin)loop()};
+function loop(){if(!spin)return;yaw+=.01;draw();requestAnimationFrame(loop)}
+
+// ---------- Ponte a prueba ----------
+// valores exactos: v = a*sqrt(b)/2
+const TRIG={0:[2,1],30:[1,3],45:[1,2],60:[1,1],90:[0,1]};
+function ex(deg,f){deg=((deg%360)+360)%360;let ref=deg%180;if(ref>90)ref=180-ref;let [a,b]=TRIG[f==='c'?ref:90-ref];
+  const sg=f==='c'?((deg>90&&deg<270)?-1:1):(deg>180?-1:1);return [sg*a,b]}
+function exTeX(k,deg,f){const [a,b]=ex(deg,f);const c=k*a/2;if(c===0)return '0';if(b===1)return String(c);
+  if(Number.isInteger(c))return (c===1?'':c===-1?'-':c)+'\\sqrt{'+b+'}';return (c<0?'-':'')+'\\frac{'+(Math.abs(k*a)===1?'':Math.abs(k*a))+'\\sqrt{'+b+'}}{2}'}
+const exNum=(k,deg,f)=>{const [a,b]=ex(deg,f);return k*a*Math.sqrt(b)/2};
+const tup=a=>'('+a.join(',\\ ')+')';
+function uniqOpts(correct,cands,n=4){const out=[correct];for(const c of cands){if(out.length>=n)break;if(!out.includes(c))out.push(c)}return shuffle(out)}
+let qs=[],QS=null;
+const SUP=['cilindro con eje \\(z\\)','semiplano vertical','plano horizontal (\\(z=c\\), \\(c\\neq0\\))','el plano \\(xy\\)','esfera centrada en el origen','cono que se abre hacia arriba','cono que se abre hacia abajo'];
+function newQuiz(){
+  // 1 cilíndricas -> rectangulares
+  const r1=pick([2,4,6]),t1=pick([30,45,60,120,135,150,210,225,240,300,315,330]),z1=pick([-3,-2,-1,1,2,3]);
+  const X=exTeX(r1,t1,'c'),Y=exTeX(r1,t1,'s'),neg=s=>s==='0'?'0':s[0]==='-'?s.slice(1):'-'+s;
+  const ok1=tup([X,Y,z1]);
+  const o1=uniqOpts(ok1,[tup([Y,X,z1]),tup([neg(X),Y,z1]),tup([X,neg(Y),z1]),tup([neg(X),neg(Y),z1]),tup([X,Y,-z1])]);
+  // 2 rectangulares -> theta
+  const t2=pick([120,135,150,210,225,240,300,315,330]),r2v=2,x2=exTeX(r2v,t2,'c'),y2=exTeX(r2v,t2,'s');
+  const at=Math.round(Math.atan(exNum(2,t2,'s')/exNum(2,t2,'c'))/D2R);
+  const o2=uniqOpts(radTeX(t2),[radTeX(at),radTeX((t2+180)%360),radTeX(at<0?at+360:at),radTeX(360-t2),radTeX((t2+90)%360),radTeX((t2+270)%360)]);
+  // 3 esféricas -> r y z
+  const R3=pick([2,4,6]),p3=pick([30,45,60,120,135,150]),t3=pick([30,60,90,180,270]);
+  const rr=exTeX(R3,p3,'s'),zz=exTeX(R3,p3,'c'),rz=(a,b)=>'r='+a+',\\ \\ z='+b;
+  const o3=uniqOpts(rz(rr,zz),[rz(exTeX(R3,p3,'c').replace(/^-/,''),exTeX(R3,p3,'s')),rz(rr,neg(zz)),rz(R3,zz),rz(exTeX(R3,90-p3,'s'),exTeX(R3,90-p3,'c')),rz(neg(rr),zz),rz(zz,R3),rz(rr,R3)]);
+  // 4 superficie
+  const c4=pick([2,3]);const S4=[
+    ['r='+c4,0,()=>sCyl(c4)],['\\theta='+radTeX(pick([30,45,120,240])),1,()=>sHalf(pick([30,45,120,240])*D2R)],['z='+c4,2,()=>sPlz(c4)],['\\rho\\cos\\phi='+c4,2,()=>sPlz(c4)],
+    ['\\rho='+c4,4,()=>sSph(c4)],['\\rho\\,\\mathrm{sen}\\,\\phi='+c4,0,()=>sCyl(c4)],['\\phi=\\frac{\\pi}{2}',3,()=>sCone(Math.PI/2)]];
+  const ph4=pick([30,45,60,120,135,150]);S4.push(['\\phi='+radTeX(ph4),ph4<90?5:6,()=>sCone(ph4*D2R)]);
+  const q4=pick(S4);
+  QS=q4[1]===1?sHalf(evalRad(q4[0])):q4[2]();
+  // 5 rectangulares -> phi
+  const p5=pick([30,45,60,90,120,135,150]),t5=pick([0,90,180,270]);
+  const s5=exTeX(2,p5,'s'),z5=exTeX(2,p5,'c');
+  const pt5=t5===0?[s5,0,z5]:t5===90?[0,s5,z5]:t5===180?[neg(s5),0,z5]:[0,neg(s5),z5];
+  const o5=uniqOpts(radTeX(p5),[radTeX(180-p5),radTeX(90-p5),radTeX((p5+90)%180||90),radTeX(p5===90?0:180-p5),radTeX(45),radTeX(135),radTeX(180),radTeX(30),radTeX(150),radTeX(0)]);
+  qs=[
+    {t:`Pasa a rectangulares el punto de cilíndricas ${m('(r,\\theta,z)='+tup([r1,radTeX(t1),z1]))}.`,opts:o1,ans:ok1,why:`${m('x='+r1+'\\cos '+radTeX(t1))}, ${m('y='+r1+'\\,\\mathrm{sen}\\,'+radTeX(t1))}; mira el cuadrante para los signos.`},
+    {t:`El punto ${m(tup([x2,y2,1]))} tiene ${m('0\\le\\theta<2\\pi')}. ¿Cuánto vale ${m('\\theta')}?`,opts:o2,ans:radTeX(t2),why:`${m('\\arctan\\frac{y}{x}='+radTeX(at))}, pero el punto ${m(tup([x2,y2]))} está en el ${['','primer','segundo','tercer','cuarto'][Math.floor(t2/90)+1]} cuadrante.`},
+    {t:`Para el punto de esféricas ${m('(\\rho,\\theta,\\phi)='+tup([R3,radTeX(t3),radTeX(p3)]))}, ¿cuánto valen su distancia al eje ${m('z')} y su altura?`,opts:o3,ans:rz(rr,zz),why:`${m('r=\\rho\\,\\mathrm{sen}\\,\\phi')} y ${m('z=\\rho\\cos\\phi')}.`},
+    {t:`¿Qué superficie es ${m(q4[0])}? (el gráfico la muestra)`,opts:SUP,ans:SUP[q4[1]],why:['Es la superficie '+m('r=c')+'.','Solo se fija el ángulo '+m('\\theta')+'.','Es '+m('z=c')+'.','Con '+m('\\phi=\\frac{\\pi}{2}')+' se tiene '+m('z=0')+'.','Todos los puntos están a la misma distancia del origen.','Todos forman el mismo ángulo con el semieje '+m('z')+' positivo, menor que '+m('\\frac{\\pi}{2}')+'.','El ángulo con el semieje '+m('z')+' positivo es mayor que '+m('\\frac{\\pi}{2}')+'.'][q4[1]],txt:true},
+    {t:`¿Cuánto vale ${m('\\phi')} para el punto ${m(tup(pt5))}?`,opts:o5,ans:radTeX(p5),why:`${m('\\rho=2')} y ${m('\\cos\\phi=\\frac{z}{\\rho}')}; ${m('\\phi')} se mide desde el semieje ${m('z')} positivo.`},
+  ];
+  render();if(tab===3)draw();
+}
+function evalRad(s){const mm=s.match(/\\theta=(.*)$/)[1];const f=mm.match(/\\frac\{(\d*)\\pi\}\{(\d+)\}/);return f?(+(f[1]||1))*Math.PI/(+f[2]):Math.PI}
+function render(){
+  $('quiz').innerHTML=qs.map((q,i)=>`<div class="q"><div class="enun">${i+1}. ${q.t}</div><div class="opts" style="margin:6px 0">${q.opts.map((o,j)=>`<label style="display:block;margin:3px 0"><input type="radio" name="q${i}" value="${j}"> ${q.txt?o:m(o)}</label>`).join('')}</div><button class="btn" data-chk="${i}">Revisar</button> <button class="btn acc" data-ver="${i}">Ver respuesta</button><div class="fb" id="fb${i}"></div></div>`).join('');
+  qs.forEach(q=>q.st=null);score();setTeX($('quiz'),$('quiz').innerHTML);
+  document.querySelectorAll('[data-chk]').forEach(b=>b.onclick=()=>check(+b.dataset.chk));
+  document.querySelectorAll('[data-ver]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ver,q=qs[i];if(q.st!=='ok')q.st='visto';$('fb'+i).className='fb';setTeX($('fb'+i),'Respuesta: '+(q.txt?q.ans:m(q.ans))+' — '+q.why);score()});
+}
+function check(i){const q=qs[i],sel=document.querySelector(`input[name="q${i}"]:checked`),f=$('fb'+i);
+  if(!sel){f.className='fb no';f.textContent='Elige una alternativa.';return}
+  if(q.opts[+sel.value]===q.ans){f.className='fb ok';f.textContent='¡Correcto!';if(q.st!=='visto')q.st='ok'}else{f.className='fb no';f.textContent='No coincide. Revisa e inténtalo de nuevo.'}score()}
+function score(){const n=qs.filter(q=>q.st==='ok').length;$('score').textContent=qs.length?`Correctas: ${n} de ${qs.length}`:''}
+$('newQ').onclick=newQuiz;
+
+// ---------- control ----------
+function upd(){if(tab===0){upd0();upd0TeX()}if(tab===1){upd1();upd1TeX()}if(tab===2){upd2();upd2TeX()}draw()}
+function selBtns(id,cb){document.querySelectorAll('#'+id+' [data-s]').forEach(b=>b.onclick=()=>{document.querySelectorAll('#'+id+' [data-s]').forEach(x=>x.classList.toggle('on',x===b));cb(b.dataset.s);upd()})}
+selBtns('cS',s=>cSurf=s);selBtns('eS',s=>eSurf=s);
+['cr','ct','cz'].forEach(id=>{$(id).addEventListener('input',()=>{upd0();draw()});$(id).addEventListener('change',upd0TeX)});
+['er','et','ep'].forEach(id=>{$(id).addEventListener('input',()=>{upd1();draw()});$(id).addEventListener('change',upd1TeX)});
+['la','lo'].forEach(id=>{$(id).addEventListener('input',()=>{upd2();draw()});$(id).addEventListener('change',upd2TeX)});
+$('cities').innerHTML=CIT.map((c,i)=>`<button class="btn${i?'':' on'}" data-c="${i}">${c[0]}</button>`).join('');
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=CIT[+b.dataset.c];$('la').value=c[1];$('lo').value=c[2];document.querySelectorAll('[data-c]').forEach(x=>x.classList.toggle('on',x===b));upd()});
+$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=+b.dataset.t;$('tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.step').forEach((s,i)=>s.classList.toggle('on',i===tab));if(tab===3&&!qs.length)newQuiz();upd()});
+upd0();upd0TeX();upd1();upd1TeX();upd2();upd2TeX();tab=0;draw();
+</script>
+</body>
+</html>
