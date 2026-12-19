@@ -121,6 +121,13 @@
       "archivo": "U1/MAC223_U1_bibliografia.pdf",
       "sec": "u1",
       "grupo": "Acertijos y lecturas"
+    },
+    {
+      "tipo": "bibliografia",
+      "titulo": "Bibliografía de la Unidad 2",
+      "archivo": "U2/MAC223_U2_bibliografia.pdf",
+      "sec": "u2",
+      "grupo": "Lecturas"
     }
   ],
   "unidades": [
@@ -312,6 +319,16 @@
           "fecha": "",
           "titulo": "Funciones en varias variables: dominio, recorrido y operaciones. Gráficas, curvas y superficies de nivel",
           "docs": [
+            {
+              "tipo": "apunte",
+              "titulo": "Apunte de la sesión",
+              "archivo": "U2/sesion11-funciones-de-varias-variables/alumnos/MAC223_S11_funciones_de_varias_variables.pdf"
+            },
+            {
+              "tipo": "escena",
+              "titulo": "Escena: funciones de dos variables",
+              "archivo": "U2/escenas-interactivas/funciones-de-dos-variables.html"
+            },
             {
               "tipo": "escena",
               "titulo": "Escena: tabla de valores",
@@ -681,7 +698,7 @@ function render(){
     <div class="tt">${esc(nx.s.n)} · ${esc(nx.s.titulo)}</div><div class="lab" style="text-transform:none;letter-spacing:0;font-weight:400;color:var(--muted)">Unidad ${nx.u.n}: ${esc(nx.u.titulo)}</div></div>
     <div class="docs">${visibles(nx.s.docs).map(docHTML).join('')||'<span class="soon">Material próximamente</span>'}</div></div>` : '';
   /* Material general, por secciones y columnas */
-  const SECS=[{k:'g',t:'Material general del curso',u:'★'},{k:'u1',t:'Materiales Unidad 1',u:'1'}];
+  const SECS=[{k:'g',t:'Material general del curso',u:'★'},{k:'u1',t:'Materiales Unidad 1',u:'1'},{k:'u2',t:'Materiales Unidad 2',u:'2'}];
   document.getElementById('general').innerHTML = SECS.map(S=>{
     const g=visibles(D.general).filter(d=>(d.sec||'g')===S.k && pasa(d,'general '+S.t+' '+(d.grupo||'')));
     if(!g.length) return '';
