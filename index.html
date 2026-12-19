@@ -37,44 +37,75 @@
   },
   "general": [
     {
-      "tipo": "formulario",
-      "titulo": "Formulario de trigonometría",
-      "archivo": "formularios/MAC223_formulario_trigonometria.pdf"
+      "tipo": "programa",
+      "titulo": "Datos generales del curso: horario, evaluación e instrucciones",
+      "archivo": "MAC223_datos_generales_del_curso.pdf",
+      "sec": "g",
+      "grupo": "Información del curso"
+    },
+    {
+      "tipo": "programa",
+      "titulo": "Programa del curso",
+      "archivo": "",
+      "sec": "g",
+      "grupo": "Información del curso",
+      "pendiente": true
     },
     {
       "tipo": "formulario",
-      "titulo": "Formulario de derivadas",
-      "archivo": "formularios/MAC223_formulario_derivadas.pdf"
+      "titulo": "Trigonometría",
+      "archivo": "formularios/MAC223_formulario_trigonometria.pdf",
+      "sec": "g",
+      "grupo": "Formularios del curso"
     },
     {
       "tipo": "formulario",
-      "titulo": "Formulario de integrales indefinidas",
-      "archivo": "formularios/MAC223_formulario_integrales_indefinidas.pdf"
+      "titulo": "Derivadas",
+      "archivo": "formularios/MAC223_formulario_derivadas.pdf",
+      "sec": "g",
+      "grupo": "Formularios del curso"
     },
     {
       "tipo": "formulario",
-      "titulo": "Formulario de integral definida y aplicaciones",
-      "archivo": "formularios/MAC223_formulario_integral_definida.pdf"
+      "titulo": "Integrales indefinidas",
+      "archivo": "formularios/MAC223_formulario_integrales_indefinidas.pdf",
+      "sec": "g",
+      "grupo": "Formularios del curso"
+    },
+    {
+      "tipo": "formulario",
+      "titulo": "Integral definida y aplicaciones",
+      "archivo": "formularios/MAC223_formulario_integral_definida.pdf",
+      "sec": "g",
+      "grupo": "Formularios del curso"
+    },
+    {
+      "tipo": "formulario",
+      "titulo": "Formulario de la Unidad 1",
+      "archivo": "U1/MAC223_U1_formulario.pdf",
+      "sec": "u1",
+      "grupo": "Formulario"
+    },
+    {
+      "tipo": "guia",
+      "titulo": "Guía de ejercicios",
+      "archivo": "U1/MAC223_U1_guia_de_ejercicios.pdf",
+      "sec": "u1",
+      "grupo": "Guía de ejercicios"
+    },
+    {
+      "tipo": "apunte",
+      "titulo": "El rincón del ingenio",
+      "archivo": "U1/MAC223_U1_rincon_del_ingenio.pdf",
+      "sec": "u1",
+      "grupo": "Acertijos y lecturas"
     },
     {
       "tipo": "bibliografia",
       "titulo": "Bibliografía de la Unidad 1",
-      "archivo": "U1/MAC223_U1_bibliografia.pdf"
-    },
-    {
-      "tipo": "formulario",
-      "titulo": "Formulario de la Unidad 1 (se usa en el taller y la prueba)",
-      "archivo": "U1/MAC223_U1_formulario.pdf"
-    },
-    {
-      "tipo": "guia",
-      "titulo": "Guía de ejercicios de la Unidad 1",
-      "archivo": "U1/MAC223_U1_guia_de_ejercicios.pdf"
-    },
-    {
-      "tipo": "apunte",
-      "titulo": "El rincón del ingenio: acertijos de la Unidad 1",
-      "archivo": "U1/MAC223_U1_rincon_del_ingenio.pdf"
+      "archivo": "U1/MAC223_U1_bibliografia.pdf",
+      "sec": "u1",
+      "grupo": "Acertijos y lecturas"
     }
   ],
   "unidades": [
@@ -512,6 +543,11 @@ main{max-width:1100px;margin:0 auto;padding:20px 28px 40px}
 .flag{font-size:.72rem;font-weight:700;border-radius:20px;padding:1px 8px;margin-left:8px;background:var(--gold);color:var(--dark);vertical-align:middle}
 /* Documentos */
 .docs{display:flex;flex-wrap:wrap;gap:8px}
+.gcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px 22px;padding:10px 0}
+.gcol h3{margin:0 0 6px;font-size:.82rem;text-transform:uppercase;letter-spacing:.06em;color:var(--blue)}
+.gdocs{display:flex;flex-direction:column;gap:6px}
+.gdocs .doc{width:100%;box-sizing:border-box}
+.doc.pend{opacity:.65;border-left:4px solid #cbd5e1;cursor:default}
 .doc{display:inline-flex;align-items:center;gap:7px;text-decoration:none;border:1px solid var(--border);border-radius:10px;padding:6px 11px;font-size:.88rem;background:#fff;transition:transform .12s,box-shadow .12s}
 .doc:hover{transform:translateY(-1px);box-shadow:0 3px 8px rgba(0,0,0,.08)}
 .doc .i{font-size:1.05rem}
@@ -586,7 +622,7 @@ const TIPOS = {
   apunte:{i:'📖',n:'Apuntes'}, escena:{i:'🧭',n:'Escenas'}, juego:{i:'🎮',n:'Juegos'}, presentacion:{i:'🖥️',n:'Presentaciones'}, taller:{i:'👥',n:'Talleres'},
   tgi:{i:'⚡',n:'TGI'}, guia:{i:'📝',n:'Guías'}, formulario:{i:'📐',n:'Formulario'}, evaluacion:{i:'🏁',n:'Evaluaciones'},
   esquema:{i:'🗺️',n:'Esquemas'}, glosario:{i:'🔤',n:'Glosario'}, fundamentos:{i:'🏛️',n:'Fundamentos'}, bibliografia:{i:'📚',n:'Bibliografía'},
-  pauta:{i:'🔑',n:'Pautas'}, encuesta:{i:'📋',n:'Encuestas'}, plan:{i:'🗓️',n:'Planificación'}, docente:{i:'🎓',n:'Docente'}, latex:{i:'📜',n:'LaTeX'}, otro:{i:'📎',n:'Otros'}
+  pauta:{i:'🔑',n:'Pautas'}, encuesta:{i:'📋',n:'Encuestas'}, plan:{i:'🗓️',n:'Planificación'}, programa:{i:'📘',n:'Programa'}, horario:{i:'🕒',n:'Horario'}, docente:{i:'🎓',n:'Docente'}, latex:{i:'📜',n:'LaTeX'}, otro:{i:'📎',n:'Otros'}
 };
 const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt = a => { const m=(a||'').split('?')[0].match(/\.([a-z0-9]+)$/i); return a&&a.startsWith('http')&&!m?'WEB':(m?m[1].toUpperCase():''); };
@@ -611,6 +647,7 @@ const FORMATOS = {
 };
 const FMT_OTRO = {i:'📎',c:'#64748b'};
 function docHTML(d){
+  if(d.pendiente||!d.archivo){const t=TIPOS[d.tipo]||TIPOS.otro;return `<span class="doc pend"><span class="i">${t.i}</span>${esc(d.titulo)} <span class="f" style="color:#94a3b8">próximamente</span></span>`;}
   const t=TIPOS[d.tipo]||TIPOS.otro, f=d.formato||fmt(d.archivo), F=FORMATOS[f]||FMT_OTRO;
   return `<a class="doc ${d.docente?'docente':''}" style="border-left:4px solid ${F.c}" href="${esc(d.archivo)}" target="_blank" rel="noopener"
     data-tipo="${esc(d.tipo)}"><span class="i">${t.i}</span>${esc(d.titulo)}${f?` <span class="f" style="color:${F.c}">${f}</span>`:''}${d.docente?' <span class="lock">🔒 docente</span>':''}</a>`;
@@ -628,10 +665,16 @@ function render(){
     <div><div class="lab">${nx.f.getTime()===HOY.getTime()?'📍 Hoy':'⏭ Próxima clase'} · ${esc(nx.s.fecha)}</div>
     <div class="tt">${esc(nx.s.n)} · ${esc(nx.s.titulo)}</div><div class="lab" style="text-transform:none;letter-spacing:0;font-weight:400;color:var(--muted)">Unidad ${nx.u.n}: ${esc(nx.u.titulo)}</div></div>
     <div class="docs">${visibles(nx.s.docs).map(docHTML).join('')||'<span class="soon">Material próximamente</span>'}</div></div>` : '';
-  /* Material general */
-  const g=visibles(D.general).filter(d=>pasa(d,'general'));
-  document.getElementById('general').innerHTML = g.length ? `<details class="unit" open><summary><span class="u">★</span><h2>Material general del curso</h2><span class="cnt">${g.length} documento${g.length>1?'s':''}</span><span class="car">▶</span></summary>
-    <div class="list"><div class="docs" style="padding:10px 0">${g.map(docHTML).join('')}</div></div></details>` : '';
+  /* Material general, por secciones y columnas */
+  const SECS=[{k:'g',t:'Material general del curso',u:'★'},{k:'u1',t:'Materiales Unidad 1',u:'1'}];
+  document.getElementById('general').innerHTML = SECS.map(S=>{
+    const g=visibles(D.general).filter(d=>(d.sec||'g')===S.k && pasa(d,'general '+S.t+' '+(d.grupo||'')));
+    if(!g.length) return '';
+    const grupos=[...new Set(g.map(d=>d.grupo||''))];
+    const real=g.filter(d=>!d.pendiente).length;
+    return `<details class="unit" open><summary><span class="u">${S.u}</span><h2>${S.t}</h2><span class="cnt">${real} documento${real!==1?'s':''}</span><span class="car">▶</span></summary>
+    <div class="list"><div class="gcols">${grupos.map(gr=>`<div class="gcol">${gr?`<h3>${esc(gr)}</h3>`:''}<div class="gdocs">${g.filter(d=>(d.grupo||'')===gr).map(docHTML).join('')}</div></div>`).join('')}</div></div></details>`;
+  }).join('');
   /* Unidades */
   let total=0;
   const html=D.unidades.map(u=>{
