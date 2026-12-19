@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Derivadas parciales</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --p:#0f4c5c; --pl:#e6f0f2; --a:#e09f3e; --ao:#8f5a0a; --al:#fdf4e3;
+  --ok:#2f6b3a; --okl:#e3f1e5; --er:#9e2a2b; --erl:#fbeaea;
+  --ink:#10191c; --mute:#4a5568; --line:#c9d6d9; --bg:#f6f9fa;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Source Sans 3',system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:18px;line-height:1.45}
+header{background:linear-gradient(120deg,var(--p),#0a333e);color:#fff;padding:18px 28px}
+header .k{color:var(--a);font-size:14px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+header h1{margin:4px 0 2px;font-size:30px}
+header p{margin:0;opacity:.85}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px 28px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{font:600 16px 'Source Sans 3',sans-serif;border:2px solid var(--p);background:#fff;color:var(--p);padding:7px 14px;border-radius:999px;cursor:pointer}
+nav button.on{background:var(--p);color:#fff}
+nav button .n{display:inline-block;background:var(--a);color:#0a333e;border-radius:50%;width:22px;height:22px;line-height:22px;text-align:center;font-size:13px;margin-right:6px}
+main{display:grid;grid-template-columns:minmax(340px,1fr) minmax(360px,1.1fr);gap:20px;padding:20px 28px;max-width:1400px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+.card h2{margin:0 0 8px;color:var(--p);font-size:22px}
+.card h3{margin:12px 0 6px;color:var(--p);font-size:18px}
+.vin{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0}
+.vec{border-left:5px solid;padding:6px 10px;border-radius:6px;background:var(--bg)}
+.vec b{display:block;font-size:15px;margin-bottom:4px}
+.vec input{width:52px;font:500 16px 'JetBrains Mono',monospace;padding:4px;border:1px solid var(--line);border-radius:6px;text-align:center}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.btn{font:600 15px 'Source Sans 3',sans-serif;border:1px solid var(--p);background:var(--pl);color:var(--p);padding:5px 12px;border-radius:8px;cursor:pointer}
+.btn:hover{background:var(--p);color:#fff}
+.btn.acc{border-color:var(--ao);background:var(--al);color:var(--ao)}
+.btn.acc:hover{background:var(--ao);color:#fff}
+.calc{font-size:17px;background:var(--bg);border-radius:8px;padding:10px 12px;margin:6px 0;line-height:1.75;overflow-x:auto}
+.calc .r{color:var(--p);font-weight:700}
+.calc mjx-container{margin:0 !important}
+#tv{font-family:'JetBrains Mono',monospace}
+.box{border-left:5px solid var(--p);background:var(--pl);padding:10px 14px;border-radius:8px;margin:10px 0}
+.box.o{border-color:var(--ao);background:var(--al)}
+.box.g{border-color:var(--ok);background:var(--okl)}
+.box.r{border-color:var(--er);background:var(--erl)}
+.tag{display:inline-block;font-weight:700;font-size:15px;padding:3px 12px;border-radius:999px}
+.tag.ok{background:var(--okl);color:var(--ok)}.tag.no{background:var(--erl);color:var(--er)}.tag.pa{background:var(--pl);color:var(--p)}.tag.cr{background:var(--al);color:var(--ao)}
+.step{display:none}.step.on{display:block}
+.slider{display:flex;align-items:center;gap:10px;margin:6px 0}
+.slider input[type=range]{flex:1}
+#cv{width:100%;height:auto;aspect-ratio:1/0.9;background:#fff;border:1px solid var(--line);border-radius:12px;cursor:grab;touch-action:none;display:block}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:15px;margin-top:8px}
+.leg span::before{content:'';display:inline-block;width:16px;height:4px;border-radius:2px;background:currentColor;margin-right:6px;vertical-align:middle}
+.small{font-size:14px;color:var(--mute)}
+.q{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0}
+.q .enun{font-weight:600}
+.q input.ans{width:64px;font:500 16px 'JetBrains Mono',monospace;padding:4px;border:1px solid var(--line);border-radius:6px;text-align:center;margin:0 3px}
+.q select{font:16px 'Source Sans 3';padding:3px}
+.fb{margin-top:6px;font-weight:600}.fb.ok{color:var(--ok)}.fb.no{color:var(--er)}
+.score{font-size:20px;font-weight:700;color:var(--p)}
+footer{text-align:center;font-size:13px;color:var(--mute);padding:10px 0 20px}
+</style>
+<style>
+.ang{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.ang div{flex:1;min-width:150px;border-radius:10px;padding:8px 12px;text-align:center}
+.ang .lab{font-size:14px;color:var(--mute);display:block}
+.ang .v{font-size:24px;font-weight:700}
+.surf{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.surf .btn.on{background:var(--p);color:#fff}
+.slider b{min-width:150px}
+.planeSel .btn.on{background:var(--ao);color:#fff;border-color:var(--ao)}
+</style>
+<script>
+MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre']},chtml:{scale:1.0}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" id="MathJax-script" async></script>
+</head>
+<body>
+<style>
+.surf{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.surf .btn.on{background:var(--p);color:#fff}
+.slider b{min-width:60px}
+</style>
+<header>
+  <div class="k">Cálculo en Varias Variables · MAC223 · Unidad 2 · Sesión 13</div>
+  <h1>Derivadas parciales</h1>
+  <p>Congela una variable: el plano corta la superficie en una curva (la traza). La pendiente de su recta tangente es la derivada parcial.</p>
+</header>
+<nav id="tabs">
+  <button data-t="0" class="on"><span class="n">1</span>Explora</button>
+  <button data-t="1"><span class="n">2</span>Ponte a prueba</button>
+</nav>
+<main>
+<section>
+  <div class="card step on" id="s0">
+    <h2>Elige la función, el punto y la dirección</h2>
+    <div class="surf" id="fSel"></div>
+    <div class="surf" id="dSel">
+      <button class="btn on" data-d="x">Derivada respecto de \(x\) (plano \(y=b\))</button>
+      <button class="btn" data-d="y">Derivada respecto de \(y\) (plano \(x=a\))</button>
+    </div>
+    <div class="slider"><b>\(a=\)</b><input type="range" id="sa" min="-2" max="2" step="0.25" value="1"><span id="va" class="calc" style="margin:0;padding:3px 8px"></span></div>
+    <div class="slider"><b>\(b=\)</b><input type="range" id="sb" min="-2" max="2" step="0.25" value="1"><span id="vb" class="calc" style="margin:0;padding:3px 8px"></span></div>
+    <div class="calc" id="eq"></div>
+    <p class="small">Prueba: ¿en qué puntos la recta tangente queda horizontal? ¿Qué signo tiene la derivada cuando la traza sube?</p>
+  </div>
+
+  <div class="card step" id="s1">
+    <h2>Ponte a prueba</h2>
+    <p>Cinco ejercicios al azar: calcular, evaluar, interpretar y continuidad.</p>
+    <div class="btns"><button class="btn acc" id="newQ">Nuevos ejercicios</button><span class="score" id="score"></span></div>
+    <div id="quiz"></div>
+  </div>
+</section>
+
+<section>
+  <div class="card" style="position:sticky;top:64px">
+    <h2>Gráfico en el espacio</h2>
+    <canvas id="cv" width="760" height="684"></canvas>
+    <div class="leg" id="leg"></div>
+    <div class="btns">
+      <button class="btn" data-view="iso">Vista inicial</button>
+      <button class="btn" data-view="frente">Mirar de frente al plano</button>
+      <button class="btn" id="spin">Girar solo</button>
+    </div>
+    <p class="small">Arrastra para girar; la rueda del mouse acerca o aleja. «Mirar de frente al plano» muestra la traza como una curva de Cálculo I.</p>
+  </div>
+</section>
+</main>
+<footer>Depto. de Matemática, Física y Estadística · UCM · MAC223 · Elaborado con asistencia de Claude (Anthropic)</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const H=x=>{x=Math.round(x*100)/100;x=Object.is(x,-0)?0:x;return x.toString().replace('.',',')};
+const T=x=>{x=Math.round(x*1000)/1000;x=Object.is(x,-0)?0:x;return x.toString().replace('.','{,}')};
+const m=s=>'\\('+s+'\\)';
+function setTeX(el,html){el.innerHTML=html;if(window.MathJax&&MathJax.typesetPromise){MathJax.typesetClear&&MathJax.typesetClear([el]);MathJax.typesetPromise([el]).catch(()=>{})}}
+// funciones: f, fx, fy (exactas), TeX, escala vertical
+const F=[
+ {tex:'16-x^2-4y^2',f:(x,y)=>16-x*x-4*y*y,fx:(x,y)=>-2*x,fy:(x,y)=>-8*y,ftx:'-2x',fty:'-8y',zs:0.15,zc:-4},
+ {tex:'x^2-y^2',f:(x,y)=>x*x-y*y,fx:(x,y)=>2*x,fy:(x,y)=>-2*y,ftx:'2x',fty:'-2y',zs:0.45,zc:0},
+ {tex:'x\\,e^{y}',f:(x,y)=>x*Math.exp(y),fx:(x,y)=>Math.exp(y),fy:(x,y)=>x*Math.exp(y),ftx:'e^{y}',fty:'x\\,e^{y}',zs:0.15,zc:0},
+ {tex:'\\operatorname{sen}x\\,\\cos y',f:(x,y)=>Math.sin(x)*Math.cos(y),fx:(x,y)=>Math.cos(x)*Math.cos(y),fy:(x,y)=>-Math.sin(x)*Math.sin(y),ftx:'\\cos x\\cos y',fty:'-\\operatorname{sen}x\\operatorname{sen}y',zs:1.2,zc:0},
+ {tex:'100-x^2-2y^2',f:(x,y)=>100-x*x-2*y*y,fx:(x,y)=>-2*x,fy:(x,y)=>-4*y,ftx:'-2x',fty:'-4y',zs:0.25,zc:-95}];
+let fi=0,dir='x',spin=false,tab=0;
+
+// ---------- 3D ----------
+const cv=$('cv'),ctx=cv.getContext('2d');let yaw=-0.75,pitch=0.38,zoom=1;
+function P(p){const [x,y,z]=p,cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  const X=x*cy-y*sy,Y=x*sy+y*cy,k=cv.width*0.36/3.4*zoom;return [cv.width/2+X*k,cv.height*0.6-(z*cp+Y*sp)*k]}
+function poly(pts,col,w,fill){if(pts.length<2)return;ctx.beginPath();pts.forEach((p,i)=>{const q=P(p);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])});
+  if(fill){ctx.closePath();ctx.fillStyle=fill;ctx.fill()}if(col){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.stroke()}}
+const S=1.25; // escala horizontal: x∈[-2.4,2.4]
+const Z=(G,z)=>(z+G.zc)*G.zs;
+function draw(){const G=F[fi],a=+$('sa').value,b=+$('sb').value;ctx.clearRect(0,0,cv.width,cv.height);
+  [[[3.4,0,0],'x'],[[0,3.4,0],'y'],[[0,0,3.2],'z']].forEach(([e,l])=>{poly([e.map(v=>-v),e],'#9aa9ae',1.3);const q=P(e);ctx.font='italic 600 20px "Source Sans 3"';ctx.fillStyle='#4a5568';ctx.fillText(l,q[0]+5,q[1]+5)});
+  const N=24,R=2.4;
+  for(let d=0;d<2;d++)for(let i=0;i<=N;i++){const pts=[];for(let j=0;j<=60;j++){const u=-R+2*R*i/N,v=-R+2*R*j/60;const x=d?u:v,y=d?v:u;pts.push([x*S,y*S,Z(G,G.f(x,y))])}poly(pts,'rgba(15,76,92,.33)',1)}
+  // plano
+  const lo=-3,hi=3.2;
+  if(dir==='x')poly([[-R*S,b*S,lo],[R*S,b*S,lo],[R*S,b*S,hi],[-R*S,b*S,hi]],'rgba(224,159,62,.6)',1,'rgba(224,159,62,.13)');
+  else poly([[a*S,-R*S,lo],[a*S,R*S,lo],[a*S,R*S,hi],[a*S,-R*S,hi]],'rgba(224,159,62,.6)',1,'rgba(224,159,62,.13)');
+  // traza
+  const tr=[];for(let j=0;j<=120;j++){const t=-R+2*R*j/120;const x=dir==='x'?t:a,y=dir==='x'?b:t;tr.push([x*S,y*S,Z(G,G.f(x,y))])}poly(tr,'#9e2a2b',3.5);
+  // tangente
+  const z0=G.f(a,b),m0=dir==='x'?G.fx(a,b):G.fy(a,b);const tg=[];for(const s of [-1.1,1.1]){const x=dir==='x'?a+s:a,y=dir==='x'?b:b+s;tg.push([x*S,y*S,Z(G,z0+m0*s)])}poly(tg,'#8f5a0a',4);
+  const q=P([a*S,b*S,Z(G,z0)]);ctx.beginPath();ctx.arc(q[0],q[1],7,0,7);ctx.fillStyle='#9e2a2b';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+  $('leg').innerHTML='<span style="color:rgba(15,76,92,.9)">gráfica de f</span><span style="color:#c07a1a">plano</span><span style="color:#9e2a2b">traza</span><span style="color:#8f5a0a">recta tangente</span>'}
+function upd(){const G=F[fi],a=+$('sa').value,b=+$('sb').value;$('va').textContent=H(a);$('vb').textContent=H(b);
+  const z0=G.f(a,b),fx=G.fx(a,b),fy=G.fy(a,b),h=0.01;
+  const num=dir==='x'?(G.f(a+h,b)-G.f(a-h,b))/(2*h):(G.f(a,b+h)-G.f(a,b-h))/(2*h);
+  const v=dir==='x'?'x':'y',val=dir==='x'?fx:fy,ft=dir==='x'?G.ftx:G.fty,pl=dir==='x'?`y=${T(b)}`:`x=${T(a)}`;
+  const sube=Math.abs(val)<1e-9?'la tangente es <b>horizontal</b>':val>0?'la traza <b>sube</b> al avanzar en '+m(v):'la traza <b>baja</b> al avanzar en '+m(v);
+  setTeX($('eq'),`${m('f(x,y)='+G.tex)}, \\(f(${T(a)},${T(b)})=${T(z0)}\\)<br>${m('f_'+v+'(x,y)='+ft)}, así que ${m('f_'+v+'('+T(a)+','+T(b)+')='+T(val))}<br>Pendiente de la traza en el plano ${m(pl)}: ${sube}.<br><span class="small">Aproximación con diferencia centrada (\\(h=0{,}01\\)): ${m(T(num))}</span>`);draw()}
+function setF(i){fi=i;document.querySelectorAll('#fSel .btn').forEach((b,j)=>b.classList.toggle('on',j===i));upd()}
+function setD(d){dir=d;document.querySelectorAll('#dSel .btn').forEach(b=>b.classList.toggle('on',b.dataset.d===d));upd()}
+$('fSel').innerHTML=F.map((G,i)=>`<button class="btn" data-f="${i}">\\(${G.tex}\\)</button>`).join('');
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>setF(+b.dataset.f));
+document.querySelectorAll('#dSel .btn').forEach(b=>b.onclick=()=>setD(b.dataset.d));
+['sa','sb'].forEach(id=>{$(id).addEventListener('input',()=>{$('va').textContent=H(+$('sa').value);$('vb').textContent=H(+$('sb').value);draw()});$(id).addEventListener('change',upd)});
+
+// ---------- Ponte a prueba ----------
+let qs=[];
+const mono=(c,p,q)=>{let s=(c===1?'':c===-1?'-':String(c));if(p)s+='x'+(p>1?'^{'+p+'}':'');if(q)s+='y'+(q>1?'^{'+q+'}':'');return s||String(c)};
+function qA(){// f_x o f_y de un polinomio
+  const c1=ri(2,5),p1=ri(1,3),q1=ri(1,3),c2=ri(2,6),q2=ri(2,4);const v=pick(['x','y']);
+  const ftex=mono(c1,p1,q1)+'+'+mono(c2,0,q2);
+  let ans,d1,d2,d3;
+  if(v==='x'){ans=mono(c1*p1,p1-1,q1);d1=mono(c1*p1,p1-1,q1)+'+'+mono(c2*q2,0,q2-1);d2=mono(c1*p1*q1,p1-1,q1-1);d3=mono(c1,p1,q1)}
+  else{ans=mono(c1*q1,p1,q1-1)+'+'+mono(c2*q2,0,q2-1);d1=mono(c1*q1,p1,q1-1);d2=mono(c1*p1*q1,p1-1,q1-1)+'+'+mono(c2*q2,0,q2-1);d3=mono(c2*q2,0,q2-1)}
+  return {t:`Si ${m('f(x,y)='+ftex)}, ¿cuánto es ${m('f_'+v)}?`,ans,opts:[ans,d1,d2,d3],why:`se deriva respecto de ${m(v)} tratando la otra variable como constante.`}}
+function qB(){// evaluar
+  const k=ri(2,4),a=ri(1,3),b=ri(-2,2)||1;const val=2*a*k*b;
+  const cand=[k*a*a,2*a*k,val+k,-val,val+1,val-2,k*a*a*b,val+3].map(String).filter(s=>s!==String(val));
+  return {t:`Si ${m('f(x,y)='+k+'x^2y')}, ¿cuánto vale ${m('f_x('+a+','+b+')')}?`,ans:String(val),opts:[String(val),...[...new Set(cand)].slice(0,3)],why:`${m('f_x='+(2*k)+'xy')}, y en el punto vale ${m(String(val))}.`}}
+function qC(){const c=pick([
+  {f:'e^{xy}',v:'y',ans:'x\\,e^{xy}',d:['e^{xy}','y\\,e^{xy}','xy\\,e^{xy}']},
+  {f:'\\ln(x^2+y)',v:'x',ans:'\\frac{2x}{x^2+y}',d:['\\frac{1}{x^2+y}','\\frac{2x+1}{x^2+y}','2x\\ln(x^2+y)']},
+  {f:'\\operatorname{sen}(x)\\,y^3',v:'x',ans:'y^3\\cos x',d:['3y^2\\cos x','3y^2\\operatorname{sen}x','\\cos x']},
+  {f:'x^3y^2+\\operatorname{sen}y',v:'x',ans:'3x^2y^2',d:['3x^2y^2+\\cos y','6x^2y','2x^3y+\\cos y']}]);
+  return {t:`Si ${m('f(x,y)='+c.f)}, ¿cuánto es ${m('f_'+c.v)}?`,ans:c.ans,opts:[c.ans,...c.d],why:'la otra variable es constante; se usan las reglas de Cálculo I.'}}
+function qD(){return pick([
+  {t:`${m('f_x(a,b)')} es la pendiente de la recta tangente a la traza de la gráfica con el plano…`,ans:'y=b',opts:['y=b','x=a','z=0','z=f(a,b)'],why:'en el plano \\(y=b\\) solo cambia \\(x\\).'},
+  {t:`La temperatura de una placa cumple ${m('T_x(3,2)=-6')} (°C/cm). Si me muevo 0,1 cm hacia el este, la temperatura…`,ans:'\\text{baja unos } 0{,}6\\,^\\circ\\mathrm{C}',opts:['\\text{baja unos } 0{,}6\\,^\\circ\\mathrm{C}','\\text{sube unos } 0{,}6\\,^\\circ\\mathrm{C}','\\text{baja } 6\\,^\\circ\\mathrm{C}','\\text{no cambia}'],why:'cambio ≈ \\(T_x\\cdot\\Delta x=-6\\cdot0{,}1\\).'},
+  {t:`Si ${m('f_y(a,b)=0')}, entonces en ${m('(a,b,f(a,b))')} la traza con el plano ${m('x=a')}…`,ans:'\\text{tiene tangente horizontal}',opts:['\\text{tiene tangente horizontal}','\\text{tiene tangente vertical}','\\text{no existe}','\\text{corta el plano } xy'],why:'pendiente 0.'}])}
+function qE(){return pick([
+  {t:`¿Es continua en ${m('(0,0)')} la función ${m('\\frac{x^2y^2}{x^2+y^2}')}, con valor 0 en el origen?`,ans:'\\text{sí}',opts:['\\text{sí}','\\text{no}','\\text{solo por las rectas}','\\text{no se puede saber}'],why:'su límite es 0 (encajonamiento) y coincide con el valor.'},
+  {t:`¿Es continua en ${m('(0,0)')} la función ${m('\\frac{2xy}{x^2+y^2}')}, con valor 0 en el origen?`,ans:'\\text{no}',opts:['\\text{sí}','\\text{no}','\\text{solo por las rectas}','\\text{no se puede saber}'],why:'el límite no existe (1 por \\(y=x\\), −1 por \\(y=-x\\)).'},
+  {t:`Si una función tiene ${m('f_x(0,0)')} y ${m('f_y(0,0)')}, entonces en el origen…`,ans:'\\text{puede no ser continua}',opts:['\\text{puede no ser continua}','\\text{es continua}','\\text{es diferenciable}','\\text{vale } 0'],why:'ejemplo: \\(\\frac{2xy}{x^2+y^2}\\) con valor 0 en el origen.'}])}
+function newQuiz(){qs=shuffle([qA(),qB(),qC(),qD(),qE()]);qs.forEach(q=>{q.opts=shuffle([...new Set(q.opts)])});render()}
+function render(){
+  $('quiz').innerHTML=qs.map((q,i)=>`<div class="q"><div class="enun">${i+1}. ${q.t}</div><div class="opts" style="margin:6px 0">${q.opts.map((o,j)=>`<label style="display:block;margin:3px 0"><input type="radio" name="q${i}" value="${j}"> ${m(o)}</label>`).join('')}</div><button class="btn" data-chk="${i}">Revisar</button> <button class="btn acc" data-ver="${i}">Ver respuesta</button><div class="fb" id="fb${i}"></div></div>`).join('');
+  qs.forEach(q=>q.st=null);score();setTeX($('quiz'),$('quiz').innerHTML);
+  document.querySelectorAll('[data-chk]').forEach(b=>b.onclick=()=>check(+b.dataset.chk));
+  document.querySelectorAll('[data-ver]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ver,q=qs[i];if(q.st!=='ok')q.st='visto';$('fb'+i).className='fb';setTeX($('fb'+i),'Respuesta: '+m(q.ans)+' — '+q.why);score()});
+}
+function check(i){const q=qs[i],sel=document.querySelector(`input[name="q${i}"]:checked`),f=$('fb'+i);
+  if(!sel){f.className='fb no';f.textContent='Elige una alternativa.';return}
+  if(q.opts[+sel.value]===q.ans){f.className='fb ok';f.textContent='¡Correcto!';if(q.st!=='visto')q.st='ok'}else{f.className='fb no';f.textContent='No coincide. Revisa e inténtalo de nuevo.'}score()}
+function score(){const n=qs.filter(q=>q.st==='ok').length;$('score').textContent=qs.length?`Correctas: ${n} de ${qs.length}`:''}
+$('newQ').onclick=newQuiz;
+
+// ---------- control ----------
+let drag=null;
+cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.008;pitch=Math.max(-1.5,Math.min(1.5,pitch+(e.clientY-drag[1])*.008));drag=[e.clientX,e.clientY];draw()});
+cv.addEventListener('pointerup',()=>drag=null);
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.4,Math.min(3,zoom*(e.deltaY<0?1.1:.9)));draw()},{passive:false});
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{if(b.dataset.view==='iso'){yaw=-.75;pitch=.38}else{yaw=dir==='x'?0:-Math.PI/2;pitch=0}zoom=1;draw()});
+$('spin').onclick=()=>{spin=!spin;$('spin').textContent=spin?'Detener':'Girar solo';if(spin)loop()};
+function loop(){if(!spin)return;yaw+=.01;draw();requestAnimationFrame(loop)}
+$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=+b.dataset.t;$('tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.step').forEach((s,i)=>s.classList.toggle('on',i===tab));if(tab===1&&!qs.length)newQuiz()});
+setF(0);
+</script>
+</body>
+</html>
