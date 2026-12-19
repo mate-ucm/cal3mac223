@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Regla de la cadena · MAC223</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --p:#0f4c5c; --pl:#e6f0f2; --a:#e09f3e; --ao:#8f5a0a; --al:#fdf4e3;
+  --ok:#2f6b3a; --okl:#e3f1e5; --er:#9e2a2b; --erl:#fbeaea;
+  --ink:#10191c; --mute:#4a5568; --line:#c9d6d9; --bg:#f6f9fa;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Source Sans 3',system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:18px;line-height:1.45}
+header{background:linear-gradient(120deg,var(--p),#0a333e);color:#fff;padding:18px 28px}
+header .k{color:var(--a);font-size:14px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+header h1{margin:4px 0 2px;font-size:30px}
+header p{margin:0;opacity:.85}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px 28px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{font:600 16px 'Source Sans 3',sans-serif;border:2px solid var(--p);background:#fff;color:var(--p);padding:7px 14px;border-radius:999px;cursor:pointer}
+nav button.on{background:var(--p);color:#fff}
+nav button .n{display:inline-block;background:var(--a);color:#0a333e;border-radius:50%;width:22px;height:22px;line-height:22px;text-align:center;font-size:13px;margin-right:6px}
+main{display:grid;grid-template-columns:minmax(340px,1fr) minmax(360px,1.1fr);gap:20px;padding:20px 28px;max-width:1400px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+.card h2{margin:0 0 8px;color:var(--p);font-size:22px}
+.card h3{margin:12px 0 6px;color:var(--p);font-size:18px}
+.vin{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0}
+.vec{border-left:5px solid;padding:6px 10px;border-radius:6px;background:var(--bg)}
+.vec b{display:block;font-size:15px;margin-bottom:4px}
+.vec input{width:52px;font:500 16px 'JetBrains Mono',monospace;padding:4px;border:1px solid var(--line);border-radius:6px;text-align:center}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.btn{font:600 15px 'Source Sans 3',sans-serif;border:1px solid var(--p);background:var(--pl);color:var(--p);padding:5px 12px;border-radius:8px;cursor:pointer}
+.btn:hover{background:var(--p);color:#fff}
+.btn.acc{border-color:var(--ao);background:var(--al);color:var(--ao)}
+.btn.acc:hover{background:var(--ao);color:#fff}
+.calc{font-size:17px;background:var(--bg);border-radius:8px;padding:10px 12px;margin:6px 0;line-height:1.75;overflow-x:auto}
+.calc .r{color:var(--p);font-weight:700}
+.calc mjx-container{margin:0 !important}
+#tv{font-family:'JetBrains Mono',monospace}
+.box{border-left:5px solid var(--p);background:var(--pl);padding:10px 14px;border-radius:8px;margin:10px 0}
+.box.o{border-color:var(--ao);background:var(--al)}
+.box.g{border-color:var(--ok);background:var(--okl)}
+.box.r{border-color:var(--er);background:var(--erl)}
+.tag{display:inline-block;font-weight:700;font-size:15px;padding:3px 12px;border-radius:999px}
+.tag.ok{background:var(--okl);color:var(--ok)}.tag.no{background:var(--erl);color:var(--er)}.tag.pa{background:var(--pl);color:var(--p)}.tag.cr{background:var(--al);color:var(--ao)}
+.step{display:none}.step.on{display:block}
+.slider{display:flex;align-items:center;gap:10px;margin:6px 0}
+.slider input[type=range]{flex:1}
+#cv{width:100%;height:auto;aspect-ratio:1/0.9;background:#fff;border:1px solid var(--line);border-radius:12px;cursor:grab;touch-action:none;display:block}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:15px;margin-top:8px}
+.leg span::before{content:'';display:inline-block;width:16px;height:4px;border-radius:2px;background:currentColor;margin-right:6px;vertical-align:middle}
+.small{font-size:14px;color:var(--mute)}
+.q{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0}
+.q .enun{font-weight:600}
+.q input.ans{width:64px;font:500 16px 'JetBrains Mono',monospace;padding:4px;border:1px solid var(--line);border-radius:6px;text-align:center;margin:0 3px}
+.q select{font:16px 'Source Sans 3';padding:3px}
+.fb{margin-top:6px;font-weight:600}.fb.ok{color:var(--ok)}.fb.no{color:var(--er)}
+.score{font-size:20px;font-weight:700;color:var(--p)}
+footer{text-align:center;font-size:13px;color:var(--mute);padding:10px 0 20px}
+</style>
+<style>
+.ang{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.ang div{flex:1;min-width:150px;border-radius:10px;padding:8px 12px;text-align:center}
+.ang .lab{font-size:14px;color:var(--mute);display:block}
+.ang .v{font-size:24px;font-weight:700}
+.surf{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.surf .btn.on{background:var(--p);color:#fff}
+.slider b{min-width:150px}
+.planeSel .btn.on{background:var(--ao);color:#fff;border-color:var(--ao)}
+</style>
+<script>
+MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre']},chtml:{scale:1.0}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" id="MathJax-script" async></script>
+</head>
+<body>
+<style>
+.surf{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.surf .btn.on{background:var(--p);color:#fff}
+.slider b{min-width:60px}
+#cz{width:100%;height:auto;border:1px solid #d6dde0;border-radius:8px;background:#fff}
+</style>
+<header>
+  <div class="k">Cálculo en Varias Variables · MAC223 · Unidad 2 · Sesión 16</div>
+  <h1>Regla de la cadena</h1>
+  <p>Un punto recorre la curva \((x(t),y(t))\) y sube o baja sobre la superficie \(z=f(x,y)\). La rapidez con que cambia \(z\) es \(\frac{dz}{dt}=f_x\,x'(t)+f_y\,y'(t)\): una contribución por cada rama del árbol.</p>
+</header>
+<nav id="tabs">
+  <button data-t="0" class="on"><span class="n">1</span>Explora</button>
+  <button data-t="1"><span class="n">2</span>Ponte a prueba</button>
+</nav>
+<main>
+<section>
+  <div class="card step on" id="s0">
+    <h2>Elige la superficie y el recorrido</h2>
+    <div class="surf" id="fSel"></div>
+    <div class="slider"><b>\(t=\)</b><input type="range" id="st" min="0" max="1000" step="1" value="500"><span id="vt" class="calc" style="margin:0;padding:3px 8px"></span></div>
+    <div class="btns"><button class="btn" id="play">Animar</button></div>
+    <div class="calc" id="eq"></div>
+    <h2 style="margin-top:12px">La altura en el tiempo: \(z(t)\)</h2>
+    <canvas id="cz" width="700" height="260"></canvas>
+    <p class="small">La recta ámbar tiene pendiente \(\frac{dz}{dt}\) calculada con la regla de la cadena: es tangente a la curva \(z(t)\).</p>
+  </div>
+
+  <div class="card step" id="s1">
+    <h2>Ponte a prueba</h2>
+    <p>Cinco ejercicios al azar: caso 1, caso 2, el árbol, derivación implícita y la notación.</p>
+    <div class="btns"><button class="btn acc" id="newQ">Nuevos ejercicios</button><span class="score" id="score"></span></div>
+    <div id="quiz"></div>
+  </div>
+</section>
+
+<section>
+  <div class="card" style="position:sticky;top:64px">
+    <h2>Gráfico en el espacio</h2>
+    <canvas id="cv" width="760" height="620"></canvas>
+    <div class="leg" id="leg"></div>
+    <div class="btns">
+      <button class="btn" data-view="iso">Vista inicial</button>
+      <button class="btn" data-view="top">Desde arriba</button>
+      <button class="btn" id="spin">Girar solo</button>
+    </div>
+    <p class="small">Arrastra para girar; la rueda del mouse acerca o aleja. «Desde arriba» muestra solo el recorrido en el plano \(xy\).</p>
+  </div>
+</section>
+</main>
+<footer>Depto. de Matemática, Física y Estadística · UCM · MAC223 · Elaborado con asistencia de Claude (Anthropic)</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const T=(x,d=3)=>{const p=10**d;x=Math.round(x*p)/p;x=Object.is(x,-0)?0:x;return x.toString().replace('.','{,}')};
+const par=x=>{const s=T(x);return s.startsWith('-')?'('+s+')':s};
+const m=s=>'\\('+s+'\\)';
+function setTeX(el,html){el.innerHTML=html;if(window.MathJax&&MathJax.typesetPromise){MathJax.typesetClear&&MathJax.typesetClear([el]);MathJax.typesetPromise([el]).catch(()=>{})}}
+
+const F=[
+ {name:'La placa y el insecto',tex:'100-x^2-2y^2',ftex:'T',path:'x=1+2t,\\ y=2-t',t0:-1,t1:1,
+  f:(x,y)=>100-x*x-2*y*y,fx:(x,y)=>-2*x,fy:(x,y)=>-4*y,X:t=>1+2*t,Y:t=>2-t,dX:t=>2,dY:t=>-1,zs:0.05,zc:-80,S:0.75},
+ {name:'x e^y en una circunferencia',tex:'x\\,e^{y}',ftex:'z',path:'x=\\cos t,\\ y=\\operatorname{sen}t',t0:0,t1:2*Math.PI,
+  f:(x,y)=>x*Math.exp(y),fx:(x,y)=>Math.exp(y),fy:(x,y)=>x*Math.exp(y),X:t=>Math.cos(t),Y:t=>Math.sin(t),dX:t=>-Math.sin(t),dY:t=>Math.cos(t),zs:0.55,zc:0,S:1.25},
+ {name:'Curva de nivel',tex:'x^2+y^2',ftex:'z',path:'x=\\cos t,\\ y=\\operatorname{sen}t',t0:0,t1:2*Math.PI,
+  f:(x,y)=>x*x+y*y,fx:(x,y)=>2*x,fy:(x,y)=>2*y,X:t=>Math.cos(t),Y:t=>Math.sin(t),dX:t=>-Math.sin(t),dY:t=>Math.cos(t),zs:0.35,zc:0,S:1.25},
+ {name:'Ondas',tex:'\\operatorname{sen}x\\cos y',ftex:'z',path:'x=t,\\ y=\\tfrac{t}{2}',t0:-2.4,t1:2.4,
+  f:(x,y)=>Math.sin(x)*Math.cos(y),fx:(x,y)=>Math.cos(x)*Math.cos(y),fy:(x,y)=>-Math.sin(x)*Math.sin(y),X:t=>t,Y:t=>t/2,dX:t=>1,dY:t=>0.5,zs:1.2,zc:0,S:1.25}];
+F[0].label='\\(T=100-x^2-2y^2\\); \\(x=1+2t\\), \\(y=2-t\\)';
+F[1].label='\\(z=x\\,e^{y}\\); \\(x=\\cos t\\), \\(y=\\operatorname{sen}t\\)';
+F[2].label='\\(z=x^2+y^2\\); \\(x=\\cos t\\), \\(y=\\operatorname{sen}t\\)';
+F[3].label='\\(z=\\operatorname{sen}x\\cos y\\); \\(x=t\\), \\(y=\\tfrac t2\\)';
+let fi=0,spin=false,anim=null;
+
+// ---------- 3D ----------
+const cv=$('cv'),ctx=cv.getContext('2d');let yaw=-0.75,pitch=0.38,zoom=1;
+function P(p){const [x,y,z]=p,cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  const X=x*cy-y*sy,Y=x*sy+y*cy,k=cv.width*0.36/3.4*zoom;return [cv.width/2+X*k,cv.height*0.58-(z*cp+Y*sp)*k]}
+function poly(pts,col,w){if(pts.length<2)return;ctx.beginPath();pts.forEach((p,i)=>{const q=P(p);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])});ctx.strokeStyle=col;ctx.lineWidth=w;ctx.stroke()}
+function dot(p,c,r=7){const q=P(p);ctx.beginPath();ctx.arc(q[0],q[1],r,0,7);ctx.fillStyle=c;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()}
+const tval=()=>{const G=F[fi];return G.t0+(G.t1-G.t0)*(+$('st').value)/1000};
+function draw(){const G=F[fi],t=tval(),S=G.S,Z=z=>(z+G.zc)*G.zs;ctx.clearRect(0,0,cv.width,cv.height);
+  [[[3.4,0,0],'x'],[[0,3.4,0],'y'],[[0,0,3.0],'z']].forEach(([e,l])=>{poly([e.map(v=>-v),e],'#9aa9ae',1.3);const q=P(e);ctx.font='italic 600 20px "Source Sans 3"';ctx.fillStyle='#4a5568';ctx.fillText(l,q[0]+5,q[1]+5)});
+  const N=22,R=2.6/S*1.0;
+  for(let d=0;d<2;d++)for(let i=0;i<=N;i++){const pts=[];for(let j=0;j<=50;j++){const u=-R+2*R*i/N,v=-R+2*R*j/50;const x=d?u:v,y=d?v:u;pts.push([x*S,y*S,Z(G.f(x,y))])}poly(pts,'rgba(15,76,92,.28)',1)}
+  // recorrido en el plano xy y sobre la superficie
+  const pp=[],ps=[];for(let k=0;k<=200;k++){const s=G.t0+(G.t1-G.t0)*k/200,x=G.X(s),y=G.Y(s);pp.push([x*S,y*S,Z(G.f(0,0))*0+(-3)*0]);ps.push([x*S,y*S,Z(G.f(x,y))])}
+  poly(pp.map(p=>[p[0],p[1],-0.02]),'rgba(143,90,10,.7)',2.5);poly(ps,'#9e2a2b',3.5);
+  const x=G.X(t),y=G.Y(t),z=G.f(x,y);
+  poly([[x*S,y*S,0],[x*S,y*S,Z(z)]],'rgba(80,80,80,.5)',1.2);
+  // vector velocidad en el plano
+  const vx=G.dX(t),vy=G.dY(t),nv=Math.hypot(vx,vy)||1,L=0.7;
+  poly([[x*S,y*S,0],[(x+vx/nv*L)*S,(y+vy/nv*L)*S,0]],'#0f4c5c',3);
+  dot([x*S,y*S,0],'#c07a1a',5);dot([x*S,y*S,Z(z)],'#9e2a2b');
+  $('leg').innerHTML='<span style="color:rgba(15,76,92,.9)">superficie</span><span style="color:#c07a1a">recorrido (x(t), y(t))</span><span style="color:#9e2a2b">curva sobre la superficie</span><span style="color:#0f4c5c">dirección de la velocidad</span>';
+  drawZ()}
+// ---------- gráfico z(t) ----------
+const cz=$('cz'),c2=cz.getContext('2d');
+function drawZ(){const G=F[fi],t=tval();c2.clearRect(0,0,cz.width,cz.height);
+  const n=300,ts=[],zs=[];for(let k=0;k<=n;k++){const s=G.t0+(G.t1-G.t0)*k/n;ts.push(s);zs.push(G.f(G.X(s),G.Y(s)))}
+  let lo=Math.min(...zs),hi=Math.max(...zs);if(hi-lo<1e-6){lo-=1;hi+=1}const pad=(hi-lo)*0.15;lo-=pad;hi+=pad;
+  const L=50,Rr=cz.width-15,Tp=15,B=cz.height-30,px=s=>L+(s-G.t0)/(G.t1-G.t0)*(Rr-L),py=v=>B-(v-lo)/(hi-lo)*(B-Tp);
+  c2.strokeStyle='#c3ccd0';c2.lineWidth=1;c2.beginPath();c2.moveTo(L,Tp);c2.lineTo(L,B);c2.lineTo(Rr,B);c2.stroke();
+  c2.font='14px "Source Sans 3"';c2.fillStyle='#4a5568';c2.fillText('t',Rr-8,B+20);c2.fillText(G.ftex,L-20,Tp+10);
+  [lo+pad,hi-pad].forEach(v=>c2.fillText(String(Math.round(v*100)/100).replace('.',','),4,py(v)+4));
+  c2.strokeStyle='#9e2a2b';c2.lineWidth=2.5;c2.beginPath();ts.forEach((s,k)=>{k?c2.lineTo(px(s),py(zs[k])):c2.moveTo(px(s),py(zs[k]))});c2.stroke();
+  const x=G.X(t),y=G.Y(t),z=G.f(x,y),d=G.fx(x,y)*G.dX(t)+G.fy(x,y)*G.dY(t),w=(G.t1-G.t0)*0.12;
+  c2.save();c2.beginPath();c2.rect(L,Tp,Rr-L,B-Tp);c2.clip();c2.strokeStyle='#c07a1a';c2.lineWidth=3;c2.beginPath();c2.moveTo(px(t-w),py(z-d*w));c2.lineTo(px(t+w),py(z+d*w));c2.stroke();c2.restore();
+  c2.beginPath();c2.arc(px(t),py(z),6,0,7);c2.fillStyle='#9e2a2b';c2.fill()}
+function upd(){const G=F[fi],t=tval();$('vt').textContent=String(Math.round(t*100)/100).replace('.',',');
+  const x=G.X(t),y=G.Y(t),fx=G.fx(x,y),fy=G.fy(x,y),dx=G.dX(t),dy=G.dY(t),d=fx*dx+fy*dy,h=1e-3;
+  const num=(G.f(G.X(t+h),G.Y(t+h))-G.f(G.X(t-h),G.Y(t-h)))/(2*h),v=G.ftex;
+  setTeX($('eq'),`${G.label}<br>Punto: \\((x,y)=(${T(x)};\\ ${T(y)})\\), \\(${v}=${T(G.f(x,y))}\\)<br>`+
+   `\\(${v}_x=${T(fx)}\\), \\(${v}_y=${T(fy)}\\); \\(x'(t)=${T(dx)}\\), \\(y'(t)=${T(dy)}\\)<br>`+
+   `\\(\\dfrac{d${v}}{dt}=${v}_x\\,x'+${v}_y\\,y'=${par(fx)}\\cdot${par(dx)}+${par(fy)}\\cdot${par(dy)}=${T(d)}\\)<br>`+
+   `<span class="small">Comprobación numérica (diferencia centrada, \\(h=0{,}001\\)): \\(${T(num)}\\). `+(Math.abs(d)<1e-6?'Aquí la altura no cambia.':d>0?'La altura <b>sube</b>.':'La altura <b>baja</b>.')+`</span>`);draw()}
+function setF(i){fi=i;if(fi===0)$('st').value=500;document.querySelectorAll('#fSel .btn').forEach((b,j)=>b.classList.toggle('on',j===i));upd()}
+$('fSel').innerHTML=F.map((G,i)=>`<button class="btn" data-f="${i}">${G.name.replace('e^y','\\(e^y\\)')}</button>`).join('');
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>setF(+b.dataset.f));
+$('st').addEventListener('input',()=>{const t=tval();$('vt').textContent=String(Math.round(t*100)/100).replace('.',',');draw()});$('st').addEventListener('change',upd);
+$('play').onclick=()=>{if(anim){clearInterval(anim);anim=null;$('play').textContent='Animar';upd();return}$('play').textContent='Detener';
+  anim=setInterval(()=>{let v=+$('st').value+4;if(v>1000)v=0;$('st').value=v;const t=tval();$('vt').textContent=String(Math.round(t*100)/100).replace('.',',');draw()},30)};
+
+// ---------- Ponte a prueba ----------
+let qs=[];
+function qA(){// caso 1: z=xy, x=a t, y=b t^2 → dz/dt = 3ab t^2
+  const a=ri(2,4),b=ri(2,5),t=ri(1,2);const ans=String(3*a*b*t*t);
+  const c=[a*b*t*t,2*a*b*t,3*a*b*t,a*b*t*t*t,6*a*b*t].map(String).filter(s=>s!==ans);
+  return {t:`Si ${m('z=xy')}, con ${m('x='+a+'t')} e ${m('y='+b+'t^2')}, ¿cuánto vale ${m('\\frac{dz}{dt}')} en ${m('t='+t)}?`,ans,opts:[ans,...[...new Set(c)].slice(0,3)],why:`\\(\\frac{dz}{dt}=y\\cdot${a}+x\\cdot${2*b}t=${3*a*b}t^2\\).`}}
+function qB(){const c=pick([
+  {t:`Si ${m('z=f(x,y)')} con ${m('x=s+t')} e ${m('y=s-t')}, entonces ${m('\\frac{\\partial z}{\\partial t}')} es…`,ans:'f_x-f_y',d:['f_x+f_y','f_x\\,f_y','-f_x+f_y'],why:'\\(x_t=1\\), \\(y_t=-1\\).'},
+  {t:`Si ${m('z=f(x,y)')} con ${m('x=st')} e ${m('y=s^2')}, entonces ${m('\\frac{\\partial z}{\\partial s}')} es…`,ans:'t\\,f_x+2s\\,f_y',d:['f_x+f_y','s\\,f_x+2s\\,f_y','t\\,f_x'],why:'\\(x_s=t\\), \\(y_s=2s\\).'},
+  {t:`Si ${m('z=f(u)')} con ${m('u=x^2+y^2')}, entonces ${m('\\frac{\\partial z}{\\partial x}')} es…`,ans:'2x\\,f\'(u)',d:['f\'(u)','2x+f\'(u)','(x^2+y^2)\\,f\'(u)'],why:'\\(u_x=2x\\).'}]);
+  return {t:c.t,ans:c.ans,opts:[c.ans,...c.d],why:c.why}}
+function qC(){// árbol: w de mm variables, cada una de n variables
+  const mm=ri(2,4),n=ri(1,3);const ans=String(mm);
+  const o=[...new Set([ans,String(mm*n),String(mm+n),String(n),String(mm+1),String(mm+2)])].filter(v=>v!=='0').slice(0,4);
+  const dep=n===1?'cada una de ellas depende solo de \\(t\\)':`cada una de ellas depende de ${n} variables, entre ellas \\(t\\)`;
+  return {t:`${m('w')} depende de ${mm} variables, y ${dep}. ¿Cuántos términos tiene ${m(n>1?'\\frac{\\partial w}{\\partial t}':'\\frac{dw}{dt}')}?`,ans,opts:o,why:'un término por cada camino de \\(w\\) a \\(t\\) en el árbol.'}}
+function qD(){const c=pick([
+  {e:'x^2+y^2=25',p:'(3,4)',ans:'-\\frac34',d:['\\frac34','-\\frac43','\\frac43'],w:'\\(-\\frac{F_x}{F_y}=-\\frac{2x}{2y}\\).'},
+  {e:'x^2+xy+y^2=7',p:'(1,2)',ans:'-\\frac45',d:['\\frac45','-\\frac54','-\\frac25'],w:'\\(-\\frac{2x+y}{x+2y}=-\\frac{4}{5}\\).'},
+  {e:'x^3+y^3=6xy',p:'(3,3)',ans:'-1',d:['1','0','-\\frac12'],w:'\\(-\\frac{3x^2-6y}{3y^2-6x}\\).'},
+  {e:'xy=6',p:'(2,3)',ans:'-\\frac32',d:['\\frac32','-\\frac23','\\frac23'],w:'\\(-\\frac{F_x}{F_y}=-\\frac yx\\).'}]);
+  return {t:`Si ${m(c.e)}, ¿cuánto vale ${m('\\frac{dy}{dx}')} en ${m(c.p)}?`,ans:c.ans,opts:[c.ans,...c.d],why:c.w}}
+function qE(){return pick([
+  {t:`¿Es cierto que ${m('\\frac{\\partial z}{\\partial x}\\frac{\\partial x}{\\partial t}=\\frac{\\partial z}{\\partial t}')} «cancelando» ${m('\\partial x')}?`,ans:'\\text{No: las parciales no son fracciones}',opts:['\\text{No: las parciales no son fracciones}','\\text{Sí, siempre}','\\text{Sí, si } z \\text{ es diferenciable}','\\text{Solo si } x=t'],why:'cada término es solo una rama del árbol.'},
+  {t:`En la regla de la cadena, ${m('f_x')} y ${m('f_y')} se evalúan en…`,ans:'(x(t),\\,y(t))',opts:['(x(t),\\,y(t))','(t,t)','(0,0)','(x\'(t),\\,y\'(t))'],why:'en el punto donde está la curva en el instante \\(t\\).'},
+  {t:`Si un punto recorre una curva de nivel de ${m('f')}, entonces ${m('\\frac{dz}{dt}')}…`,ans:'=0',opts:['=0','>0','<0','\\text{no existe}'],why:'la altura no cambia sobre una curva de nivel.'}])}
+function newQuiz(){qs=shuffle([qA(),qB(),qC(),qD(),qE()]);qs.forEach(q=>{q.opts=shuffle([...new Set(q.opts)])});render()}
+function render(){
+  $('quiz').innerHTML=qs.map((q,i)=>`<div class="q"><div class="enun">${i+1}. ${q.t}</div><div class="opts" style="margin:6px 0">${q.opts.map((o,j)=>`<label style="display:block;margin:3px 0"><input type="radio" name="q${i}" value="${j}"> ${m(o)}</label>`).join('')}</div><button class="btn" data-chk="${i}">Revisar</button> <button class="btn acc" data-ver="${i}">Ver respuesta</button><div class="fb" id="fb${i}"></div></div>`).join('');
+  qs.forEach(q=>q.st=null);score();setTeX($('quiz'),$('quiz').innerHTML);
+  document.querySelectorAll('[data-chk]').forEach(b=>b.onclick=()=>check(+b.dataset.chk));
+  document.querySelectorAll('[data-ver]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ver,q=qs[i];if(q.st!=='ok')q.st='visto';$('fb'+i).className='fb';setTeX($('fb'+i),'Respuesta: '+m(q.ans)+' — '+q.why);score()});
+}
+function check(i){const q=qs[i],sel=document.querySelector(`input[name="q${i}"]:checked`),f=$('fb'+i);
+  if(!sel){f.className='fb no';f.textContent='Elige una alternativa.';return}
+  if(q.opts[+sel.value]===q.ans){f.className='fb ok';f.textContent='¡Correcto!';if(q.st!=='visto')q.st='ok'}else{f.className='fb no';f.textContent='No coincide. Revisa e inténtalo de nuevo.'}score()}
+function score(){const n=qs.filter(q=>q.st==='ok').length;$('score').textContent=qs.length?`Correctas: ${n} de ${qs.length}`:''}
+$('newQ').onclick=newQuiz;
+
+// ---------- control ----------
+let drag=null;
+cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.008;pitch=Math.max(-1.5,Math.min(1.5,pitch+(e.clientY-drag[1])*.008));drag=[e.clientX,e.clientY];draw()});
+cv.addEventListener('pointerup',()=>drag=null);
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.4,Math.min(3,zoom*(e.deltaY<0?1.1:.9)));draw()},{passive:false});
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{if(b.dataset.view==='iso'){yaw=-.75;pitch=.38}else{yaw=0;pitch=Math.PI/2-0.01}zoom=1;draw()});
+$('spin').onclick=()=>{spin=!spin;$('spin').textContent=spin?'Detener':'Girar solo';if(spin)loop()};
+function loop(){if(!spin)return;yaw+=.01;draw();requestAnimationFrame(loop)}
+$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{const t=+b.dataset.t;$('tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.step').forEach((s,i)=>s.classList.toggle('on',i===t));if(t===1&&!qs.length)newQuiz()});
+setF(0);
+</script>
+</body>
+</html>
