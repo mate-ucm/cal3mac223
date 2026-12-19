@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Límites por caminos</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --p:#0f4c5c; --pl:#e6f0f2; --a:#e09f3e; --ao:#8f5a0a; --al:#fdf4e3;
+  --ok:#2f6b3a; --okl:#e3f1e5; --er:#9e2a2b; --erl:#fbeaea;
+  --ink:#10191c; --mute:#4a5568; --line:#c9d6d9; --bg:#f6f9fa;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Source Sans 3',system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:18px;line-height:1.45}
+header{background:linear-gradient(120deg,var(--p),#0a333e);color:#fff;padding:18px 28px}
+header .k{color:var(--a);font-size:14px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+header h1{margin:4px 0 2px;font-size:30px}
+header p{margin:0;opacity:.85}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px 28px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{font:600 16px 'Source Sans 3',sans-serif;border:2px solid var(--p);background:#fff;color:var(--p);padding:7px 14px;border-radius:999px;cursor:pointer}
+nav button.on{background:var(--p);color:#fff}
+nav button .n{display:inline-block;background:var(--a);color:#0a333e;border-radius:50%;width:22px;height:22px;line-height:22px;text-align:center;font-size:13px;margin-right:6px}
+main{display:grid;grid-template-columns:minmax(340px,1fr) minmax(360px,1.1fr);gap:20px;padding:20px 28px;max-width:1400px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+.card h2{margin:0 0 8px;color:var(--p);font-size:22px}
+.card h3{margin:12px 0 6px;color:var(--p);font-size:18px}
+.vin{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0}
+.vec{border-left:5px solid;padding:6px 10px;border-radius:6px;background:var(--bg)}
+.vec b{display:block;font-size:15px;margin-bottom:4px}
+.vec input{width:52px;font:500 16px 'JetBrains Mono',monospace;padding:4px;border:1px solid var(--line);border-radius:6px;text-align:center}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.btn{font:600 15px 'Source Sans 3',sans-serif;border:1px solid var(--p);background:var(--pl);color:var(--p);padding:5px 12px;border-radius:8px;cursor:pointer}
+.btn:hover{background:var(--p);color:#fff}
+.btn.acc{border-color:var(--ao);background:var(--al);color:var(--ao)}
+.btn.acc:hover{background:var(--ao);color:#fff}
+.calc{font-size:17px;background:var(--bg);border-radius:8px;padding:10px 12px;margin:6px 0;line-height:1.75;overflow-x:auto}
+.calc .r{color:var(--p);font-weight:700}
+.calc mjx-container{margin:0 !important}
+#tv{font-family:'JetBrains Mono',monospace}
+.box{border-left:5px solid var(--p);background:var(--pl);padding:10px 14px;border-radius:8px;margin:10px 0}
+.box.o{border-color:var(--ao);background:var(--al)}
+.box.g{border-color:var(--ok);background:var(--okl)}
+.box.r{border-color:var(--er);background:var(--erl)}
+.tag{display:inline-block;font-weight:700;font-size:15px;padding:3px 12px;border-radius:999px}
+.tag.ok{background:var(--okl);color:var(--ok)}.tag.no{background:var(--erl);color:var(--er)}.tag.pa{background:var(--pl);color:var(--p)}.tag.cr{background:var(--al);color:var(--ao)}
+.step{display:none}.step.on{display:block}
+.slider{display:flex;align-items:center;gap:10px;margin:6px 0}
+.slider input[type=range]{flex:1}
+#cv{width:100%;height:auto;aspect-ratio:1/0.9;background:#fff;border:1px solid var(--line);border-radius:12px;cursor:grab;touch-action:none;display:block}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:15px;margin-top:8px}
+.leg span::before{content:'';display:inline-block;width:16px;height:4px;border-radius:2px;background:currentColor;margin-right:6px;vertical-align:middle}
+.small{font-size:14px;color:var(--mute)}
+.q{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0}
+.q .enun{font-weight:600}
+.q input.ans{width:64px;font:500 16px 'JetBrains Mono',monospace;padding:4px;border:1px solid var(--line);border-radius:6px;text-align:center;margin:0 3px}
+.q select{font:16px 'Source Sans 3';padding:3px}
+.fb{margin-top:6px;font-weight:600}.fb.ok{color:var(--ok)}.fb.no{color:var(--er)}
+.score{font-size:20px;font-weight:700;color:var(--p)}
+footer{text-align:center;font-size:13px;color:var(--mute);padding:10px 0 20px}
+</style>
+<style>
+.ang{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.ang div{flex:1;min-width:150px;border-radius:10px;padding:8px 12px;text-align:center}
+.ang .lab{font-size:14px;color:var(--mute);display:block}
+.ang .v{font-size:24px;font-weight:700}
+.surf{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.surf .btn.on{background:var(--p);color:#fff}
+.slider b{min-width:150px}
+.planeSel .btn.on{background:var(--ao);color:#fff;border-color:var(--ao)}
+</style>
+<script>
+MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre']},chtml:{scale:1.0}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" id="MathJax-script" async></script>
+</head>
+<body>
+<style>
+.surf{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.surf .btn.on{background:var(--p);color:#fff}
+.slider b{min-width:70px}
+table.tv{border-collapse:collapse;width:100%;font-family:'JetBrains Mono',monospace;font-size:15px;margin:6px 0}
+table.tv td,table.tv th{border-bottom:1px solid var(--line);padding:4px 8px;text-align:right}
+table.tv th{font-family:'Source Sans 3';color:var(--p);text-align:right}
+.verd{font-weight:700;padding:8px 12px;border-radius:8px;margin:8px 0}
+.verd.no{background:var(--erl);color:var(--er)}.verd.si{background:var(--okl);color:var(--ok)}.verd.pend{background:var(--al);color:var(--ao)}
+</style>
+<header>
+  <div class="k">Cálculo en Varias Variables · MAC223 · Unidad 2 · Sesión 12</div>
+  <h1>Límites por caminos</h1>
+  <p>Acércate al origen por rectas y por parábolas, y mira qué valor toma la función a lo largo de cada camino. Si dos caminos dan valores distintos, el límite no existe.</p>
+</header>
+<nav id="tabs">
+  <button data-t="0" class="on"><span class="n">1</span>Caminos</button>
+  <button data-t="1"><span class="n">2</span>Ponte a prueba</button>
+</nav>
+<main>
+<section>
+  <div class="card step on" id="s0">
+    <h2>Elige la función y el camino</h2>
+    <div class="surf" id="fSel"></div>
+    <div class="surf" id="cSel">
+      <button class="btn on" data-c="r">Recta \(y=mx\)</button>
+      <button class="btn" data-c="p">Parábola \(y=kx^2\)</button>
+      <button class="btn" data-c="e">Eje \(y\) \((x=0)\)</button>
+    </div>
+    <div class="slider" id="parRow"><b id="parLab">\(m=\)</b><input type="range" id="par" min="-3" max="3" step="0.25" value="1"><span id="vpar" class="calc" style="margin:0;padding:3px 8px"></span></div>
+    <div class="slider"><b>\(t=\)</b><input type="range" id="tt" min="0.001" max="1" step="0.001" value="0.8"><span id="vt" class="calc" style="margin:0;padding:3px 8px"></span></div>
+    <div class="btns"><button class="btn acc" id="go">Acercarse al origen</button></div>
+    <div class="calc" id="cEq"></div>
+    <table class="tv" id="tab"></table>
+    <div id="verd"></div>
+    <p class="small">Prueba varias rectas y varias parábolas. ¿Encuentras dos caminos con valores distintos?</p>
+  </div>
+
+  <div class="card step" id="s1">
+    <h2>Ponte a prueba</h2>
+    <p>Cinco ejercicios al azar: evaluar, caminos y existencia del límite.</p>
+    <div class="btns"><button class="btn acc" id="newQ">Nuevos ejercicios</button><span class="score" id="score"></span></div>
+    <div id="quiz"></div>
+  </div>
+</section>
+
+<section>
+  <div class="card" style="position:sticky;top:64px">
+    <h2>Gráfico en el espacio</h2>
+    <canvas id="cv" width="760" height="684"></canvas>
+    <div class="leg" id="leg"></div>
+    <div class="btns">
+      <button class="btn" data-view="iso">Vista inicial</button>
+      <button class="btn" data-view="xy">Desde arriba</button>
+      <button class="btn" data-view="xz">De frente</button>
+      <button class="btn" id="spin">Girar solo</button>
+    </div>
+    <p class="small">Arrastra para girar; la rueda del mouse acerca o aleja. La curva roja es el camino levantado sobre la superficie; el punto es \((x,y,f(x,y))\) para el \(t\) elegido.</p>
+  </div>
+</section>
+</main>
+<footer>Depto. de Matemática, Física y Estadística · UCM · MAC223 · Elaborado con asistencia de Claude (Anthropic)</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const r4=x=>Math.round(x*10000)/10000;
+const H=x=>{x=Math.round(x*100)/100;x=Object.is(x,-0)?0:x;return x.toString().replace('.',',')};
+const N4=x=>{x=r4(x);x=Object.is(x,-0)?0:x;return x.toString().replace('.',',')};
+const T=x=>{x=Math.round(x*10000)/10000;x=Object.is(x,-0)?0:x;return x.toString().replace('.','{,}')};
+const m=s=>'\\('+s+'\\)';
+function setTeX(el,html){el.innerHTML=html;if(window.MathJax&&MathJax.typesetPromise){MathJax.typesetClear&&MathJax.typesetClear([el]);MathJax.typesetPromise([el]).catch(()=>{})}}
+const fr=(n,d)=>{const g=(a,b)=>b?g(b,a%b):Math.abs(a);const s=g(n,d);n/=s;d/=s;if(d<0){n=-n;d=-d}return d===1?String(n):(n<0?'-':'')+'\\frac{'+Math.abs(n)+'}{'+d+'}'};
+// funciones: valor, TeX, fórmula por recta (TeX y valor límite), por parábola, eje y, ¿existe?
+const F=[
+ {tex:'\\frac{2xy}{x^2+y^2}',f:(x,y)=>2*x*y/(x*x+y*y),zs:1,
+  r:{tx:'\\frac{2m}{1+m^2}',L:p=>2*p/(1+p*p)},p:{tx:'\\frac{2kx}{1+k^2x^2}\\to0',L:p=>0},e:0,ex:false,
+  why:'cada recta da un valor distinto: por \\(y=x\\) vale 1 y por \\(y=-x\\) vale \\(-1\\).'},
+ {tex:'\\frac{x^2y}{x^4+y^2}',f:(x,y)=>x*x*y/(x**4+y*y),zs:1.6,
+  r:{tx:'\\frac{mx}{x^2+m^2}\\to0',L:p=>0},p:{tx:'\\frac{k}{1+k^2}',L:p=>p/(1+p*p)},e:0,ex:false,
+  why:'todas las rectas dan 0, pero la parábola \\(y=x^2\\) da \\(\\tfrac12\\).'},
+ {tex:'\\frac{x^2-y^2}{x^2+y^2}',f:(x,y)=>(x*x-y*y)/(x*x+y*y),zs:1,
+  r:{tx:'\\frac{1-m^2}{1+m^2}',L:p=>(1-p*p)/(1+p*p)},p:{tx:'\\frac{1-k^2x^2}{1+k^2x^2}\\to1',L:p=>1},e:-1,ex:false,
+  why:'por el eje \\(x\\) vale 1 y por el eje \\(y\\) vale \\(-1\\).'},
+ {tex:'\\frac{x^2y^2}{x^2+y^2}',f:(x,y)=>x*x*y*y/(x*x+y*y),zs:4,
+  r:{tx:'\\frac{m^2x^2}{1+m^2}\\to0',L:p=>0},p:{tx:'\\frac{k^2x^4}{1+k^2x^2}\\to0',L:p=>0},e:0,ex:true,
+  why:'existe y vale 0: \\(\\left|\\frac{x^2y^2}{x^2+y^2}\\right|\\le y^2\\to0\\) (encajonamiento).'},
+ {tex:'\\frac{5x^2y}{x^2+y^2}',f:(x,y)=>5*x*x*y/(x*x+y*y),zs:0.5,
+  r:{tx:'\\frac{5mx}{1+m^2}\\to0',L:p=>0},p:{tx:'\\frac{5kx^2}{1+k^2x^2}\\to0',L:p=>0},e:0,ex:true,
+  why:'existe y vale 0: \\(\\left|\\frac{5x^2y}{x^2+y^2}\\right|\\le5|y|\\to0\\) (encajonamiento).'}];
+let tab=0,fi=1,cam='r',spin=false,seen=new Set(),anim=null;
+const path=(t)=>{const p=+$('par').value;return cam==='r'?[t,p*t]:cam==='p'?[t,p*t*t]:[0,t]};
+
+// ---------- 3D ----------
+const cv=$('cv'),ctx=cv.getContext('2d');let yaw=-0.75,pitch=0.42,zoom=1;
+function P(p){const [x,y,z]=p,cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  const X=x*cy-y*sy,Y=x*sy+y*cy,k=cv.width*0.36/3.4*zoom;return [cv.width/2+X*k,cv.height*0.55-(z*cp+Y*sp)*k]}
+function poly(pts,col,w){if(pts.length<2)return;ctx.beginPath();pts.forEach((p,i)=>{const q=P(p);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])});ctx.strokeStyle=col;ctx.lineWidth=w;ctx.stroke()}
+const S=2.6; // [-1,1] -> [-S,S]
+function surface(G){const N=28,Z=z=>z*G.zs*1.5;
+  for(let dir=0;dir<2;dir++)for(let i=0;i<=N;i++){let run=[];
+    for(let j=0;j<=90;j++){const a=-1+2*i/N,b=-1+2*j/90,x=dir?a:b,y=dir?b:a;const z=G.f(x,y);
+      if(isFinite(z)&&Math.abs(z*G.zs)<=1.25)run.push([x*S,y*S,Z(z)]);else{poly(run,'rgba(15,76,92,.38)',1);run=[]}}
+    poly(run,'rgba(15,76,92,.38)',1)}}
+function axes(){[[[3.2,0,0],'x'],[[0,3.2,0],'y'],[[0,0,2.4],'z']].forEach(([e,l])=>{poly([e.map(v=>-v),e],'#9aa9ae',1.3);const q=P(e);ctx.font='italic 600 20px "Source Sans 3"';ctx.fillStyle='#4a5568';ctx.fillText(l,q[0]+5,q[1]+5)})}
+function draw(){const G=F[fi],Z=z=>z*G.zs*1.5;ctx.clearRect(0,0,cv.width,cv.height);axes();surface(G);
+  const tv=+$('tt').value;
+  for(const sg of [1,-1]){const pts=[],sh=[];for(let i=1;i<=200;i++){const t=sg*i/200;const [x,y]=path(t);if(Math.abs(y)>1)continue;const z=G.f(x,y);if(!isFinite(z))continue;pts.push([x*S,y*S,Z(z)]);sh.push([x*S,y*S,0])}
+    poly(sh,'rgba(192,122,26,.85)',2.5);poly(pts,'#9e2a2b',3.5)}
+  const [x,y]=path(tv);const z=G.f(x,y);if(isFinite(z)&&Math.abs(y)<=1){const q=P([x*S,y*S,Z(z)]);ctx.beginPath();ctx.arc(q[0],q[1],7,0,7);ctx.fillStyle='#9e2a2b';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()}
+  const o=P([0,0,0]);ctx.beginPath();ctx.arc(o[0],o[1],6,0,7);ctx.strokeStyle='#0f4c5c';ctx.lineWidth=2;ctx.stroke();
+  $('leg').innerHTML='<span style="color:rgba(15,76,92,.9)">gráfica de f</span><span style="color:#9e2a2b">camino sobre la superficie</span><span style="color:#c07a1a">camino en el plano xy</span>'}
+
+// ---------- textos ----------
+function updVals(){const p=+$('par').value,t=+$('tt').value;$('vpar').textContent=H(p);$('vt').textContent=N4(t);
+  const G=F[fi];const ts=[0.5,0.1,0.01,0.001];
+  $('tab').innerHTML='<tr><th>t</th>'+ts.map(t=>`<th>${N4(t)}</th>`).join('')+'</tr><tr><th>f a lo largo del camino</th>'+ts.map(t=>{const [x,y]=path(t);const v=G.f(x,y);return `<td>${isFinite(v)?N4(v):'—'}</td>`}).join('')+'</tr>';draw()}
+function camTeX(){const p=+$('par').value,c=p===1?'':p===-1?'-':T(p);return p===0&&cam!=='e'?'y=0':cam==='r'?`y=${c}x`:cam==='p'?`y=${c}x^2`:'x=0'}
+function limCam(){const G=F[fi],p=+$('par').value;return cam==='r'?G.r.L(p):cam==='p'?G.p.L(p):G.e}
+function updTeX(){const G=F[fi],p=+$('par').value,L=limCam();
+  const fam=cam==='r'?`\\text{por } y=mx:\\ f(x,mx)=${G.r.tx}`:cam==='p'?`\\text{por } y=kx^2:\\ f(x,kx^2)=${G.p.tx}`:`\\text{por } x=0:\\ f(0,y)=${G.e}`;
+  seen.add(r4(L));
+  setTeX($('cEq'),`${m('f(x,y)='+G.tex)}<br>${m(fam)}<br>Por el camino ${m(camTeX())}, el límite es ${m('\\mathbf{'+T(L)+'}')}.`);
+  const v=$('verd');
+  if(seen.size>1){v.className='verd no';setTeX(v,`Ya encontraste caminos con valores distintos (${[...seen].sort((a,b)=>a-b).map(x=>m(T(x))).join(', ')}): <b>el límite no existe</b>.`)}
+  else if(G.ex){v.className='verd pend';setTeX(v,`Todos los caminos que probaste dan ${m(T(L))}. Eso no demuestra nada… en este caso el límite ${G.why}`)}
+  else{v.className='verd pend';setTeX(v,`Todos los caminos que probaste dan ${m(T(L))}. ¿Será el límite? Sigue buscando otros caminos.`)}}
+function setF(i){fi=i;seen=new Set();document.querySelectorAll('#fSel .btn').forEach((b,j)=>b.classList.toggle('on',j===i));updVals();updTeX()}
+function setC(c){cam=c;document.querySelectorAll('#cSel .btn').forEach(b=>b.classList.toggle('on',b.dataset.c===c));
+  $('parRow').style.display=c==='e'?'none':'flex';setTeX($('parLab'),c==='p'?m('k='):m('m='));updVals();updTeX()}
+$('fSel').innerHTML=F.map((G,i)=>`<button class="btn" data-f="${i}">\\(${G.tex}\\)</button>`).join('');
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>setF(+b.dataset.f));
+document.querySelectorAll('#cSel .btn').forEach(b=>b.onclick=()=>setC(b.dataset.c));
+$('par').addEventListener('input',updVals);$('par').addEventListener('change',updTeX);
+$('tt').addEventListener('input',updVals);
+$('go').onclick=()=>{if(anim)cancelAnimationFrame(anim);let t=1;const step=()=>{t*=0.97;$('tt').value=Math.max(t,0.001);updVals();if(t>0.002)anim=requestAnimationFrame(step)};step()};
+
+// ---------- Ponte a prueba ----------
+let qs=[];
+function qA(){const p=pick([0,1,-1,2,-2,3]);const L=fr(2*p,1+p*p);
+  return {t:`¿Qué valor da ${m('\\frac{2xy}{x^2+y^2}')} al acercarse a \\((0,0)\\) por la recta ${m('y='+(p===1?'':p===-1?'-':p)+'x')}?`,ans:L,
+   opts:shuffle([...new Set([L,'0','1',fr(2*p,1),'\\text{no existe}'])]).slice(0,4).concat([]),why:`${m('f(x,'+p+'x)=\\frac{2\\cdot'+p+'x^2}{x^2+'+(p*p)+'x^2}='+L)}.`}}
+function qB(){const c=pick([[1,2,'\\frac{xy}{x^2+y^2}',fr(2,5)],[2,1,'\\frac{x+y}{x^2+1}',fr(3,5)],[1,1,'\\frac{x^2+3y}{x+y}','2'],[0,1,'\\frac{x^2+y^2}{y+1}',fr(1,2)],[3,-1,'\\frac{x-y}{x^2+y^2}',fr(4,10)]]);
+  return {t:`Calcula ${m('\\lim_{(x,y)\\to('+c[0]+','+c[1]+')}'+c[2])}.`,ans:c[3],opts:shuffle([...new Set([c[3],'0','\\text{no existe}','1'])]),why:'el denominador no se anula en el punto: basta evaluar.'}}
+function qC(){const c=pick([['\\frac{x^2-y^2}{x-y}','(1,1)','2','se simplifica: \\(x+y\\to2\\).'],['\\frac{x^2-4y^2}{x-2y}','(2,1)','4','se simplifica: \\(x+2y\\to4\\).'],['\\frac{x^2-y}{x-\\sqrt y}','(1,1)','2','se simplifica: \\(x+\\sqrt y\\to2\\).']]);
+  return {t:`Calcula ${m('\\lim_{(x,y)\\to'+c[1]+'}'+c[0])}.`,ans:c[2],opts:shuffle([c[2],'0','\\text{no existe}','\\tfrac{0}{0}']),why:c[3]}}
+function qD(){const c=pick([['\\frac{x^2y}{x^4+y^2}',false],['\\frac{2xy}{x^2+y^2}',false],['\\frac{x^2-y^2}{x^2+y^2}',false],['\\frac{x^2y^2}{x^2+y^2}',true],['\\frac{5x^2y}{x^2+y^2}',true],['\\frac{y^3}{x^2+y^2}',true],['\\frac{xy}{x^4+y^4}',false]]);
+  return {t:`¿Existe ${m('\\lim_{(x,y)\\to(0,0)}'+c[0])}?`,ans:c[1]?'\\text{sí, vale } 0':'\\text{no existe}',opts:shuffle(['\\text{sí, vale } 0','\\text{no existe}','\\text{sí, vale } 1','\\text{sí, vale } \\tfrac12']),why:c[1]?'se demuestra con el encajonamiento.':'hay dos caminos con valores distintos.'}}
+function qE(){return pick([
+  {t:'Por todas las rectas \\(y=mx\\) el límite de \\(f\\) en \\((0,0)\\) vale 0. Entonces…',ans:'\\text{aún no se sabe si el límite existe}',opts:shuffle(['\\text{aún no se sabe si el límite existe}','\\text{el límite vale } 0','\\text{el límite no existe}','f(0,0)=0']),why:'otro camino (por ejemplo una parábola) podría dar otro valor.'},
+  {t:'Para demostrar que un límite <b>existe</b> se usa…',ans:'\\text{el teorema del encajonamiento}',opts:shuffle(['\\text{el teorema del encajonamiento}','\\text{dos caminos}','\\text{una tabla de valores}','\\text{todas las rectas}']),why:'los caminos y las tablas solo sirven para conjeturar o para mostrar que no existe.'},
+  {t:'Por el camino \\(C_1\\) el límite vale 2 y por \\(C_2\\) vale 3. Entonces el límite…',ans:'\\text{no existe}',opts:shuffle(['\\text{no existe}','\\text{vale } 2{,}5','\\text{vale } 2','\\text{vale } 3']),why:'teorema de los dos caminos.'}])}
+function newQuiz(){qs=shuffle([qA(),qB(),qC(),qD(),qE()]);qs.forEach(q=>{if(!q.opts.includes(q.ans))q.opts[0]=q.ans;q.opts=shuffle([...new Set(q.opts)])});render()}
+function render(){
+  $('quiz').innerHTML=qs.map((q,i)=>`<div class="q"><div class="enun">${i+1}. ${q.t}</div><div class="opts" style="margin:6px 0">${q.opts.map((o,j)=>`<label style="display:block;margin:3px 0"><input type="radio" name="q${i}" value="${j}"> ${m(o)}</label>`).join('')}</div><button class="btn" data-chk="${i}">Revisar</button> <button class="btn acc" data-ver="${i}">Ver respuesta</button><div class="fb" id="fb${i}"></div></div>`).join('');
+  qs.forEach(q=>q.st=null);score();setTeX($('quiz'),$('quiz').innerHTML);
+  document.querySelectorAll('[data-chk]').forEach(b=>b.onclick=()=>check(+b.dataset.chk));
+  document.querySelectorAll('[data-ver]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ver,q=qs[i];if(q.st!=='ok')q.st='visto';$('fb'+i).className='fb';setTeX($('fb'+i),'Respuesta: '+m(q.ans)+' — '+q.why);score()});
+}
+function check(i){const q=qs[i],sel=document.querySelector(`input[name="q${i}"]:checked`),f=$('fb'+i);
+  if(!sel){f.className='fb no';f.textContent='Elige una alternativa.';return}
+  if(q.opts[+sel.value]===q.ans){f.className='fb ok';f.textContent='¡Correcto!';if(q.st!=='visto')q.st='ok'}else{f.className='fb no';f.textContent='No coincide. Revisa e inténtalo de nuevo.'}score()}
+function score(){const n=qs.filter(q=>q.st==='ok').length;$('score').textContent=qs.length?`Correctas: ${n} de ${qs.length}`:''}
+$('newQ').onclick=newQuiz;
+
+// ---------- control ----------
+let drag=null;
+cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.008;pitch=Math.max(-1.5,Math.min(1.5,pitch+(e.clientY-drag[1])*.008));drag=[e.clientX,e.clientY];draw()});
+cv.addEventListener('pointerup',()=>drag=null);
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.4,Math.min(3,zoom*(e.deltaY<0?1.1:.9)));draw()},{passive:false});
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{const v=b.dataset.view;if(v==='iso'){yaw=-.75;pitch=.42}else if(v==='xy'){yaw=0;pitch=1.5}else{yaw=0;pitch=0}zoom=1;draw()});
+$('spin').onclick=()=>{spin=!spin;$('spin').textContent=spin?'Detener':'Girar solo';if(spin)loop()};
+function loop(){if(!spin)return;yaw+=.01;draw();requestAnimationFrame(loop)}
+$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=+b.dataset.t;$('tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.step').forEach((s,i)=>s.classList.toggle('on',i===tab));if(tab===1&&!qs.length)newQuiz();draw()});
+setC('r');setF(1);
+</script>
+</body>
+</html>
