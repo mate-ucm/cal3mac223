@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zoom y diferenciabilidad · MAC223</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --p:#0f4c5c; --pl:#e6f0f2; --a:#e09f3e; --ao:#8f5a0a; --al:#fdf4e3;
+  --ok:#2f6b3a; --okl:#e3f1e5; --er:#9e2a2b; --erl:#fbeaea;
+  --ink:#10191c; --mute:#4a5568; --line:#c9d6d9; --bg:#f6f9fa;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Source Sans 3',system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:18px;line-height:1.45}
+header{background:linear-gradient(120deg,var(--p),#0a333e);color:#fff;padding:18px 28px}
+header .k{color:var(--a);font-size:14px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+header h1{margin:4px 0 2px;font-size:30px}
+header p{margin:0;opacity:.85}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px 28px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{font:600 16px 'Source Sans 3',sans-serif;border:2px solid var(--p);background:#fff;color:var(--p);padding:7px 14px;border-radius:999px;cursor:pointer}
+nav button.on{background:var(--p);color:#fff}
+nav button .n{display:inline-block;background:var(--a);color:#0a333e;border-radius:50%;width:22px;height:22px;line-height:22px;text-align:center;font-size:13px;margin-right:6px}
+main{display:grid;grid-template-columns:minmax(340px,1fr) minmax(360px,1.1fr);gap:20px;padding:20px 28px;max-width:1400px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+.card h2{margin:0 0 8px;color:var(--p);font-size:22px}
+.card h3{margin:12px 0 6px;color:var(--p);font-size:18px}
+.vin{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0}
+.vec{border-left:5px solid;padding:6px 10px;border-radius:6px;background:var(--bg)}
+.vec b{display:block;font-size:15px;margin-bottom:4px}
+.vec input{width:52px;font:500 16px 'JetBrains Mono',monospace;padding:4px;border:1px solid var(--line);border-radius:6px;text-align:center}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.btn{font:600 15px 'Source Sans 3',sans-serif;border:1px solid var(--p);background:var(--pl);color:var(--p);padding:5px 12px;border-radius:8px;cursor:pointer}
+.btn:hover{background:var(--p);color:#fff}
+.btn.acc{border-color:var(--ao);background:var(--al);color:var(--ao)}
+.btn.acc:hover{background:var(--ao);color:#fff}
+.calc{font-size:17px;background:var(--bg);border-radius:8px;padding:10px 12px;margin:6px 0;line-height:1.75;overflow-x:auto}
+.calc .r{color:var(--p);font-weight:700}
+.calc mjx-container{margin:0 !important}
+#tv{font-family:'JetBrains Mono',monospace}
+.box{border-left:5px solid var(--p);background:var(--pl);padding:10px 14px;border-radius:8px;margin:10px 0}
+.box.o{border-color:var(--ao);background:var(--al)}
+.box.g{border-color:var(--ok);background:var(--okl)}
+.box.r{border-color:var(--er);background:var(--erl)}
+.tag{display:inline-block;font-weight:700;font-size:15px;padding:3px 12px;border-radius:999px}
+.tag.ok{background:var(--okl);color:var(--ok)}.tag.no{background:var(--erl);color:var(--er)}.tag.pa{background:var(--pl);color:var(--p)}.tag.cr{background:var(--al);color:var(--ao)}
+.step{display:none}.step.on{display:block}
+.slider{display:flex;align-items:center;gap:10px;margin:6px 0}
+.slider input[type=range]{flex:1}
+#cv{width:100%;height:auto;aspect-ratio:1/0.9;background:#fff;border:1px solid var(--line);border-radius:12px;cursor:grab;touch-action:none;display:block}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:15px;margin-top:8px}
+.leg span::before{content:'';display:inline-block;width:16px;height:4px;border-radius:2px;background:currentColor;margin-right:6px;vertical-align:middle}
+.small{font-size:14px;color:var(--mute)}
+.q{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0}
+.q .enun{font-weight:600}
+.q input.ans{width:64px;font:500 16px 'JetBrains Mono',monospace;padding:4px;border:1px solid var(--line);border-radius:6px;text-align:center;margin:0 3px}
+.q select{font:16px 'Source Sans 3';padding:3px}
+.fb{margin-top:6px;font-weight:600}.fb.ok{color:var(--ok)}.fb.no{color:var(--er)}
+.score{font-size:20px;font-weight:700;color:var(--p)}
+footer{text-align:center;font-size:13px;color:var(--mute);padding:10px 0 20px}
+</style>
+<style>
+.ang{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.ang div{flex:1;min-width:150px;border-radius:10px;padding:8px 12px;text-align:center}
+.ang .lab{font-size:14px;color:var(--mute);display:block}
+.ang .v{font-size:24px;font-weight:700}
+.surf{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.surf .btn.on{background:var(--p);color:#fff}
+.slider b{min-width:150px}
+.planeSel .btn.on{background:var(--ao);color:#fff;border-color:var(--ao)}
+</style>
+<script>
+MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre']},chtml:{scale:1.0}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" id="MathJax-script" async></script>
+</head>
+<body>
+<style>
+.surf{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.surf .btn.on{background:var(--p);color:#fff}
+.slider b{min-width:90px}
+</style>
+<header>
+  <div class="k">Cálculo en Varias Variables · MAC223 · Unidad 2 · Sesión 15</div>
+  <h1>Zoom y diferenciabilidad</h1>
+  <p>Acércate a un punto de la superficie. Si la función es diferenciable, al hacer zoom la superficie se confunde con su plano tangente. Si no, conserva sus «puntas» o «arrugas» a cualquier escala.</p>
+</header>
+<nav id="tabs">
+  <button data-t="0" class="on"><span class="n">1</span>Explora</button>
+  <button data-t="1"><span class="n">2</span>Ponte a prueba</button>
+</nav>
+<main>
+<section>
+  <div class="card step on" id="s0">
+    <h2>Elige la función, el punto y el zoom</h2>
+    <div class="surf" id="fSel"></div>
+    <div class="slider"><b>\(a=\)</b><input type="range" id="sa" min="-1.5" max="1.5" step="0.5" value="0"><span id="va" class="calc" style="margin:0;padding:3px 8px"></span></div>
+    <div class="slider"><b>\(b=\)</b><input type="range" id="sb" min="-1.5" max="1.5" step="0.5" value="0"><span id="vb" class="calc" style="margin:0;padding:3px 8px"></span></div>
+    <div class="slider"><b>Ventana \(r=\)</b><input type="range" id="sz" min="0" max="5" step="0.01" value="0"><span id="vz" class="calc" style="margin:0;padding:3px 8px"></span></div>
+    <div class="btns"><button class="btn" id="zin">Acercar ×10</button><button class="btn" id="zout">Volver a \(r=1\)</button></div>
+    <div class="calc" id="eq"></div>
+    <p class="small">El gráfico muestra el cuadrado \([a-r,a+r]\times[b-r,b+r]\) ampliado para que siempre se vea del mismo tamaño (la misma ampliación en los tres ejes). Prueba con \(\sqrt{|xy|}\) y con el techo en el origen.</p>
+  </div>
+
+  <div class="card step" id="s1">
+    <h2>Ponte a prueba</h2>
+    <p>Cinco ejercicios al azar: teoremas, la definición, contraejemplos y el cociente de la forma equivalente.</p>
+    <div class="btns"><button class="btn acc" id="newQ">Nuevos ejercicios</button><span class="score" id="score"></span></div>
+    <div id="quiz"></div>
+  </div>
+</section>
+
+<section>
+  <div class="card" style="position:sticky;top:64px">
+    <h2>Gráfico ampliado</h2>
+    <canvas id="cv" width="760" height="684"></canvas>
+    <div class="leg" id="leg"></div>
+    <div class="btns">
+      <button class="btn" data-view="iso">Vista inicial</button>
+      <button class="btn" data-view="lado">Mirar de lado</button>
+      <button class="btn" id="spin">Girar solo</button>
+    </div>
+    <p class="small">Arrastra para girar; la rueda del mouse acerca o aleja la cámara.</p>
+  </div>
+</section>
+</main>
+<footer>Depto. de Matemática, Física y Estadística · UCM · MAC223 · Elaborado con asistencia de Claude (Anthropic)</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const T=(x,d=4)=>{if(!isFinite(x))return '\\infty';const p=10**d;x=Math.round(x*p)/p;x=Object.is(x,-0)?0:x;return x.toString().replace('.','{,}')};
+const Tr=x=>{if(x>=0.01)return T(x,4);return x.toExponential(1).replace('.','{,}').replace(/e([+-]?)(\d+)/,(s,sg,e)=>'\\cdot10^{'+(sg==='-'?'-':'')+e+'}')};
+const m=s=>'\\('+s+'\\)';
+const pt=(x,y)=>{const A=T(x),B=T(y);return '('+A+(A.includes(',')||B.includes(',')?';\\ ':',')+B+')'};
+function setTeX(el,html){el.innerHTML=html;if(window.MathJax&&MathJax.typesetPromise){MathJax.typesetClear&&MathJax.typesetClear([el]);MathJax.typesetPromise([el]).catch(()=>{})}}
+
+// fx, fy devuelven null donde no existen
+const F=[
+ {tex:'x^2+y^2',f:(x,y)=>x*x+y*y,fx:(x,y)=>2*x,fy:(x,y)=>2*y,dif:()=>true},
+ {tex:'3x-xy^2',f:(x,y)=>3*x-x*y*y,fx:(x,y)=>3-y*y,fy:(x,y)=>-2*x*y,dif:()=>true},
+ {tex:'\\sqrt{|xy|}',f:(x,y)=>Math.sqrt(Math.abs(x*y)),
+   fx:(x,y)=>y===0?0:(x===0?null:Math.sign(x)*Math.abs(y)/(2*Math.sqrt(Math.abs(x*y)))),
+   fy:(x,y)=>x===0?0:(y===0?null:Math.sign(y)*Math.abs(x)/(2*Math.sqrt(Math.abs(x*y)))),
+   dif:(a,b)=>a!==0&&b!==0},
+ {tex:'4-\\tfrac12(|x|+|y|)',f:(x,y)=>4-0.5*(Math.abs(x)+Math.abs(y)),
+   fx:(x,y)=>x===0?null:-0.5*Math.sign(x),fy:(x,y)=>y===0?null:-0.5*Math.sign(y),dif:(a,b)=>a!==0&&b!==0},
+ {tex:'\\sqrt{x^2+y^2}',f:(x,y)=>Math.hypot(x,y),fx:(x,y)=>(x===0&&y===0)?null:x/Math.hypot(x,y),fy:(x,y)=>(x===0&&y===0)?null:y/Math.hypot(x,y),dif:(a,b)=>a!==0||b!==0}];
+let fi=0,spin=false,tab=0;
+
+// ---------- 3D ----------
+const cv=$('cv'),ctx=cv.getContext('2d');let yaw=-0.75,pitch=0.38,zoom=1;
+function P(p){const [x,y,z]=p,cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  const X=x*cy-y*sy,Y=x*sy+y*cy,k=cv.width*0.36/1.6*zoom;return [cv.width/2+X*k,cv.height*0.55-(z*cp+Y*sp)*k]}
+function poly(pts,col,w,fill){if(pts.length<2)return;ctx.beginPath();pts.forEach((p,i)=>{const q=P(p);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])});
+  if(fill){ctx.closePath();ctx.fillStyle=fill;ctx.fill()}ctx.strokeStyle=col;ctx.lineWidth=w;ctx.stroke()}
+function vals(){const a=+$('sa').value,b=+$('sb').value,r=Math.pow(10,-(+$('sz').value));return {a,b,r}}
+function draw(){const G=F[fi],{a,b,r}=vals();ctx.clearRect(0,0,cv.width,cv.height);
+  const z0=G.f(a,b),fx=G.fx(a,b),fy=G.fy(a,b);
+  // ejes locales
+  [[[1.25,0,0],'x'],[[0,1.25,0],'y'],[[0,0,1.25],'z']].forEach(([e,l])=>{poly([e.map(v=>-v),e],'#c3ccd0',1);const q=P(e);ctx.font='italic 600 18px "Source Sans 3"';ctx.fillStyle='#6b7a80';ctx.fillText(l,q[0]+4,q[1]+4)});
+  const N=26,S=(x,y)=>{const v=(G.f(a+x*r,b+y*r)-z0)/r;return Math.max(-1.6,Math.min(1.6,v))};
+  for(let d=0;d<2;d++)for(let i=0;i<=N;i++){const pts=[];for(let j=0;j<=80;j++){const u=-1+2*i/N,v=-1+2*j/80;const x=d?u:v,y=d?v:u;pts.push([x,y,S(x,y)])}poly(pts,'rgba(15,76,92,.45)',1.1)}
+  if(fx!==null&&fy!==null){const c=[[-1,-1],[1,-1],[1,1],[-1,1]];poly(c.map(([x,y])=>[x,y,fx*x+fy*y]),'rgba(224,159,62,.9)',1.5,'rgba(224,159,62,.18)')}
+  const q=P([0,0,0]);ctx.beginPath();ctx.arc(q[0],q[1],7,0,7);ctx.fillStyle='#9e2a2b';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+  $('leg').innerHTML='<span style="color:rgba(15,76,92,.9)">superficie (ampliada)</span><span style="color:#c07a1a">plano con pendientes f<sub>x</sub>, f<sub>y</sub></span><span style="color:#9e2a2b">punto (a, b, f(a, b))</span>'}
+function labels(){const v=vals();$('va').textContent=String(v.a).replace('.',',');$('vb').textContent=String(v.b).replace('.',',');$('vz').textContent=(v.r>=0.001?String(+v.r.toPrecision(3)):v.r.toExponential(1)).replace('.',',')}
+function upd(){labels();const G=F[fi],{a,b,r}=vals();const z0=G.f(a,b),fx=G.fx(a,b),fy=G.fy(a,b);
+  let html=`${m('f(x,y)='+G.tex)}, \\(f${pt(a,b)}=${T(z0)}\\)<br>`;
+  if(fx===null||fy===null){html+=`En ${m(pt(a,b))} ${fx===null&&fy===null?'no existen \\(f_x\\) ni \\(f_y\\)':fx===null?'no existe \\(f_x\\)':'no existe \\(f_y\\)'}: no hay plano candidato, y por el teorema 2 <b>no es diferenciable</b>.`}
+  else{let mx=0;for(let i=0;i<=40;i++)for(let j=0;j<=40;j++){const x=-1+i/20,y=-1+j/20,h=x*r,k=y*r,d=Math.hypot(h,k);if(d>0)mx=Math.max(mx,Math.abs(G.f(a+h,b+k)-z0-fx*h-fy*k)/d)}
+    html+=`\\(f_x=${T(fx)}\\), \\(f_y=${T(fy)}\\)<br>Mayor valor de \\(\\dfrac{|\\Delta z-dz|}{\\sqrt{h^2+k^2}}\\) en la ventana: \\(${Tr(mx)}\\)<br>`+
+      (G.dif(a,b)?'<b>Diferenciable:</b> al achicar la ventana, este número tiende a 0 y la superficie se confunde con el plano.':'<b>No es diferenciable:</b> aunque existen \\(f_x\\) y \\(f_y\\), el número no tiende a 0: la superficie no se aplana.')}
+  setTeX($('eq'),html);draw()}
+function setF(i){fi=i;document.querySelectorAll('#fSel .btn').forEach((b,j)=>b.classList.toggle('on',j===i));upd()}
+$('fSel').innerHTML=F.map((G,i)=>`<button class="btn" data-f="${i}">\\(${G.tex}\\)</button>`).join('');
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>setF(+b.dataset.f));
+['sa','sb','sz'].forEach(id=>{$(id).addEventListener('input',()=>{labels();draw()});$(id).addEventListener('change',upd)});
+$('zin').onclick=()=>{$('sz').value=Math.min(5,+$('sz').value+1);upd()};
+$('zout').onclick=()=>{$('sz').value=0;upd()};
+
+// ---------- Ponte a prueba ----------
+let qs=[];
+const VF=['\\text{Verdadero}','\\text{Falso}'];
+function qA(){return pick([
+  {t:`Si ${m('f')} es diferenciable en ${m('(a,b)')}, entonces es continua en ${m('(a,b)')}.`,ans:VF[0],opts:VF,why:'teorema 1.'},
+  {t:`Si existen ${m('f_x(a,b)')} y ${m('f_y(a,b)')}, entonces ${m('f')} es diferenciable en ${m('(a,b)')}.`,ans:VF[1],opts:VF,why:'contraejemplo: \\(\\sqrt{|xy|}\\) en el origen.'},
+  {t:`Si ${m('f_x')} y ${m('f_y')} son continuas en ${m('(a,b)')}, entonces ${m('f')} es diferenciable en ${m('(a,b)')}.`,ans:VF[0],opts:VF,why:'teorema 3.'},
+  {t:`Si ${m('f')} es continua en ${m('(a,b)')}, entonces existen ${m('f_x(a,b)')} y ${m('f_y(a,b)')}.`,ans:VF[1],opts:VF,why:'contraejemplo: el cono \\(\\sqrt{x^2+y^2}\\) en el origen.'},
+  {t:`Si ${m('f')} es diferenciable en ${m('(a,b)')}, entonces ${m('f_x')} y ${m('f_y')} son continuas en ${m('(a,b)')}.`,ans:VF[1],opts:VF,why:'el teorema 3 no tiene recíproco (desafío R7).'}])}
+function qB(){// epsilon para c*x*y
+  const c=ri(2,6);const ans=`\\varepsilon_1=${c}k,\\ \\varepsilon_2=0`;
+  return {t:`Para ${m('f(x,y)='+c+'xy')} se tiene ${m('\\Delta f-f_x h-f_y k='+c+'hk')}. Una elección válida es…`,ans,
+    opts:[ans,`\\varepsilon_1=${c},\\ \\varepsilon_2=0`,`\\varepsilon_1=${c}hk,\\ \\varepsilon_2=0`,`\\varepsilon_1=${c}b,\\ \\varepsilon_2=${c}a`],why:`\\(${c}hk=(${c}k)\\,h+0\\cdot k\\), y \\(${c}k\\to0\\).`}}
+function qC(){const c=pick([
+  {f:'\\sqrt{|xy|}',ans:'\\text{No es diferenciable}',why:'el cociente vale \\(\\frac1{\\sqrt2}\\) por \\(h=k\\).'},
+  {f:'x^2+y^2',ans:'\\text{Es diferenciable}',why:'sus parciales son continuas (teorema 3).'},
+  {f:'|x|+|y|',ans:'\\text{No es diferenciable}',why:'no existe \\(f_x(0,0)\\) (teorema 2).'},
+  {f:'\\frac{xy}{x^2+y^2}\\ (0 \\text{ en el origen})',ans:'\\text{No es diferenciable}',why:'no es continua (teorema 1).'},
+  {f:'\\frac{x^2y^2}{x^2+y^2}\\ (0 \\text{ en el origen})',ans:'\\text{Es diferenciable}',why:'sus parciales son continuas en el origen (ejemplo 5).'}]);
+  return {t:`En el origen, la función ${m(c.f)}…`,ans:c.ans,opts:['\\text{Es diferenciable}','\\text{No es diferenciable}'],why:c.why}}
+function qD(){return pick([
+  {t:'¿Qué función muestra que «tener derivadas parciales» no implica «ser continua»?',ans:'\\frac{2xy}{x^2+y^2}',opts:['\\frac{2xy}{x^2+y^2}','x^2+y^2','\\sqrt{x^2+y^2}','e^{xy}'],why:'tiene \\(f_x(0,0)=f_y(0,0)=0\\) y no es continua.'},
+  {t:'¿Qué función es continua en el origen pero no tiene derivadas parciales ahí?',ans:'\\sqrt{x^2+y^2}',opts:['\\sqrt{x^2+y^2}','\\sqrt{|xy|}','x^2+y^2','\\frac{2xy}{x^2+y^2}'],why:'\\(\\frac{|h|}{h}\\) no tiene límite.'},
+  {t:'Para mostrar que una función NO es diferenciable en un punto, basta…',ans:'\\text{un camino donde el cociente no tienda a 0}',opts:['\\text{un camino donde el cociente no tienda a 0}','\\text{un camino donde el cociente tienda a 0}','\\text{que exista } f_x','\\text{que sea continua}'],why:'si el límite fuera 0, sería 0 por todos los caminos.'}])}
+function qE(){const c=pick([
+  {f:'\\sqrt{|xy|}',ans:'\\frac{1}{\\sqrt2}',why:'\\(\\frac{\\sqrt{t^2}}{\\sqrt{2t^2}}=\\frac1{\\sqrt2}\\).',o:['0','1','\\infty']},
+  {f:'x^2+y^2',ans:'0',why:'\\(\\frac{2t^2}{\\sqrt2\\,t}=\\sqrt2\\,t\\to0\\).',o:['\\frac{1}{\\sqrt2}','1','\\infty']},
+  {f:'\\sqrt[3]{xy}',ans:'\\infty',why:'\\(\\frac{t^{2/3}}{\\sqrt2\\,t}\\to\\infty\\).',o:['0','\\frac{1}{\\sqrt2}','1']}]);
+  return {t:`En el origen (donde ${m('f_x=f_y=0')}), ¿hacia qué tiende ${m('\\dfrac{f(t,t)}{\\sqrt{2}\\,t}')} cuando ${m('t\\to0^+')}, si ${m('f(x,y)='+c.f)}?`,ans:c.ans,opts:[c.ans,...c.o],why:c.why}}
+function newQuiz(){qs=shuffle([qA(),qB(),qC(),qD(),qE()]);qs.forEach(q=>{q.opts=shuffle([...new Set(q.opts)])});render()}
+function render(){
+  $('quiz').innerHTML=qs.map((q,i)=>`<div class="q"><div class="enun">${i+1}. ${q.t}</div><div class="opts" style="margin:6px 0">${q.opts.map((o,j)=>`<label style="display:block;margin:3px 0"><input type="radio" name="q${i}" value="${j}"> ${m(o)}</label>`).join('')}</div><button class="btn" data-chk="${i}">Revisar</button> <button class="btn acc" data-ver="${i}">Ver respuesta</button><div class="fb" id="fb${i}"></div></div>`).join('');
+  qs.forEach(q=>q.st=null);score();setTeX($('quiz'),$('quiz').innerHTML);
+  document.querySelectorAll('[data-chk]').forEach(b=>b.onclick=()=>check(+b.dataset.chk));
+  document.querySelectorAll('[data-ver]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ver,q=qs[i];if(q.st!=='ok')q.st='visto';$('fb'+i).className='fb';setTeX($('fb'+i),'Respuesta: '+m(q.ans)+' — '+q.why);score()});
+}
+function check(i){const q=qs[i],sel=document.querySelector(`input[name="q${i}"]:checked`),f=$('fb'+i);
+  if(!sel){f.className='fb no';f.textContent='Elige una alternativa.';return}
+  if(q.opts[+sel.value]===q.ans){f.className='fb ok';f.textContent='¡Correcto!';if(q.st!=='visto')q.st='ok'}else{f.className='fb no';f.textContent='No coincide. Revisa e inténtalo de nuevo.'}score()}
+function score(){const n=qs.filter(q=>q.st==='ok').length;$('score').textContent=qs.length?`Correctas: ${n} de ${qs.length}`:''}
+$('newQ').onclick=newQuiz;
+
+// ---------- control ----------
+let drag=null;
+cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.008;pitch=Math.max(-1.5,Math.min(1.5,pitch+(e.clientY-drag[1])*.008));drag=[e.clientX,e.clientY];draw()});
+cv.addEventListener('pointerup',()=>drag=null);
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.4,Math.min(3,zoom*(e.deltaY<0?1.1:.9)));draw()},{passive:false});
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{if(b.dataset.view==='iso'){yaw=-.75;pitch=.38}else{yaw=-Math.PI/4;pitch=0.03}zoom=1;draw()});
+$('spin').onclick=()=>{spin=!spin;$('spin').textContent=spin?'Detener':'Girar solo';if(spin)loop()};
+function loop(){if(!spin)return;yaw+=.01;draw();requestAnimationFrame(loop)}
+$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=+b.dataset.t;$('tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.step').forEach((s,i)=>s.classList.toggle('on',i===tab));if(tab===1&&!qs.length)newQuiz()});
+setF(0);
+</script>
+</body>
+</html>
