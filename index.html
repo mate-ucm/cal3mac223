@@ -732,6 +732,22 @@ main{max-width:1100px;margin:0 auto;padding:20px 28px 40px}
 .gdocs .doc{width:100%;box-sizing:border-box}
 .mat{background:#f7fafb;border:1px solid #d6e4e8;border-radius:12px;padding:8px 14px;margin:6px 0 12px}
 .mat-t{font-weight:700;color:var(--blue);font-size:1.02rem;margin:4px 0 0}
+
+.uni1{--uc:#0f4c5c;--ucd:#0a333e;--ucl:#e6f0f2;--ucb:#b7cfd5}
+.uni2{--uc:#a8620a;--ucd:#7a4507;--ucl:#fdf1df;--ucb:#ecc58c}
+.uni3{--uc:#5b3a7a;--ucd:#3f2756;--ucl:#f1ebf7;--ucb:#cdb8e0}
+.uni{border:2px solid var(--uc);border-left-width:10px}
+.uni>summary{background:linear-gradient(110deg,var(--uc),var(--ucd));padding:16px 20px}
+.uni>summary .u{background:#fff;color:var(--uc);display:flex;flex-direction:column;align-items:center;line-height:1;padding:5px 12px 6px;font-size:1.5rem;min-width:44px}
+.uni>summary .u small{font-size:.55rem;letter-spacing:.12em;margin-bottom:2px}
+.uni>summary h2{color:#fff}
+.uni>summary .cnt{color:rgba(255,255,255,.85)}
+.uni>summary .car{color:#fff}
+.uni .list{background:linear-gradient(180deg,var(--ucl),#fff 140px)}
+.uni .ses:not(.taller):not(.evaluacion):not(.consulta):not(.hoy){background:#fff;border-left-color:var(--ucb)}
+.uni .ses:not(.taller):not(.evaluacion):not(.consulta) .code{background:var(--uc)}
+.uni .mat{background:#fff;border-color:var(--ucb)}
+.uni .mat-t,.uni .gcol h3{color:var(--uc)}
 .doc.pend{opacity:.65;border-left:4px solid #cbd5e1;cursor:default}
 .doc{display:inline-flex;align-items:center;gap:7px;text-decoration:none;border:1px solid var(--border);border-radius:10px;padding:6px 11px;font-size:.88rem;background:#fff;transition:transform .12s,box-shadow .12s}
 .doc:hover{transform:translateY(-1px);box-shadow:0 3px 8px rgba(0,0,0,.08)}
@@ -885,8 +901,8 @@ function render(){
     const mat=matHTML(u);
     if(!filas && !mat) return '';
     const n=u.sesiones.reduce((a,s)=>a+visibles(s.docs).length,0);
-    return `<details class="unit" ${texto||filtro!=='todos'||u===(nx&&nx.u)||D.unidades.length===1||u.n===C.abierta?'open':''}>
-      <summary><span class="u">U${u.n}</span><h2>${esc(u.titulo)}</h2><span class="cnt">${n} documento${n!==1?'s':''}</span><span class="car">▶</span></summary>
+    return `<details class="unit uni uni${u.n}" ${texto||filtro!=='todos'||u===(nx&&nx.u)||D.unidades.length===1||u.n===C.abierta?'open':''}>
+      <summary><span class="u"><small>UNIDAD</small>${u.n}</span><h2>${esc(u.titulo)}</h2><span class="cnt">${n} documento${n!==1?'s':''}</span><span class="car">▶</span></summary>
       <div class="list">${mat}${filas}</div></details>`;
   }).join('');
   document.getElementById('units').innerHTML = html || '<div class="empty">No hay documentos que coincidan con la búsqueda.</div>';
