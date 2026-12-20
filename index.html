@@ -820,6 +820,7 @@ main{max-width:1100px;margin:0 auto;padding:20px 28px 40px}
 .utab.on::after{content:'';position:absolute;left:50%;bottom:-14px;margin-left:-11px;border:11px solid transparent;border-top-color:var(--ucd);border-bottom:0}
 .uhint{text-align:center;color:var(--muted);padding:10px}
 @media(max-width:640px){.utabs{grid-template-columns:1fr}.utab.on::after{display:none}}
+.gnota{font-size:.86rem;color:#555;margin:-2px 0 8px;line-height:1.35}
 .doc.pend{opacity:.65;border-left:4px solid #cbd5e1;cursor:default}
 .doc{display:inline-flex;align-items:center;gap:7px;text-decoration:none;border:1px solid var(--border);border-radius:10px;padding:6px 11px;font-size:.88rem;background:#fff;transition:transform .12s,box-shadow .12s}
 .doc:hover{transform:translateY(-1px);box-shadow:0 3px 8px rgba(0,0,0,.08)}
@@ -955,13 +956,14 @@ function render(){
     <div class="docs">${visibles(nx.s.docs).map(docHTML).join('')||'<span class="soon">Material próximamente</span>'}</div></div>` : '';
   /* Material general, por secciones y columnas */
   const SECS=[{k:'g',t:'Material general del curso',u:'★'}];
+  const GNOTA={'Formularios oficiales del curso':'Se pueden usar en talleres y pruebas. Cada formulario incluye, <b style="color:#9E2A2B">en rojo</b>, los errores frecuentes de cada tema.'};
   document.getElementById('general').innerHTML = SECS.map(S=>{
     const g=visibles(D.general).filter(d=>(d.sec||'g')===S.k && pasa(d,'general '+S.t+' '+(d.grupo||'')));
     if(!g.length) return '';
     const grupos=[...new Set(g.map(d=>d.grupo||''))];
     const real=g.filter(d=>!d.pendiente).length;
     return `<details class="unit" open><summary><span class="u">${S.u}</span><h2>${S.t}</h2><span class="cnt">${real} documento${real!==1?'s':''}</span><span class="car">▶</span></summary>
-    <div class="list"><div class="gcols">${grupos.map(gr=>`<div class="gcol">${gr?`<h3>${esc(gr)}</h3>`:''}<div class="gdocs">${g.filter(d=>(d.grupo||'')===gr).map(docHTML).join('')}</div></div>`).join('')}</div></div></details>`;
+    <div class="list"><div class="gcols">${grupos.map(gr=>`<div class="gcol">${gr?`<h3>${esc(gr)}</h3>`:''}${GNOTA[gr]?`<p class="gnota">${GNOTA[gr]}</p>`:''}<div class="gdocs">${g.filter(d=>(d.grupo||'')===gr).map(docHTML).join('')}</div></div>`).join('')}</div></div></details>`;
   }).join('');
   /* Pestañas de unidades */
   document.getElementById('utabs').innerHTML=D.unidades.map(u=>{const n=u.sesiones.reduce((a,s)=>a+visibles(s.docs).length,0);
