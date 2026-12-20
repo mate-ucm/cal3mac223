@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multiplicadores de Lagrange · MAC223</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --p:#0f4c5c; --pl:#e6f0f2; --a:#e09f3e; --ao:#8f5a0a; --al:#fdf4e3;
+  --ok:#2f6b3a; --okl:#e3f1e5; --er:#9e2a2b; --erl:#fbeaea;
+  --ink:#10191c; --mute:#4a5568; --line:#c9d6d9; --bg:#f6f9fa;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Source Sans 3',system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:18px;line-height:1.45}
+header{background:linear-gradient(120deg,var(--p),#0a333e);color:#fff;padding:18px 28px}
+header .k{color:var(--a);font-size:14px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+header h1{margin:4px 0 2px;font-size:30px}
+header p{margin:0;opacity:.85}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px 28px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{font:600 16px 'Source Sans 3',sans-serif;border:2px solid var(--p);background:#fff;color:var(--p);padding:7px 14px;border-radius:999px;cursor:pointer}
+nav button.on{background:var(--p);color:#fff}
+nav button .n{display:inline-block;background:var(--a);color:#0a333e;border-radius:50%;width:22px;height:22px;line-height:22px;text-align:center;font-size:13px;margin-right:6px}
+main{display:grid;grid-template-columns:minmax(340px,1fr) minmax(360px,1.1fr);gap:20px;padding:20px 28px;max-width:1400px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+.card h2{margin:0 0 8px;color:var(--p);font-size:22px}
+.card h3{margin:12px 0 6px;color:var(--p);font-size:18px}
+.vin{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0}
+.vec{border-left:5px solid;padding:6px 10px;border-radius:6px;background:var(--bg)}
+.vec b{display:block;font-size:15px;margin-bottom:4px}
+.vec input{width:52px;font:500 16px 'JetBrains Mono',monospace;padding:4px;border:1px solid var(--line);border-radius:6px;text-align:center}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.btn{font:600 15px 'Source Sans 3',sans-serif;border:1px solid var(--p);background:var(--pl);color:var(--p);padding:5px 12px;border-radius:8px;cursor:pointer}
+.btn:hover{background:var(--p);color:#fff}
+.btn.acc{border-color:var(--ao);background:var(--al);color:var(--ao)}
+.btn.acc:hover{background:var(--ao);color:#fff}
+.calc{font-size:17px;background:var(--bg);border-radius:8px;padding:10px 12px;margin:6px 0;line-height:1.75;overflow-x:auto}
+.calc .r{color:var(--p);font-weight:700}
+.calc mjx-container{margin:0 !important}
+#tv{font-family:'JetBrains Mono',monospace}
+.box{border-left:5px solid var(--p);background:var(--pl);padding:10px 14px;border-radius:8px;margin:10px 0}
+.box.o{border-color:var(--ao);background:var(--al)}
+.box.g{border-color:var(--ok);background:var(--okl)}
+.box.r{border-color:var(--er);background:var(--erl)}
+.tag{display:inline-block;font-weight:700;font-size:15px;padding:3px 12px;border-radius:999px}
+.tag.ok{background:var(--okl);color:var(--ok)}.tag.no{background:var(--erl);color:var(--er)}.tag.pa{background:var(--pl);color:var(--p)}.tag.cr{background:var(--al);color:var(--ao)}
+.step{display:none}.step.on{display:block}
+.slider{display:flex;align-items:center;gap:10px;margin:6px 0}
+.slider input[type=range]{flex:1}
+#cv{width:100%;height:auto;aspect-ratio:1/0.9;background:#fff;border:1px solid var(--line);border-radius:12px;cursor:grab;touch-action:none;display:block}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:15px;margin-top:8px}
+.leg span::before{content:'';display:inline-block;width:16px;height:4px;border-radius:2px;background:currentColor;margin-right:6px;vertical-align:middle}
+.small{font-size:14px;color:var(--mute)}
+.q{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0}
+.q .enun{font-weight:600}
+.q input.ans{width:64px;font:500 16px 'JetBrains Mono',monospace;padding:4px;border:1px solid var(--line);border-radius:6px;text-align:center;margin:0 3px}
+.q select{font:16px 'Source Sans 3';padding:3px}
+.fb{margin-top:6px;font-weight:600}.fb.ok{color:var(--ok)}.fb.no{color:var(--er)}
+.score{font-size:20px;font-weight:700;color:var(--p)}
+footer{text-align:center;font-size:13px;color:var(--mute);padding:10px 0 20px}
+</style>
+<style>
+.ang{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.ang div{flex:1;min-width:150px;border-radius:10px;padding:8px 12px;text-align:center}
+.ang .lab{font-size:14px;color:var(--mute);display:block}
+.ang .v{font-size:24px;font-weight:700}
+.surf{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.surf .btn.on{background:var(--p);color:#fff}
+.slider b{min-width:150px}
+.planeSel .btn.on{background:var(--ao);color:#fff;border-color:var(--ao)}
+</style>
+<script>
+MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre']},chtml:{scale:1.0}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" id="MathJax-script" async></script>
+</head>
+<body>
+<style>
+.surf{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.surf .btn.on{background:var(--p);color:#fff}
+#map{width:100%;max-width:560px;height:auto;aspect-ratio:1/1;border:1px solid #d6dde0;border-radius:8px;background:#fff;display:block;margin:0 auto}
+#cz{width:100%;height:auto;border:1px solid #d6dde0;border-radius:8px;background:#fff}
+.slider b{min-width:60px}
+table.cp{border-collapse:collapse;width:100%;font-size:16px;margin-top:6px}
+table.cp td,table.cp th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:center}
+table.cp th{color:var(--p)}
+</style>
+<header>
+  <div class="k">Cálculo en Varias Variables · MAC223 · Unidad 2 · Sesión 19</div>
+  <h1>Multiplicadores de Lagrange</h1>
+  <p>Mueve el punto sobre la restricción \(g=0\) (en ámbar). En los extremos de \(f\) sobre la curva, la curva de nivel de \(f\) que pasa por el punto <b>toca</b> a la restricción y los gradientes son paralelos: \(\nabla f=\lambda\,\nabla g\).</p>
+</header>
+<nav id="tabs">
+  <button data-t="0" class="on"><span class="n">1</span>Explora</button>
+  <button data-t="1"><span class="n">2</span>Ponte a prueba</button>
+</nav>
+<main>
+<section>
+  <div class="card step on" id="s0">
+    <h2>Elige el problema</h2>
+    <div class="surf" id="fSel"></div>
+    <canvas id="map" width="560" height="560"></canvas>
+    <div class="leg"><span style="color:#8f5a0a">restricción \(g=0\)</span><span style="color:#9e2a2b">curva de nivel de \(f\) por el punto</span><span style="color:#0f4c5c">\(\nabla f\)</span><span style="color:#5b3a7a">\(\nabla g\)</span></div>
+    <div class="slider"><b>Punto:</b><input type="range" id="st" min="0" max="1000" step="1" value="300"></div>
+    <div class="btns"><button class="btn acc" id="cand">Mostrar los candidatos</button><button class="btn" id="play">Recorrer</button></div>
+  </div>
+  <div class="card step" id="s1">
+    <h2>Ponte a prueba</h2>
+    <p>Cinco ejercicios al azar: el sistema de Lagrange, gradientes paralelos, elegir entre candidatos y dos restricciones.</p>
+    <div class="btns"><button class="btn acc" id="newQ">Nuevos ejercicios</button><span class="score" id="score"></span></div>
+    <div id="quiz"></div>
+  </div>
+</section>
+<section>
+  <div class="card" style="position:sticky;top:64px">
+    <h2>Lo que pasa en el punto</h2>
+    <div class="calc" id="eq"></div>
+    <h3>\(f\) a lo largo de la restricción</h3>
+    <canvas id="cz" width="700" height="260"></canvas>
+    <p class="small">Los máximos y mínimos de esta curva son los extremos de \(f\) sobre la restricción. Allí el ángulo entre \(\nabla f\) y \(\nabla g\) es \(0^\circ\) o \(180^\circ\).</p>
+    <div id="tab"></div>
+  </div>
+</section>
+</main>
+<footer>Depto. de Matemática, Física y Estadística · UCM · MAC223 · Elaborado con asistencia de Claude (Anthropic)</footer>
+<script>
+const $=id=>document.getElementById(id);
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const T=(x,d=3)=>{const p=10**d;x=Math.round(x*p)/p;x=Object.is(x,-0)?0:x;return x.toString().replace('.','{,}')};
+const m=s=>'\\('+s+'\\)';
+function setTeX(el,html){el.innerHTML=html;if(window.MathJax&&MathJax.typesetPromise){MathJax.typesetClear&&MathJax.typesetClear([el]);MathJax.typesetPromise([el]).catch(()=>{})}}
+const PI=Math.PI,R18=Math.sqrt(18),S2=Math.SQRT2/2;
+// curva: c(s) con s en [s0,s1]; gradientes
+const F=[
+ {name:'La parábola',ft:'x^2+y^2',gt:'y^2-x-\\tfrac92',cx:-0.5,cy:0,R:5.5,f:(x,y)=>x*x+y*y,fg:(x,y)=>[2*x,2*y],gg:(x,y)=>[-1,2*y],c:s=>[s*s-4.5,s],s0:-3.1,s1:3.1,
+  cand:[[-0.5,2,'mínimo','17/4'],[-0.5,-2,'mínimo','17/4'],[-4.5,0,'máximo local','81/4']],nota:'La parábola no es acotada: no hay máximo.'},
+ {name:'Recta y circunferencia',ft:'6-4x-3y',gt:'x^2+y^2-1',cx:0,cy:0,R:1.8,f:(x,y)=>6-4*x-3*y,fg:()=>[-4,-3],gg:(x,y)=>[2*x,2*y],c:s=>[Math.cos(s),Math.sin(s)],s0:0,s1:2*PI,
+  cand:[[0.8,0.6,'mínimo','1'],[-0.8,-0.6,'máximo','11']],nota:'La circunferencia es cerrada y acotada.'},
+ {name:'xy + 14',ft:'xy+14',gt:'x^2+y^2-18',cx:0,cy:0,R:6,f:(x,y)=>x*y+14,fg:(x,y)=>[y,x],gg:(x,y)=>[2*x,2*y],c:s=>[R18*Math.cos(s),R18*Math.sin(s)],s0:0,s1:2*PI,
+  cand:[[3,3,'máximo','23'],[-3,-3,'máximo','23'],[3,-3,'mínimo','5'],[-3,3,'mínimo','5']],nota:'La circunferencia es cerrada y acotada.'},
+ {name:'x² + y⁴',ft:'x^2+y^4',gt:'x^2+y^2-1',cx:0,cy:0,R:1.6,f:(x,y)=>x*x+y**4,fg:(x,y)=>[2*x,4*y**3],gg:(x,y)=>[2*x,2*y],c:s=>[Math.cos(s),Math.sin(s)],s0:0,s1:2*PI,
+  cand:[[1,0,'máximo','1'],[-1,0,'máximo','1'],[0,1,'máximo','1'],[0,-1,'máximo','1'],[S2,S2,'mínimo','3/4'],[-S2,S2,'mínimo','3/4'],[S2,-S2,'mínimo','3/4'],[-S2,-S2,'mínimo','3/4']],nota:'Ojo: los máximos están donde x = 0 o y = 0 (no dividir por x ni por y).'},
+ {name:'El editor',ft:'20\\,x^{3/2}y',gt:'x+y-60',cx:30,cy:30,R:34,f:(x,y)=>x>0&&y>0?20*Math.pow(x,1.5)*y:0,fg:(x,y)=>x>0?[30*Math.sqrt(x)*y,20*Math.pow(x,1.5)]:[0,0],gg:()=>[1,1],c:s=>[s,60-s],s0:0.5,s1:59.5,
+  cand:[[36,24,'máximo','103\\,680']],nota:'Solo tiene sentido con x ≥ 0 e y ≥ 0.'}];
+let fi=0,show=false,anim=null;
+const G=()=>F[fi];
+const sv=()=>{const g=G();return g.s0+(g.s1-g.s0)*(+$('st').value)/1000};
+const mp=$('map'),mc=mp.getContext('2d'),W=mp.width;
+const toX=i=>G().cx+(-1+2*i/W)*G().R, toY=j=>G().cy+(1-2*j/W)*G().R, toI=x=>((x-G().cx)/G().R+1)*W/2, toJ=y=>(1-(y-G().cy)/G().R)*W/2;
+let img=null;
+function buildImg(){const g=G(),id=mc.createImageData(W,W),v=new Float32Array(W*W);
+  for(let j=0;j<W;j++)for(let i=0;i<W;i++)v[j*W+i]=g.f(toX(i),toY(j));
+  const sm=[];for(let k=0;k<W*W;k+=89)sm.push(v[k]);sm.sort((a,b)=>a-b);const lo=sm[Math.floor(sm.length*.05)],hi=sm[Math.floor(sm.length*.95)],st=Math.max((hi-lo)/14,1e-9);
+  for(let j=0;j<W;j++)for(let i=0;i<W;i++){const k=j*W+i,t=Math.max(0,Math.min(1,(v[k]-lo)/(hi-lo||1)));let r=242-90*t,gg=246-60*t,b=248-40*t;
+    const bk=Math.floor(v[k]/st);if((i<W-1&&bk!==Math.floor(v[k+1]/st))||(j<W-1&&bk!==Math.floor(v[k+W]/st))){r=120;gg=150;b=160}
+    id.data[4*k]=r;id.data[4*k+1]=gg;id.data[4*k+2]=b;id.data[4*k+3]=255}img=id}
+function arrow(x0,y0,dx,dy,col,L=60){const n=Math.hypot(dx,dy);if(n<1e-12)return;const x1=x0+dx/n*L,y1=y0-dy/n*L;mc.strokeStyle=col;mc.fillStyle=col;mc.lineWidth=3.5;mc.beginPath();mc.moveTo(x0,y0);mc.lineTo(x1,y1);mc.stroke();const a=Math.atan2(y1-y0,x1-x0);mc.beginPath();mc.moveTo(x1,y1);mc.lineTo(x1-12*Math.cos(a-.4),y1-12*Math.sin(a-.4));mc.lineTo(x1-12*Math.cos(a+.4),y1-12*Math.sin(a+.4));mc.closePath();mc.fill()}
+function drawMap(){const g=G();mc.putImageData(img,0,0);
+  mc.strokeStyle='rgba(74,85,104,.5)';mc.lineWidth=1;mc.beginPath();mc.moveTo(toI(0),0);mc.lineTo(toI(0),W);mc.moveTo(0,toJ(0));mc.lineTo(W,toJ(0));mc.stroke();
+  // curva de nivel por el punto
+  const s=sv(),[px,py]=g.c(s),k=g.f(px,py);mc.fillStyle='#9e2a2b';
+  for(let j=0;j<W;j+=1)for(let i=0;i<W-1;i+=1){const a=g.f(toX(i),toY(j))-k,b=g.f(toX(i+1),toY(j))-k,d=g.f(toX(i),toY(j+1))-k;if(a*b<=0||a*d<=0)mc.fillRect(i-1,j-1,2.4,2.4)}
+  // restricción
+  mc.strokeStyle='#8f5a0a';mc.lineWidth=4;mc.beginPath();for(let q=0;q<=400;q++){const [x,y]=g.c(g.s0+(g.s1-g.s0)*q/400);q?mc.lineTo(toI(x),toJ(y)):mc.moveTo(toI(x),toJ(y))}mc.stroke();
+  if(show)g.cand.forEach(([a,b])=>{mc.beginPath();mc.arc(toI(a),toJ(b),8,0,7);mc.strokeStyle='#10191c';mc.lineWidth=2.5;mc.stroke()});
+  const I=toI(px),J=toJ(py),[fx,fy]=g.fg(px,py),[gx,gy]=g.gg(px,py);arrow(I,J,fx,fy,'#0f4c5c');arrow(I,J,gx,gy,'#5b3a7a',45);
+  mc.beginPath();mc.arc(I,J,6,0,7);mc.fillStyle='#9e2a2b';mc.fill();mc.strokeStyle='#fff';mc.lineWidth=2;mc.stroke()}
+const cz=$('cz'),c2=cz.getContext('2d');
+function drawF(){const g=G();c2.clearRect(0,0,cz.width,cz.height);const n=400,ss=[],vs=[];for(let q=0;q<=n;q++){const s=g.s0+(g.s1-g.s0)*q/n,[x,y]=g.c(s);ss.push(s);vs.push(g.f(x,y))}
+  let lo=Math.min(...vs),hi=Math.max(...vs);const pad=(hi-lo)*.12||1;lo-=pad;hi+=pad;const L=60,Rr=cz.width-12,Tp=12,B=cz.height-28,X=s=>L+(s-g.s0)/(g.s1-g.s0)*(Rr-L),Y=v=>B-(v-lo)/(hi-lo)*(B-Tp);
+  c2.strokeStyle='#c3ccd0';c2.lineWidth=1;c2.beginPath();c2.moveTo(L,Tp);c2.lineTo(L,B);c2.lineTo(Rr,B);c2.stroke();c2.font='14px "Source Sans 3"';c2.fillStyle='#4a5568';c2.fillText('recorrido de la restricción →',Rr-190,B+20);
+  [lo+pad,hi-pad].forEach(v=>c2.fillText(String(Math.round(v*100)/100).replace('.',','),4,Y(v)+4));
+  c2.strokeStyle='#0f4c5c';c2.lineWidth=2.5;c2.beginPath();ss.forEach((s,q)=>q?c2.lineTo(X(s),Y(vs[q])):c2.moveTo(X(s),Y(vs[q])));c2.stroke();
+  const s=sv(),[x,y]=g.c(s);c2.beginPath();c2.arc(X(s),Y(g.f(x,y)),6,0,7);c2.fillStyle='#9e2a2b';c2.fill()}
+function quick(){drawMap();drawF()}
+function upd(){const g=G(),s=sv(),[x,y]=g.c(s),[fx,fy]=g.fg(x,y),[gx,gy]=g.gg(x,y),nf=Math.hypot(fx,fy),ng=Math.hypot(gx,gy);
+  let ang=nf>1e-12&&ng>1e-12?Math.acos(Math.max(-1,Math.min(1,(fx*gx+fy*gy)/(nf*ng))))*180/PI:0;
+  const par=Math.min(ang,180-ang)<1.2,lam=par&&ng>1e-12?(fx*gx+fy*gy)/(ng*ng):null;
+  setTeX($('eq'),`\\(f(x,y)=${g.ft}\\), \\(\\ g(x,y)=${g.gt}\\)<br>Punto \\((${T(x,2)};\\ ${T(y,2)})\\), \\(f=${T(g.f(x,y),2)}\\)<br>`+
+   `\\(\\nabla f=(${T(fx,2)};\\ ${T(fy,2)})\\), \\(\\nabla g=(${T(gx,2)};\\ ${T(gy,2)})\\)<br>Ángulo entre \\(\\nabla f\\) y \\(\\nabla g\\): \\(${T(ang,1)}^\\circ\\)<br>`+
+   `<span class="small">${par?'Son (casi) paralelos'+(lam!==null?`: \\(\\lambda\\approx${T(lam,2)}\\)`:'')+'. La curva de nivel <b>toca</b> a la restricción: candidato a extremo.':'No son paralelos: la curva de nivel <b>cruza</b> a la restricción, y moviéndose por ella \\(f\\) todavía puede subir o bajar.'}</span>`);
+  setTeX($('tab'),show?`<table class="cp"><tr><th>Candidato</th><th>\\(f\\)</th><th>Conclusión</th></tr>`+g.cand.map(([a,b,t,v])=>`<tr><td>\\((${T(a,2)};\\ ${T(b,2)})\\)</td><td>\\(${v}\\)</td><td>${t}</td></tr>`).join('')+`</table><p class="small">${g.nota}</p>`:'');quick()}
+function setF(i){fi=i;$('st').value=300;document.querySelectorAll('#fSel .btn').forEach((b,j)=>b.classList.toggle('on',j===i));buildImg();upd()}
+$('fSel').innerHTML=F.map((g,i)=>`<button class="btn" data-f="${i}">${g.name}</button>`).join('');
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>setF(+b.dataset.f));
+$('st').addEventListener('input',quick);$('st').addEventListener('change',upd);
+$('cand').onclick=()=>{show=!show;$('cand').textContent=show?'Ocultar los candidatos':'Mostrar los candidatos';upd()};
+$('play').onclick=()=>{if(anim){clearInterval(anim);anim=null;$('play').textContent='Recorrer';upd();return}$('play').textContent='Detener';anim=setInterval(()=>{let v=+$('st').value+3;if(v>1000)v=0;$('st').value=v;quick()},30)};
+// ---------- Ponte a prueba ----------
+let qs=[];
+function qA(){const a=ri(1,5),b=ri(1,5);return {t:`El sistema de Lagrange para los extremos de ${m('f='+(a>1?a:'')+'x+'+(b>1?b:'')+'y')} sujeta a ${m('x^2+y^2=1')} es…`,ans:`${a}=2\\lambda x,\\ ${b}=2\\lambda y,\\ x^2+y^2=1`,opts:[`${a}=2\\lambda x,\\ ${b}=2\\lambda y,\\ x^2+y^2=1`,`${a}=2\\lambda x,\\ ${b}=2\\lambda y`,`${a}=\\lambda,\\ ${b}=\\lambda,\\ x^2+y^2=1`,`2x=${a}\\lambda,\\ 2y=${b}\\lambda`],why:'\\(f_x=\\lambda g_x\\), \\(f_y=\\lambda g_y\\) y, además, la restricción.'}}
+function qB(){const k=ri(1,4),s=pick([1,-1]);const P=[[k,k*2*s],[2,1],[3,-1]];const u=[k*2,k*4*s];return {t:`En un punto, ${m('\\nabla f=('+u[0]+','+u[1]+')')}. ¿Con cuál ${m('\\nabla g')} se cumple ${m('\\nabla f=\\lambda\\nabla g')}?`,ans:`(1,\\,${2*s})`,opts:[`(1,\\,${2*s})`,`(${2*s},\\,1)`,`(1,\\,${-2*s})`,`(2,\\,1)`],why:`\\((${u[0]},${u[1]})=${2*k}\\,(1,${2*s})\\): \\(\\lambda=${2*k}\\).`}}
+function qC(){const v=shuffle([ri(-5,-1),ri(0,4),ri(5,12)]);return {t:`Con una restricción <b>cerrada y acotada</b>, Lagrange dio candidatos donde ${m('f')} vale ${m(v.join(',\\ '))}. ¿Cuál es el máximo?`,ans:String(Math.max(...v)),opts:[...v.map(String),'\\text{no se puede saber}'],why:'basta comparar: el mayor valor es el máximo y el menor, el mínimo.'}}
+function qD(){return pick([
+ {t:`Para ${m('f(x,y,z)')} con dos restricciones ${m('g=0')} y ${m('h=0')}, la condición es…`,ans:'\\nabla f=\\lambda\\nabla g+\\mu\\nabla h',opts:['\\nabla f=\\lambda\\nabla g+\\mu\\nabla h','\\nabla f=\\lambda(\\nabla g+\\nabla h)','\\nabla f=\\lambda\\nabla g','\\nabla g=\\lambda\\nabla h'],why:'un multiplicador por cada restricción.'},
+ {t:`De ${m('2x=2\\lambda x')} se concluye que…`,ans:'x=0\\ \\text{o}\\ \\lambda=1',opts:['x=0\\ \\text{o}\\ \\lambda=1','\\lambda=1','x=0','x=\\lambda'],why:'\\(2x(1-\\lambda)=0\\): no se puede dividir por \\(x\\).'},
+ {t:`Si la restricción es una recta, ${m('f')} sobre ella…`,ans:'\\text{puede no tener máximo}',opts:['\\text{puede no tener máximo}','\\text{siempre tiene máximo}','\\text{siempre tiene mínimo}','\\text{es constante}'],why:'una recta no es acotada.'}])}
+function qE(){const S=pick([[1,1],[2,2],[3,3]]);const s=S[0];const ans=String(2*s*s);// max xy... use: max x+y on x^2+y^2=2s^2 -> 2s
+  return {t:`El máximo de ${m('f=x+y')} sujeta a ${m('x^2+y^2='+(2*s*s))} es…`,ans:String(2*s),opts:[String(2*s),String(2*s*s),String(s),String(4*s)],why:`\\(1=2\\lambda x\\), \\(1=2\\lambda y\\): \\(x=y=${s}\\), y \\(f=${2*s}\\).`}}
+const FILL=['0','1','-1','2'];
+function newQuiz(){qs=shuffle([qA(),qB(),qC(),qD(),qE()]);qs.forEach(q=>{let o=[...new Set(q.opts)];for(const f of FILL){if(o.length>=4)break;if(!o.includes(f))o.push(f)}q.opts=shuffle(o)});render()}
+function render(){
+  $('quiz').innerHTML=qs.map((q,i)=>`<div class="q"><div class="enun">${i+1}. ${q.t}</div><div class="opts" style="margin:6px 0">${q.opts.map((o,j)=>`<label style="display:block;margin:3px 0"><input type="radio" name="q${i}" value="${j}"> ${m(o)}</label>`).join('')}</div><button class="btn" data-chk="${i}">Revisar</button> <button class="btn acc" data-ver="${i}">Ver respuesta</button><div class="fb" id="fb${i}"></div></div>`).join('');
+  qs.forEach(q=>q.st=null);score();setTeX($('quiz'),$('quiz').innerHTML);
+  document.querySelectorAll('[data-chk]').forEach(b=>b.onclick=()=>check(+b.dataset.chk));
+  document.querySelectorAll('[data-ver]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ver,q=qs[i];if(q.st!=='ok')q.st='visto';$('fb'+i).className='fb';setTeX($('fb'+i),'Respuesta: '+m(q.ans)+' — '+q.why);score()});
+}
+function check(i){const q=qs[i],sel=document.querySelector(`input[name="q${i}"]:checked`),f=$('fb'+i);
+  if(!sel){f.className='fb no';f.textContent='Elige una alternativa.';return}
+  if(q.opts[+sel.value]===q.ans){f.className='fb ok';f.textContent='¡Correcto!';if(q.st!=='visto')q.st='ok'}else{f.className='fb no';f.textContent='No coincide. Revisa e inténtalo de nuevo.'}score()}
+function score(){const n=qs.filter(q=>q.st==='ok').length;$('score').textContent=qs.length?`Correctas: ${n} de ${qs.length}`:''}
+$('newQ').onclick=newQuiz;
+$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{const t=+b.dataset.t;$('tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.step').forEach((s,i)=>s.classList.toggle('on',i===t));if(t===1&&!qs.length)newQuiz()});
+setF(0);
+</script>
+</body>
+</html>
