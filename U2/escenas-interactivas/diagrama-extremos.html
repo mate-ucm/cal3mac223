@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagrama de flujo para extremos · MAC223</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --p:#0f4c5c; --pl:#e6f0f2; --a:#e09f3e; --ao:#8f5a0a; --al:#fdf4e3;
+  --ok:#2f6b3a; --okl:#e3f1e5; --er:#9e2a2b; --erl:#fbeaea;
+  --ink:#10191c; --mute:#4a5568; --line:#c9d6d9; --bg:#f6f9fa;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Source Sans 3',system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:18px;line-height:1.45}
+header{background:linear-gradient(120deg,var(--p),#0a333e);color:#fff;padding:18px 28px}
+header .k{color:var(--a);font-size:14px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+header h1{margin:4px 0 2px;font-size:30px}
+header p{margin:0;opacity:.85}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px 28px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{font:600 16px 'Source Sans 3',sans-serif;border:2px solid var(--p);background:#fff;color:var(--p);padding:7px 14px;border-radius:999px;cursor:pointer}
+nav button.on{background:var(--p);color:#fff}
+nav button .n{display:inline-block;background:var(--a);color:#0a333e;border-radius:50%;width:22px;height:22px;line-height:22px;text-align:center;font-size:13px;margin-right:6px}
+main{display:grid;grid-template-columns:minmax(340px,1fr) minmax(360px,1.1fr);gap:20px;padding:20px 28px;max-width:1400px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+.card h2{margin:0 0 8px;color:var(--p);font-size:22px}
+.card h3{margin:12px 0 6px;color:var(--p);font-size:18px}
+.vin{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0}
+.vec{border-left:5px solid;padding:6px 10px;border-radius:6px;background:var(--bg)}
+.vec b{display:block;font-size:15px;margin-bottom:4px}
+.vec input{width:52px;font:500 16px 'JetBrains Mono',monospace;padding:4px;border:1px solid var(--line);border-radius:6px;text-align:center}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.btn{font:600 15px 'Source Sans 3',sans-serif;border:1px solid var(--p);background:var(--pl);color:var(--p);padding:5px 12px;border-radius:8px;cursor:pointer}
+.btn:hover{background:var(--p);color:#fff}
+.btn.acc{border-color:var(--ao);background:var(--al);color:var(--ao)}
+.btn.acc:hover{background:var(--ao);color:#fff}
+.calc{font-size:17px;background:var(--bg);border-radius:8px;padding:10px 12px;margin:6px 0;line-height:1.75;overflow-x:auto}
+.calc .r{color:var(--p);font-weight:700}
+.calc mjx-container{margin:0 !important}
+#tv{font-family:'JetBrains Mono',monospace}
+.box{border-left:5px solid var(--p);background:var(--pl);padding:10px 14px;border-radius:8px;margin:10px 0}
+.box.o{border-color:var(--ao);background:var(--al)}
+.box.g{border-color:var(--ok);background:var(--okl)}
+.box.r{border-color:var(--er);background:var(--erl)}
+.tag{display:inline-block;font-weight:700;font-size:15px;padding:3px 12px;border-radius:999px}
+.tag.ok{background:var(--okl);color:var(--ok)}.tag.no{background:var(--erl);color:var(--er)}.tag.pa{background:var(--pl);color:var(--p)}.tag.cr{background:var(--al);color:var(--ao)}
+.step{display:none}.step.on{display:block}
+.slider{display:flex;align-items:center;gap:10px;margin:6px 0}
+.slider input[type=range]{flex:1}
+#cv{width:100%;height:auto;aspect-ratio:1/0.9;background:#fff;border:1px solid var(--line);border-radius:12px;cursor:grab;touch-action:none;display:block}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:15px;margin-top:8px}
+.leg span::before{content:'';display:inline-block;width:16px;height:4px;border-radius:2px;background:currentColor;margin-right:6px;vertical-align:middle}
+.small{font-size:14px;color:var(--mute)}
+.q{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0}
+.q .enun{font-weight:600}
+.q input.ans{width:64px;font:500 16px 'JetBrains Mono',monospace;padding:4px;border:1px solid var(--line);border-radius:6px;text-align:center;margin:0 3px}
+.q select{font:16px 'Source Sans 3';padding:3px}
+.fb{margin-top:6px;font-weight:600}.fb.ok{color:var(--ok)}.fb.no{color:var(--er)}
+.score{font-size:20px;font-weight:700;color:var(--p)}
+footer{text-align:center;font-size:13px;color:var(--mute);padding:10px 0 20px}
+</style>
+<style>
+.ang{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.ang div{flex:1;min-width:150px;border-radius:10px;padding:8px 12px;text-align:center}
+.ang .lab{font-size:14px;color:var(--mute);display:block}
+.ang .v{font-size:24px;font-weight:700}
+.surf{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.surf .btn.on{background:var(--p);color:#fff}
+.slider b{min-width:150px}
+.planeSel .btn.on{background:var(--ao);color:#fff;border-color:var(--ao)}
+</style>
+<script>
+MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre']},chtml:{scale:1.0}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" id="MathJax-script" async></script>
+</head>
+<body>
+<style>
+.surf{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.surf .btn.on{background:var(--p);color:#fff}
+#diag rect{transition:all .25s}
+#diag .act rect{stroke-width:5}
+#diag .act text{font-weight:700}
+#diag .dim{opacity:.35}
+.pasos li{margin:6px 0}
+.pasos li.nuevo{background:var(--al);border-radius:6px;padding:2px 6px}
+</style>
+<header>
+  <div class="k">Cálculo en Varias Variables · MAC223 · Unidad 2 · Sesiones 18 y 19</div>
+  <h1>Diagrama de flujo para máximos y mínimos</h1>
+  <p>Una estrategia para estudiar los extremos de \(f(x,y)\): relativos, absolutos en una región o con una condición. Elige un ejemplo y recorre el diagrama paso a paso.</p>
+</header>
+<nav id="tabs">
+  <button data-t="0" class="on"><span class="n">1</span>Recorre el diagrama</button>
+  <button data-t="1"><span class="n">2</span>Ponte a prueba</button>
+</nav>
+<main>
+<section>
+  <div class="card step on" id="s0">
+    <h2>Elige un problema</h2>
+    <div class="surf" id="eSel"></div>
+    <div class="calc" id="lim"></div>
+    <div class="btns"><button class="btn acc" id="sig">Siguiente paso</button><button class="btn" id="rei">Empezar de nuevo</button></div>
+    <ol class="pasos" id="pasos"></ol>
+    <div class="card" style="background:var(--pl);margin-top:12px">
+      <b>Recuerda.</b> Que \(f_x=f_y=0\) <b>no</b> asegura un extremo: puede ser un punto silla. Con \(D=0\) el criterio <b>no decide</b>. Y los extremos <b>absolutos</b> pueden estar en el borde de la región, donde \(\nabla f\) no tiene por qué ser cero.
+      <p class="small" style="margin:6px 0 0"><i>Para saber más:</i> los puntos críticos donde no existe una derivada parcial (como el vértice de un cono) se estudian mirando la función directamente; el criterio de \(D\) no se aplica.</p>
+    </div>
+  </div>
+  <div class="card step" id="s1">
+    <h2>Ponte a prueba</h2>
+    <p>Para cada caso, ¿en qué salida del diagrama terminas?</p>
+    <div class="btns"><button class="btn acc" id="newQ">Nuevos ejercicios</button><span class="score" id="score"></span></div>
+    <div id="quiz"></div>
+  </div>
+</section>
+<section>
+  <div class="card" style="position:sticky;top:64px">
+    <h2>El diagrama</h2>
+    <div id="diag"></div>
+  </div>
+</section>
+</main>
+<footer>Depto. de Matemática, Física y Estadística · UCM · MAC223 · Elaborado con asistencia de Claude (Anthropic)</footer>
+<script>
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const m=s=>'\\('+s+'\\)';
+function setTeX(el,html){el.innerHTML=html;if(window.MathJax&&MathJax.typesetPromise){MathJax.typesetClear&&MathJax.typesetClear([el]);MathJax.typesetPromise([el]).catch(()=>{})}}
+const C={P:['#e6f0f2','#0f4c5c'],D:['#fdf4e3','#8f5a0a'],S:['#e3f1e5','#2f6b3a'],N:['#fbeaea','#9e2a2b']};
+const X=20,W=330,SX=400,SW=225;
+const NODOS=[
+ {id:'d0',x:X,y:10,w:W,h:56,t:['¿Hay una condición g(x, y) = 0','que deben cumplir x e y?'],c:'D'},
+ {id:'p1',x:X,y:86,w:W,h:46,t:['Paso 1. Calcula f_x y f_y'],c:'P'},
+ {id:'p2',x:X,y:152,w:W,h:56,t:['Paso 2. Puntos críticos: f_x = 0 y f_y = 0','(factoriza y separa casos)'],c:'P'},
+ {id:'d1',x:X,y:228,w:W,h:56,t:['¿Se piden extremos absolutos en una','región R cerrada y acotada?'],c:'D'},
+ {id:'p3',x:X,y:304,w:W,h:46,t:['Paso 3. En cada punto crítico, calcula D'],c:'P'},
+ {id:'d2',x:X,y:370,w:W,h:46,t:['¿D = 0?'],c:'D'},
+ {id:'d3',x:X,y:436,w:W,h:46,t:['¿D > 0?'],c:'D'},
+ {id:'d4',x:X,y:502,w:W,h:46,t:['¿f_xx > 0?'],c:'D'},
+ {id:'rM',x:X,y:568,w:W,h:46,t:['Máximo relativo'],c:'S',b:1},
+ {id:'r0',x:SX,y:10,w:SW,h:56,t:['Lagrange: ∇f = λ∇g,','g = 0 (sesión 19)'],c:'P'},
+ {id:'r0b',x:SX,y:86,w:SW,h:56,t:['Compara f en los candidatos','(¿curva cerrada y acotada?)'],c:'S',b:1},
+ {id:'r1',x:SX,y:228,w:SW,h:56,t:['Evalúa f en el interior,','en cada lado y en los vértices'],c:'P'},
+ {id:'r1b',x:SX,y:304,w:SW,h:46,t:['Tabla: el mayor y el menor'],c:'S',b:1},
+ {id:'r2',x:SX,y:370,w:SW,h:46,t:['No decide: estudia f cerca'],c:'D'},
+ {id:'r3',x:SX,y:436,w:SW,h:46,t:['Punto silla'],c:'N',b:1},
+ {id:'r4',x:SX,y:502,w:SW,h:46,t:['Mínimo relativo'],c:'S',b:1}];
+function svgDiag(){const ar=(x1,y1,x2,y2,l,lx,ly)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/>`+(l?`<text x="${lx}" y="${ly}" font-size="14" font-weight="700">${l}</text>`:'');
+  let s=`<svg viewBox="0 0 640 622" width="100%" font-family="Source Sans 3"><defs><marker id="fa" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#0f4c5c"/></marker></defs>`;
+  const cx=X+W/2,R=X+W,rc=SX+SW/2;
+  s+=ar(cx,66,cx,84,'no',cx+6,79)+ar(cx,132,cx,150)+ar(cx,208,cx,226)+ar(cx,284,cx,302,'no',cx+6,297)+ar(cx,350,cx,368)+ar(cx,416,cx,434,'no',cx+6,429)+ar(cx,482,cx,500,'sí',cx+6,495)+ar(cx,548,cx,566,'no',cx+6,561);
+  s+=ar(R,38,SX-2,38,'sí',R+20,32)+ar(R,256,SX-2,256,'sí',R+20,250)+ar(R,393,SX-2,393,'sí',R+20,387)+ar(R,459,SX-2,459,'no',R+20,453)+ar(R,525,SX-2,525,'sí',R+20,519);
+  s+=ar(rc,66,rc,84)+ar(rc,284,rc,302);
+  NODOS.forEach(n=>{const [f,k]=C[n.c];const ty=n.y+n.h/2-(n.t.length-1)*9+5;
+    s+=`<g id="n_${n.id}"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="7" fill="${f}" stroke="${k}" stroke-width="2"/><text x="${n.x+n.w/2}" y="${ty}" text-anchor="middle" font-size="15" ${n.b?'font-weight="700"':''} ${n.c==='D'?'font-style="italic"':''}>${n.t.map((l,i)=>`<tspan x="${n.x+n.w/2}" dy="${i?18:0}">${l.replace(/f_([a-z]+)/g,'f<tspan dy="4" font-size="11">$1</tspan><tspan dy="-4"> </tspan>')}</tspan>`).join('')}</text></g>`});
+  return s+'</svg>'}
+$('diag').innerHTML=svgDiag();
+function marca(ids,act){NODOS.forEach(n=>{const g=$('n_'+n.id);g.classList.toggle('dim',!ids.includes(n.id));g.classList.toggle('act',n.id===act)})}
+const E=[
+ {lim:'\\text{Extremos relativos de } f=x^2+xy+y^2-6x+2',pasos:[
+   ['d0','No hay condición: los puntos \\((x,y)\\) son libres.'],
+   ['p1','<b>Paso 1.</b> \\(f_x=2x+y-6\\), \\(f_y=x+2y\\).'],
+   ['p2','<b>Paso 2.</b> \\(2x+y=6\\), \\(x+2y=0\\): el punto crítico es \\((4,-2)\\).'],
+   ['d1','Se piden extremos relativos, no absolutos.'],
+   ['p3','<b>Paso 3.</b> \\(f_{xx}=2\\), \\(f_{yy}=2\\), \\(f_{xy}=1\\): \\(D=4-1=3\\).'],
+   ['d2','\\(D\\ne0\\).'],['d3','\\(D=3>0\\): hay un extremo.'],['d4','\\(f_{xx}=2>0\\).'],
+   ['r4','<b>Mínimo relativo</b> en \\((4,-2)\\), igual a \\(f(4,-2)=-10\\).']]},
+ {lim:'\\text{Extremos relativos de } f=3xy-x^2y-xy^2',pasos:[
+   ['d0','No hay condición.'],
+   ['p1','<b>Paso 1.</b> \\(f_x=y(3-2x-y)\\), \\(f_y=x(3-x-2y)\\) (ya factorizadas).'],
+   ['p2','<b>Paso 2.</b> Separando casos: \\((0,0)\\), \\((3,0)\\), \\((0,3)\\) y \\((1,1)\\).'],
+   ['d1','Se piden extremos relativos.'],
+   ['p3','<b>Paso 3.</b> \\(D=4xy-(3-2x-2y)^2\\). En \\((0,0)\\), \\((3,0)\\) y \\((0,3)\\): \\(D=-9\\).'],
+   ['d2','\\(D\\ne0\\).'],['d3','\\(D<0\\) en esos tres puntos.'],
+   ['r3','<b>Puntos silla</b> en \\((0,0)\\), \\((3,0)\\) y \\((0,3)\\).'],
+   ['p3','Volvemos al paso 3 con \\((1,1)\\): \\(D=4-1=3\\).'],
+   ['d3','\\(D=3>0\\): hay un extremo.'],['d4','\\(f_{xx}=-2<0\\).'],
+   ['rM','<b>Máximo relativo</b> en \\((1,1)\\), igual a \\(f(1,1)=1\\).']]},
+ {lim:'\\text{Extremos relativos de } f=x^4-y^4',pasos:[
+   ['d0','No hay condición.'],['p1','<b>Paso 1.</b> \\(f_x=4x^3\\), \\(f_y=-4y^3\\).'],
+   ['p2','<b>Paso 2.</b> Único punto crítico: \\((0,0)\\).'],['d1','Se piden extremos relativos.'],
+   ['p3','<b>Paso 3.</b> \\(f_{xx}=12x^2\\), \\(f_{yy}=-12y^2\\), \\(f_{xy}=0\\): en el origen, \\(D=0\\).'],
+   ['d2','\\(D=0\\): el criterio no decide.'],
+   ['r2','Estudiamos \\(f\\) cerca: por el eje \\(x\\), \\(f=x^4>0\\); por el eje \\(y\\), \\(f=-y^4<0\\). Como \\(f(0,0)=0\\), <b>es un punto silla</b>.']]},
+ {lim:'\\text{Extremos absolutos de } f=x^2+y^2+x^2y+4 \\text{ en } [-1,1]\\times[-1,1]',pasos:[
+   ['d0','No hay condición sobre \\((x,y)\\): hay una región.'],
+   ['p1','<b>Paso 1.</b> \\(f_x=2x(1+y)\\), \\(f_y=2y+x^2\\).'],
+   ['p2','<b>Paso 2.</b> En el interior, solo \\((0,0)\\) (con \\(y=-1\\) saldría \\(x^2=2\\), fuera del cuadrado).'],
+   ['d1','Sí: extremos absolutos en un cuadrado (cerrado y acotado).'],
+   ['r1','Interior: \\(f(0,0)=4\\). Lados \\(x=\\pm1\\): \\(\\frac{19}{4}\\) en \\(y=-\\frac12\\). Lado \\(y=1\\): \\(5\\) en \\((0,1)\\). Lado \\(y=-1\\): constante \\(5\\). Vértices: \\(7\\) y \\(5\\).'],
+   ['r1b','<b>Máximo absoluto 7</b> en \\((\\pm1,1)\\); <b>mínimo absoluto 4</b> en \\((0,0)\\). No hizo falta clasificar con \\(D\\).']]},
+ {lim:'\\text{Extremos de } f=6-4x-3y \\text{ sujeta a } x^2+y^2=1',pasos:[
+   ['d0','Sí: \\((x,y)\\) debe estar en la circunferencia \\(g=x^2+y^2-1=0\\).'],
+   ['r0','Lagrange: \\(-4=2\\lambda x\\), \\(-3=2\\lambda y\\), \\(x^2+y^2=1\\): \\(\\lambda=\\pm\\frac52\\), candidatos \\(\\left(\\mp\\frac45,\\mp\\frac35\\right)\\).'],
+   ['r0b','La circunferencia es cerrada y acotada: <b>máximo 11</b> en \\(\\left(-\\frac45,-\\frac35\\right)\\) y <b>mínimo 1</b> en \\(\\left(\\frac45,\\frac35\\right)\\).']]},
+ {lim:'\\text{Extremos de } f=x^2+y^2 \\text{ sujeta a } y^2-x-\\tfrac92=0',pasos:[
+   ['d0','Sí: \\((x,y)\\) debe estar en la parábola.'],
+   ['r0','Lagrange: \\(2x=-\\lambda\\), \\(2y=2\\lambda y\\): \\(y=0\\) o \\(\\lambda=1\\). Candidatos \\(\\left(-\\frac12,\\pm2\\right)\\) y \\(\\left(-\\frac92,0\\right)\\).'],
+   ['r0b','Valores \\(\\frac{17}{4}\\) y \\(\\frac{81}{4}\\). La parábola <b>no es acotada</b> y \\(f\\) crece sin límite: <b>mínimo \\(\\frac{17}{4}\\)</b> en \\(\\left(-\\frac12,\\pm2\\right)\\) y <b>no hay máximo</b>.']]}];
+let ei=0,k=0;
+function setE(i){ei=i;k=0;document.querySelectorAll('#eSel .btn').forEach((b,j)=>b.classList.toggle('on',j===i));setTeX($('lim'),m(E[i].lim));$('pasos').innerHTML='';marca([],null);$('sig').disabled=false}
+function sig(){const P=E[ei].pasos;if(k>=P.length)return;const [id,txt]=P[k];k++;
+  const ids=P.slice(0,k).map(p=>p[0]);marca(ids,id);
+  document.querySelectorAll('#pasos li').forEach(l=>l.classList.remove('nuevo'));
+  const li=document.createElement('li');li.className='nuevo';$('pasos').appendChild(li);setTeX(li,txt);
+  if(k>=P.length)$('sig').disabled=true}
+$('eSel').innerHTML=E.map((e,i)=>`<button class="btn" data-e="${i}">Ejemplo ${i+1}</button>`).join('');
+document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>setE(+b.dataset.e));
+$('sig').onclick=sig;$('rei').onclick=()=>setE(ei);
+const SAL=['\\text{Mínimo relativo}','\\text{Máximo relativo}','\\text{Punto silla}','\\text{El criterio no decide } (D=0)','\\text{Comparar valores de candidatos}'];
+const POOL=[
+ {l:'f=x^2+3y^2 \\text{ en el punto crítico } (0,0)',a:0,w:'\\(D=2\\cdot6=12>0\\) y \\(f_{xx}=2>0\\).'},
+ {l:'f=-2x^2-y^2 \\text{ en } (0,0)',a:1,w:'\\(D=(-4)(-2)=8>0\\) y \\(f_{xx}=-4<0\\).'},
+ {l:'f=x^2-4y^2 \\text{ en } (0,0)',a:2,w:'\\(D=2\\cdot(-8)=-16<0\\).'},
+ {l:'f=xy \\text{ en } (0,0)',a:2,w:'\\(D=0\\cdot0-1^2=-1<0\\).'},
+ {l:'f=x^2+4xy+y^2 \\text{ en } (0,0)',a:2,w:'\\(D=2\\cdot2-4^2=-12<0\\).'},
+ {l:'f=-x^2+xy-y^2 \\text{ en } (0,0)',a:1,w:'\\(D=(-2)(-2)-1=3>0\\) y \\(f_{xx}=-2<0\\).'},
+ {l:'f=x^4+y^4 \\text{ en } (0,0)',a:3,w:'todas las segundas derivadas valen 0 en el origen (aunque, mirando \\(f\\), es un mínimo).'},
+ {l:'f=x^3+y^3 \\text{ en } (0,0)',a:3,w:'\\(f_{xx}=6x\\), \\(f_{yy}=6y\\), \\(f_{xy}=0\\): \\(D=0\\) en el origen.'},
+ {l:'\\text{el máximo de } x+y \\text{ en el disco } x^2+y^2\\le1',a:4,w:'son extremos absolutos en una región cerrada y acotada: se comparan los candidatos (aquí, todos en el borde).'},
+ {l:'\\text{los extremos de } xy \\text{ sujeta a } x^2+y^2=1',a:4,w:'hay una condición: Lagrange da candidatos y se comparan sus valores (\\(\\pm\\frac12\\)).'},
+ {l:'f_{xx}=3,\\ f_{yy}=1,\\ f_{xy}=1 \\text{ en un punto crítico}',a:0,w:'\\(D=3-1=2>0\\) y \\(f_{xx}=3>0\\).'},
+ {l:'f_{xx}=2,\\ f_{yy}=8,\\ f_{xy}=4 \\text{ en un punto crítico}',a:3,w:'\\(D=16-16=0\\).'}];
+let qs=[];
+function newQuiz(){qs=shuffle(POOL).slice(0,5).map(p=>({t:`¿Dónde termina el diagrama para ${m(p.l)}?`,ans:SAL[p.a],opts:shuffle(SAL),why:p.w}));render()}
+function render(){
+  $('quiz').innerHTML=qs.map((q,i)=>`<div class="q"><div class="enun">${i+1}. ${q.t}</div><div class="opts" style="margin:6px 0">${q.opts.map((o,j)=>`<label style="display:block;margin:3px 0"><input type="radio" name="q${i}" value="${j}"> ${m(o)}</label>`).join('')}</div><button class="btn" data-chk="${i}">Revisar</button> <button class="btn acc" data-ver="${i}">Ver respuesta</button><div class="fb" id="fb${i}"></div></div>`).join('');
+  qs.forEach(q=>q.st=null);score();setTeX($('quiz'),$('quiz').innerHTML);
+  document.querySelectorAll('[data-chk]').forEach(b=>b.onclick=()=>check(+b.dataset.chk));
+  document.querySelectorAll('[data-ver]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ver,q=qs[i];if(q.st!=='ok')q.st='visto';$('fb'+i).className='fb';setTeX($('fb'+i),'Respuesta: '+m(q.ans)+' — '+q.why);score()});
+}
+function check(i){const q=qs[i],sel=document.querySelector(`input[name="q${i}"]:checked`),f=$('fb'+i);
+  if(!sel){f.className='fb no';f.textContent='Elige una alternativa.';return}
+  if(q.opts[+sel.value]===q.ans){f.className='fb ok';f.textContent='¡Correcto!';if(q.st!=='visto')q.st='ok'}else{f.className='fb no';f.textContent='No coincide. Revisa e inténtalo de nuevo.'}score()}
+function score(){const n=qs.filter(q=>q.st==='ok').length;$('score').textContent=qs.length?`Correctas: ${n} de ${qs.length}`:''}
+$('newQ').onclick=newQuiz;
+$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{const t=+b.dataset.t;$('tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.step').forEach((s,i)=>s.classList.toggle('on',i===t));if(t===1&&!qs.length)newQuiz()});
+setE(0);
+</script>
+</body>
+</html>
