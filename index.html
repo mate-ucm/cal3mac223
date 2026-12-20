@@ -180,6 +180,13 @@
       "grupo": "Proyecto «Mi función»"
     },
     {
+      "tipo": "guia",
+      "titulo": "Recopilación de ejercicios resueltos de pruebas anteriores",
+      "archivo": "U2/MAC223_U2_ejercicios_resueltos_pruebas_anteriores.pdf",
+      "sec": "u2",
+      "grupo": "Ejercicios resueltos de pruebas anteriores"
+    },
+    {
       "tipo": "formulario",
       "titulo": "Formulario de la Unidad 2",
       "archivo": "U2/MAC223_U2_formulario.pdf",
@@ -802,8 +809,9 @@ main{max-width:1100px;margin:0 auto;padding:20px 28px 40px}
 /* Documentos */
 .docs{display:flex;flex-wrap:wrap;gap:8px}
 .gcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px 22px;padding:10px 0}
-.mat .gcols{display:block;columns:280px 3;column-gap:22px}
-.mat .gcols>.gcol{break-inside:avoid;-webkit-column-break-inside:avoid;display:inline-block;width:100%;margin:0 0 12px}
+.mat .gcols.mcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 22px;align-items:start}
+.mcol>.gcol{margin:0 0 12px}
+@media(max-width:900px){.mat .gcols.mcols{grid-template-columns:1fr}}
 .gcol h3{margin:0 0 6px;font-size:.82rem;text-transform:uppercase;letter-spacing:.06em;color:var(--blue)}
 .gdocs{display:flex;flex-direction:column;gap:6px}
 .gdocs .doc{width:100%;box-sizing:border-box}
@@ -947,9 +955,13 @@ function matHTML(u){
   const k='u'+u.n, ctx='materiales unidad '+u.n+' '+u.titulo;
   const g=visibles(D.general).filter(d=>d.sec===k && pasa(d,ctx+' '+(d.grupo||'')));
   if(!g.length) return '';
-  const ORD=['Plan clase a clase','Proyecto «Mi función»','Formulario de la unidad','Guía de ejercicios','Bibliografía','Investigación sobre enseñanza y aprendizaje'];
+  const ORD=['Plan clase a clase','Proyecto «Mi función»','Ejercicios resueltos de pruebas anteriores','Formulario de la unidad','Guía de ejercicios','Bibliografía','Investigación sobre enseñanza y aprendizaje','El rincón del ingenio'];
+  const COLDE={'Plan clase a clase':0,'Proyecto «Mi función»':0,'Ejercicios resueltos de pruebas anteriores':1,'Formulario de la unidad':1,'Guía de ejercicios':1,'Bibliografía':1,'Investigación sobre enseñanza y aprendizaje':2,'El rincón del ingenio':2};
   const grupos=[...ORD.filter(o=>g.some(d=>d.grupo===o)),...[...new Set(g.map(d=>d.grupo||''))].filter(x=>!ORD.includes(x))];
-  return `<div class="mat"><div class="mat-t">📂 Materiales de la Unidad ${u.n}</div><div class="gcols">${grupos.map(gr=>`<div class="gcol">${gr?`<h3>${esc(gr)}</h3>`:''}${(typeof GNOTA!=='undefined'&&GNOTA[gr])?`<p class="gnota">${GNOTA[gr]}</p>`:''}<div class="gdocs">${g.filter(d=>(d.grupo||'')===gr).map(docHTML).join('')}</div></div>`).join('')}</div></div>`;
+  const cols=[[],[],[]];
+  grupos.forEach(gr=>{ const c=(gr in COLDE)?COLDE[gr]:[0,1,2].sort((a,b)=>cols[a].length-cols[b].length)[0]; cols[c].push(gr); });
+  const gcol=gr=>`<div class="gcol">${gr?`<h3>${esc(gr)}</h3>`:''}${(typeof GNOTA!=='undefined'&&GNOTA[gr])?`<p class="gnota">${GNOTA[gr]}</p>`:''}<div class="gdocs">${g.filter(d=>(d.grupo||'')===gr).map(docHTML).join('')}</div></div>`;
+  return `<div class="mat"><div class="mat-t">📂 Materiales de la Unidad ${u.n}</div><div class="gcols mcols">${cols.filter(c=>c.length).map(c=>`<div class="mcol">${c.map(gcol).join('')}</div>`).join('')}</div></div>`;
 }
 function pasa(d,ctx){
   if(filtro!=='todos' && d.tipo!==filtro) return false;
