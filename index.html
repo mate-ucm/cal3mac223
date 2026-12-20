@@ -166,6 +166,20 @@
       "pendiente": true
     },
     {
+      "tipo": "taller",
+      "titulo": "Enunciado del proyecto y fichas de las funciones",
+      "archivo": "U2/MAC223_U2_proyecto_mi_funcion.pdf",
+      "sec": "u2",
+      "grupo": "Proyecto «Mi función»"
+    },
+    {
+      "tipo": "encuesta",
+      "titulo": "Plantilla del registro de avances (Google Docs)",
+      "archivo": "https://docs.google.com/document/d/1yzMacs9vHP5XSiLl2lTTXD_0UcTA3fGz71tDdY_ZrVc/edit",
+      "sec": "u2",
+      "grupo": "Proyecto «Mi función»"
+    },
+    {
       "tipo": "formulario",
       "titulo": "Formulario de la Unidad 2",
       "archivo": "U2/MAC223_U2_formulario.pdf",
@@ -931,9 +945,9 @@ function matHTML(u){
   const k='u'+u.n, ctx='materiales unidad '+u.n+' '+u.titulo;
   const g=visibles(D.general).filter(d=>d.sec===k && pasa(d,ctx+' '+(d.grupo||'')));
   if(!g.length) return '';
-  const ORD=['Plan clase a clase','Formulario de la unidad','Guía de ejercicios','Bibliografía','Investigación sobre enseñanza y aprendizaje'];
+  const ORD=['Plan clase a clase','Proyecto «Mi función»','Formulario de la unidad','Guía de ejercicios','Bibliografía','Investigación sobre enseñanza y aprendizaje'];
   const grupos=[...ORD.filter(o=>g.some(d=>d.grupo===o)),...[...new Set(g.map(d=>d.grupo||''))].filter(x=>!ORD.includes(x))];
-  return `<div class="mat"><div class="mat-t">📂 Materiales de la Unidad ${u.n}</div><div class="gcols">${grupos.map(gr=>`<div class="gcol">${gr?`<h3>${esc(gr)}</h3>`:''}<div class="gdocs">${g.filter(d=>(d.grupo||'')===gr).map(docHTML).join('')}</div></div>`).join('')}</div></div>`;
+  return `<div class="mat"><div class="mat-t">📂 Materiales de la Unidad ${u.n}</div><div class="gcols">${grupos.map(gr=>`<div class="gcol">${gr?`<h3>${esc(gr)}</h3>`:''}${(typeof GNOTA!=='undefined'&&GNOTA[gr])?`<p class="gnota">${GNOTA[gr]}</p>`:''}<div class="gdocs">${g.filter(d=>(d.grupo||'')===gr).map(docHTML).join('')}</div></div>`).join('')}</div></div>`;
 }
 function pasa(d,ctx){
   if(filtro!=='todos' && d.tipo!==filtro) return false;
@@ -955,8 +969,10 @@ function render(){
     <div class="tt">${esc(nx.s.n)} · ${esc(nx.s.titulo)}</div><div class="lab" style="text-transform:none;letter-spacing:0;font-weight:400;color:var(--muted)">Unidad ${nx.u.n}: ${esc(nx.u.titulo)}</div></div>
     <div class="docs">${visibles(nx.s.docs).map(docHTML).join('')||'<span class="soon">Material próximamente</span>'}</div></div>` : '';
   /* Material general, por secciones y columnas */
+  window.GNOTA={'Proyecto «Mi función»':'Evaluación de la unidad: avances 15 %, entrega final 30 % y prueba personalizada 55 %.','Formularios oficiales del curso':'Se pueden usar en talleres y pruebas. Cada formulario incluye, <b style="color:#9E2A2B">en rojo</b>, los errores frecuentes de cada tema.'};
+  const GNOTA=window.GNOTA;
   const SECS=[{k:'g',t:'Material general del curso',u:'★'}];
-  const GNOTA={'Formularios oficiales del curso':'Se pueden usar en talleres y pruebas. Cada formulario incluye, <b style="color:#9E2A2B">en rojo</b>, los errores frecuentes de cada tema.'};
+
   document.getElementById('general').innerHTML = SECS.map(S=>{
     const g=visibles(D.general).filter(d=>(d.sec||'g')===S.k && pasa(d,'general '+S.t+' '+(d.grupo||'')));
     if(!g.length) return '';
