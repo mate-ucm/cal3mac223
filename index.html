@@ -802,6 +802,8 @@ main{max-width:1100px;margin:0 auto;padding:20px 28px 40px}
 /* Documentos */
 .docs{display:flex;flex-wrap:wrap;gap:8px}
 .gcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px 22px;padding:10px 0}
+.mat .gcols{display:block;columns:280px 3;column-gap:22px}
+.mat .gcols>.gcol{break-inside:avoid;-webkit-column-break-inside:avoid;display:inline-block;width:100%;margin:0 0 12px}
 .gcol h3{margin:0 0 6px;font-size:.82rem;text-transform:uppercase;letter-spacing:.06em;color:var(--blue)}
 .gdocs{display:flex;flex-direction:column;gap:6px}
 .gdocs .doc{width:100%;box-sizing:border-box}
