@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relaciones entre continuidad, derivadas y diferenciabilidad · MAC223</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --p:#0f4c5c; --pl:#e6f0f2; --a:#e09f3e; --ao:#8f5a0a; --al:#fdf4e3;
+  --ok:#2f6b3a; --okl:#e3f1e5; --er:#9e2a2b; --erl:#fbeaea;
+  --ink:#10191c; --mute:#4a5568; --line:#c9d6d9; --bg:#f6f9fa;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Source Sans 3',system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:18px;line-height:1.45}
+header{background:linear-gradient(120deg,var(--p),#0a333e);color:#fff;padding:18px 28px}
+header .k{color:var(--a);font-size:14px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+header h1{margin:4px 0 2px;font-size:30px}
+header p{margin:0;opacity:.85}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px 28px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{font:600 16px 'Source Sans 3',sans-serif;border:2px solid var(--p);background:#fff;color:var(--p);padding:7px 14px;border-radius:999px;cursor:pointer}
+nav button.on{background:var(--p);color:#fff}
+nav button .n{display:inline-block;background:var(--a);color:#0a333e;border-radius:50%;width:22px;height:22px;line-height:22px;text-align:center;font-size:13px;margin-right:6px}
+main{display:grid;grid-template-columns:minmax(340px,1fr) minmax(360px,1.1fr);gap:20px;padding:20px 28px;max-width:1400px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+.card h2{margin:0 0 8px;color:var(--p);font-size:22px}
+.card h3{margin:12px 0 6px;color:var(--p);font-size:18px}
+.vin{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0}
+.vec{border-left:5px solid;padding:6px 10px;border-radius:6px;background:var(--bg)}
+.vec b{display:block;font-size:15px;margin-bottom:4px}
+.vec input{width:52px;font:500 16px 'JetBrains Mono',monospace;padding:4px;border:1px solid var(--line);border-radius:6px;text-align:center}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.btn{font:600 15px 'Source Sans 3',sans-serif;border:1px solid var(--p);background:var(--pl);color:var(--p);padding:5px 12px;border-radius:8px;cursor:pointer}
+.btn:hover{background:var(--p);color:#fff}
+.btn.acc{border-color:var(--ao);background:var(--al);color:var(--ao)}
+.btn.acc:hover{background:var(--ao);color:#fff}
+.calc{font-size:17px;background:var(--bg);border-radius:8px;padding:10px 12px;margin:6px 0;line-height:1.75;overflow-x:auto}
+.calc .r{color:var(--p);font-weight:700}
+.calc mjx-container{margin:0 !important}
+#tv{font-family:'JetBrains Mono',monospace}
+.box{border-left:5px solid var(--p);background:var(--pl);padding:10px 14px;border-radius:8px;margin:10px 0}
+.box.o{border-color:var(--ao);background:var(--al)}
+.box.g{border-color:var(--ok);background:var(--okl)}
+.box.r{border-color:var(--er);background:var(--erl)}
+.tag{display:inline-block;font-weight:700;font-size:15px;padding:3px 12px;border-radius:999px}
+.tag.ok{background:var(--okl);color:var(--ok)}.tag.no{background:var(--erl);color:var(--er)}.tag.pa{background:var(--pl);color:var(--p)}.tag.cr{background:var(--al);color:var(--ao)}
+.step{display:none}.step.on{display:block}
+.slider{display:flex;align-items:center;gap:10px;margin:6px 0}
+.slider input[type=range]{flex:1}
+#cv{width:100%;height:auto;aspect-ratio:1/0.9;background:#fff;border:1px solid var(--line);border-radius:12px;cursor:grab;touch-action:none;display:block}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:15px;margin-top:8px}
+.leg span::before{content:'';display:inline-block;width:16px;height:4px;border-radius:2px;background:currentColor;margin-right:6px;vertical-align:middle}
+.small{font-size:14px;color:var(--mute)}
+.q{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0}
+.q .enun{font-weight:600}
+.q input.ans{width:64px;font:500 16px 'JetBrains Mono',monospace;padding:4px;border:1px solid var(--line);border-radius:6px;text-align:center;margin:0 3px}
+.q select{font:16px 'Source Sans 3';padding:3px}
+.fb{margin-top:6px;font-weight:600}.fb.ok{color:var(--ok)}.fb.no{color:var(--er)}
+.score{font-size:20px;font-weight:700;color:var(--p)}
+footer{text-align:center;font-size:13px;color:var(--mute);padding:10px 0 20px}
+</style>
+<style>
+.ang{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.ang div{flex:1;min-width:150px;border-radius:10px;padding:8px 12px;text-align:center}
+.ang .lab{font-size:14px;color:var(--mute);display:block}
+.ang .v{font-size:24px;font-weight:700}
+.surf{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.surf .btn.on{background:var(--p);color:#fff}
+.slider b{min-width:150px}
+.planeSel .btn.on{background:var(--ao);color:#fff;border-color:var(--ao)}
+</style>
+<script>
+MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre']},chtml:{scale:1.0}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" id="MathJax-script" async></script>
+</head>
+<body>
+<style>
+.rel{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.rel .btn{text-align:left;font-size:15px}
+.rel .btn.v{border-color:#2f6b3a;background:#e3f1e5;color:#2f6b3a}
+.rel .btn.f{border-color:#9e2a2b;background:#fbeaea;color:#9e2a2b}
+.rel .btn.on{box-shadow:0 0 0 3px #e09f3e inset;font-weight:700}
+.grp{font-weight:700;color:var(--p);margin:10px 0 2px;font-size:15px}
+#map svg{display:block}
+#cv{width:100%;height:auto;aspect-ratio:1/0.72;background:#fff;border:1px solid var(--line);border-radius:12px;cursor:grab;touch-action:none;display:block}
+.vf label{display:inline-block;margin-right:18px}
+</style>
+<header>
+  <div class="k">Cálculo en Varias Variables · MAC223 · Unidad 2 · Sesión 15</div>
+  <h1>¿Qué implica qué? Continuidad, derivadas y diferenciabilidad</h1>
+  <p>Para \(f:\mathbb{R}^2\to\mathbb{R}\) y un punto \(P=(x_0,y_0)\). Las flechas verdes son implicaciones verdaderas; elige una relación falsa para ver su contraejemplo (flecha roja punteada) y su gráfico.</p>
+</header>
+<nav id="tabs">
+  <button data-t="0" class="on"><span class="n">1</span>El mapa</button>
+  <button data-t="1"><span class="n">2</span>Ponte a prueba</button>
+</nav>
+<main>
+<section>
+  <div class="card step on" id="s0">
+    <h2>Elige una relación</h2>
+    <div id="rels"></div>
+    <div class="calc" id="det" style="margin-top:12px"></div>
+    <div class="box" style="margin-top:10px"><b>Recuerda.</b> Si \(A\Rightarrow B\), también vale el <b>contrarrecíproco</b>: si no se cumple \(B\), no se cumple \(A\). Por ejemplo, si \(f\) <b>no es continua</b> en \(P\), <b>no es diferenciable</b> en \(P\); y si le falta una derivada parcial, tampoco. Pero el <b>recíproco</b> (\(B\Rightarrow A\)) no se puede usar sin demostrarlo.</div>
+  </div>
+  <div class="card step" id="s1">
+    <h2>Ponte a prueba</h2>
+    <p>¿Verdadero o falso? Cinco afirmaciones al azar. Si es falsa, piensa en un contraejemplo antes de ver la respuesta.</p>
+    <div class="btns"><button class="btn acc" id="newQ">Nuevas afirmaciones</button><span class="score" id="score"></span></div>
+    <div id="quiz"></div>
+  </div>
+</section>
+<section>
+  <div class="card" style="position:sticky;top:64px">
+    <h2>El mapa de implicaciones</h2>
+    <div id="map"></div>
+    <h3 id="t3">Gráfico</h3>
+    <canvas id="cv" width="760" height="547"></canvas>
+    <p class="small">Arrastra para girar; la rueda acerca o aleja. El punto rojo es \(P=(0,0)\).</p>
+  </div>
+</section>
+</main>
+<footer>Depto. de Matemática, Física y Estadística · UCM · MAC223 · Elaborado con asistencia de Claude (Anthropic)</footer>
+<script>
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const m=s=>'\\('+s+'\\)';
+function setTeX(el,html){el.innerHTML=html;if(window.MathJax&&MathJax.typesetPromise){MathJax.typesetClear&&MathJax.typesetClear([el]);MathJax.typesetPromise([el]).catch(()=>{})}}
+// ---------- nodos ----------
+const N={C1:{x:170,y:10,w:300,h:56,t:['Derivadas parciales continuas','cerca de P (clase C¹)']},
+ D:{x:150,y:112,w:340,h:56,t:['Diferenciable en P','⇔ existe el plano tangente']},
+ Co:{x:20,y:232,w:250,h:56,t:['Continua en P']},
+ Di:{x:370,y:232,w:250,h:56,t:['Derivadas direccionales','en todas las direcciones']},
+ Li:{x:20,y:362,w:250,h:56,t:['Existe el límite en P']},
+ Pa:{x:370,y:362,w:250,h:56,t:['Existen fₓ y f_y','(gradiente definido)']}};
+// arrows: [x1,y1,x2,y2]
+const TRUE=[['T1',320,66,320,110],['T2',240,168,160,230],['T4',400,168,480,230],['T3',145,288,145,360],['T5',495,288,495,360]];
+const FALSE={F1:[355,112,355,68],F2:[195,232,280,170],F3:[180,362,180,290],F4:[370,380,272,282],F5:[370,260,272,260],F6:[430,362,360,170],F7:[540,362,540,290]};
+const R=[
+ {id:'T1',v:1,g:'Verdaderas',t:'\\(C^1\\) ⇒ diferenciable',txt:'<b>Condición suficiente</b> (sesión 15): si \\(f_x\\) y \\(f_y\\) existen cerca de \\(P\\) y son continuas en \\(P\\), entonces \\(f\\) es diferenciable en \\(P\\). Es la forma práctica de probar diferenciabilidad: casi todas las funciones de fórmula (polinomios, \\(e^x\\), sen, cocientes con denominador \\(\\ne0\\)) son de clase \\(C^1\\).'},
+ {id:'T2',v:1,t:'Diferenciable ⇒ continua',txt:'Si \\(f\\) es diferenciable, \\(\\Delta z=f_x\\Delta x+f_y\\Delta y+\\varepsilon_1\\Delta x+\\varepsilon_2\\Delta y\\to0\\) cuando \\((\\Delta x,\\Delta y)\\to(0,0)\\). Es decir, \\(f(x,y)\\to f(P)\\).'},
+ {id:'T3',v:1,t:'Continua ⇒ existe el límite',txt:'Por definición: continua en \\(P\\) significa que \\(\\displaystyle\\lim_{(x,y)\\to P}f(x,y)\\) existe <b>y</b> vale \\(f(P)\\).'},
+ {id:'T4',v:1,t:'Diferenciable ⇒ todas las direccionales',txt:'Si \\(f\\) es diferenciable, para todo \\(\\hat u\\) unitario existe \\(D_{\\hat u}f(P)=\\nabla f(P)\\cdot\\hat u\\) (sesión 17).'},
+ {id:'T5',v:1,t:'Todas las direccionales ⇒ existen \\(f_x\\) y \\(f_y\\)',txt:'Las derivadas parciales son dos derivadas direccionales particulares: \\(f_x=D_{\\vec\\imath}f\\) y \\(f_y=D_{\\vec\\jmath}f\\).'},
+ {id:'F1',v:0,g:'Falsas (con contraejemplo)',t:'Diferenciable ⇏ \\(C^1\\)',ft:'f(x,y)=(x^2+y^2)\\operatorname{sen}\\dfrac{1}{\\sqrt{x^2+y^2}},\\ \\ f(0,0)=0',
+   txt:'Es diferenciable en el origen: \\(\\dfrac{|f(x,y)-0|}{\\sqrt{x^2+y^2}}\\le\\sqrt{x^2+y^2}\\to0\\), con \\(f_x(0,0)=f_y(0,0)=0\\). Pero \\(f_x=2x\\operatorname{sen}\\frac1r-\\frac xr\\cos\\frac1r\\) (con \\(r=\\sqrt{x^2+y^2}\\)) no tiene límite en el origen: las parciales <b>no son continuas</b>. La condición suficiente no es necesaria.',
+   f:(x,y)=>{const r=Math.hypot(x,y);return r<1e-9?0:r*r*Math.sin(1/r)},R:0.35,zs:7},
+ {id:'F2',v:0,t:'Continua ⇏ diferenciable (ni tiene parciales)',ft:'f(x,y)=\\sqrt{x^2+y^2}\\quad\\text{(un cono)}',
+   txt:'Es continua en todo el plano. Pero \\(\\dfrac{f(h,0)-f(0,0)}{h}=\\dfrac{|h|}{h}=\\pm1\\): \\(f_x(0,0)\\) <b>no existe</b> (y tampoco \\(f_y\\)). Sin parciales no hay plano tangente: la punta del cono. (Otro ejemplo: \\(\\sqrt{|x|}\\), continua y sin \\(f_x\\) en el eje \\(y\\).)',
+   f:(x,y)=>Math.hypot(x,y),R:1.2,zs:1},
+ {id:'F3',v:0,t:'Existe el límite ⇏ continua',ft:'f(x,y)=\\begin{cases}0,&(x,y)\\ne(0,0)\\\\1,&(x,y)=(0,0)\\end{cases}',
+   txt:'\\(\\displaystyle\\lim_{(x,y)\\to(0,0)}f(x,y)=0\\), pero \\(f(0,0)=1\\): el límite existe y no coincide con el valor. No es continua.',
+   f:(x,y)=>0,pt:1,R:1.2,zs:1},
+ {id:'F4',v:0,t:'Existen \\(f_x\\) y \\(f_y\\) ⇏ continua',ft:'f(x,y)=\\dfrac{xy}{x^2+y^2},\\ \\ f(0,0)=0',
+   txt:'Sobre los ejes \\(f=0\\), así que \\(f_x(0,0)=f_y(0,0)=0\\). Pero \\(f(x,x)=\\frac12\\) y \\(f(x,-x)=-\\frac12\\): el límite no existe y \\(f\\) <b>no es continua</b>. (Por el contrarrecíproco, tampoco es diferenciable: tener «la fórmula del plano» no basta.)',
+   f:(x,y)=>{const d=x*x+y*y;return d<1e-12?0:x*y/d},R:1.2,zs:1.2},
+ {id:'F5',v:0,t:'Todas las direccionales ⇏ continua',ft:'f(x,y)=\\dfrac{x^2y}{x^4+y^2},\\ \\ f(0,0)=0',
+   txt:'Para \\(\\hat u=(u_1,u_2)\\): \\(\\dfrac{f(su_1,su_2)}{s}=\\dfrac{u_1^2u_2}{s^2u_1^4+u_2^2}\\to\\dfrac{u_1^2}{u_2}\\) si \\(u_2\\ne0\\), y vale \\(0\\) si \\(u_2=0\\): <b>todas las direccionales existen</b>. Pero por la parábola \\(y=x^2\\), \\(f=\\frac12\\ne0\\): no es continua.',
+   f:(x,y)=>{const d=x**4+y*y;return d<1e-14?0:x*x*y/d},R:1.2,zs:1.2},
+ {id:'F6',v:0,t:'Continua + existen \\(f_x\\) y \\(f_y\\) ⇏ diferenciable',ft:'f(x,y)=\\dfrac{x^2y}{x^2+y^2},\\ \\ f(0,0)=0',
+   txt:'Es continua (\\(|f|\\le|y|\\)) y \\(f_x(0,0)=f_y(0,0)=0\\). Si fuera diferenciable, el plano tangente sería \\(z=0\\). Pero por \\(y=x\\): \\(\\dfrac{|f(x,x)|}{\\sqrt{2x^2}}=\\dfrac{|x|/2}{\\sqrt2\\,|x|}=\\dfrac{1}{2\\sqrt2}\\not\\to0\\). <b>No es diferenciable</b>. (Sus direccionales existen, \\(D_{\\hat u}f=u_1^2u_2\\), pero no cumplen \\(D_{\\hat u}f=\\nabla f\\cdot\\hat u=0\\).)',
+   f:(x,y)=>{const d=x*x+y*y;return d<1e-12?0:x*x*y/d},R:1.2,zs:1.2},
+ {id:'F7',v:0,t:'Existen \\(f_x\\) y \\(f_y\\) ⇏ todas las direccionales',ft:'f(x,y)=\\dfrac{xy}{x^2+y^2},\\ \\ f(0,0)=0',
+   txt:'\\(f_x(0,0)=f_y(0,0)=0\\), pero con \\(\\hat u=\\frac{1}{\\sqrt2}(1,1)\\): \\(\\dfrac{f(s/\\sqrt2,\\,s/\\sqrt2)}{s}=\\dfrac{1}{2s}\\), que no tiene límite. <b>No existe</b> \\(D_{\\hat u}f(0,0)\\).',
+   f:(x,y)=>{const d=x*x+y*y;return d<1e-12?0:x*y/d},R:1.2,zs:1.2}];
+let sel='T1';
+function svg(){const ar=(a,col,dash,w)=>`<line x1="${a[0]}" y1="${a[1]}" x2="${a[2]}" y2="${a[3]}" stroke="${col}" stroke-width="${w}" ${dash?'stroke-dasharray="7 5"':''} marker-end="url(#${col==='#2f6b3a'?'av':'ar'})"/>`;
+  let s=`<svg viewBox="0 0 640 430" width="100%" font-family="Source Sans 3"><defs>`+['av:#2f6b3a','ar:#9e2a2b'].map(q=>{const [i,c]=q.split(':');return `<marker id="${i}" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto"><path d="M0,0 L14,7 L0,14 z" fill="${c}"/></marker>`}).join('')+`</defs>`;
+  const r=R.find(q=>q.id===sel),hot=new Set();if(r){({T1:['C1','D'],T2:['D','Co'],T3:['Co','Li'],T4:['D','Di'],T5:['Di','Pa'],F1:['D','C1'],F2:['Co','D'],F3:['Li','Co'],F4:['Pa','Co'],F5:['Di','Co'],F6:['Co','Pa','D'],F7:['Pa','Di']})[sel].forEach(k=>hot.add(k))}
+  TRUE.forEach(a=>{s+=ar(a.slice(1),'#2f6b3a',0,a[0]===sel?5:2.5)});
+  if(FALSE[sel]){const a=FALSE[sel];s+=ar(a,'#9e2a2b',1,3.5);s+=`<text x="${(a[0]+a[2])/2+8}" y="${(a[1]+a[3])/2}" font-size="22" font-weight="700" fill="#9e2a2b">✗</text>`}
+  Object.entries(N).forEach(([k,n])=>{const h=hot.has(k);const ty=n.y+n.h/2-(n.t.length-1)*9+5;
+    s+=`<g><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="8" fill="${h?'#fdf4e3':'#e6f0f2'}" stroke="${h?'#8f5a0a':'#0f4c5c'}" stroke-width="${h?3.5:2}"/><text x="${n.x+n.w/2}" y="${ty}" text-anchor="middle" font-size="15.5" font-weight="${h?700:600}" fill="#10191c">${n.t.map((l,i)=>`<tspan x="${n.x+n.w/2}" dy="${i?18:0}">${l.replace(/f([ₓ]|_y)/g,(q,a)=>'f<tspan dy="4" font-size="11">'+(a==='ₓ'?'x':'y')+'</tspan><tspan dy="-4">\u200a</tspan>')}</tspan>`).join('')}</text></g>`});
+  return s+'</svg>'}
+// ---------- 3D ----------
+const cv=$('cv'),ctx=cv.getContext('2d');let yaw=-0.8,pitch=0.5,zoom=1;
+function P(p){const [x,y,z]=p,c=Math.cos(yaw),s=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);const X=x*c-y*s,Y=x*s+y*c,k=cv.width*0.32/3*zoom;return [cv.width/2+X*k,cv.height*0.55-(z*cp+Y*sp)*k]}
+function poly(pts,col,w){ctx.beginPath();let pen=false;pts.forEach(p=>{if(!p){pen=false;return}const q=P(p);pen?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);pen=true});ctx.strokeStyle=col;ctx.lineWidth=w;ctx.stroke()}
+function draw(){ctx.clearRect(0,0,cv.width,cv.height);const r=R.find(q=>q.id===sel);
+  [[[2.6,0,0],'x'],[[0,2.6,0],'y'],[[0,0,2.2],'z']].forEach(([e,l])=>{poly([e.map(v=>-v),e],'#9aa9ae',1.3);const q=P(e);ctx.font='italic 600 20px "Source Sans 3"';ctx.fillStyle='#4a5568';ctx.fillText(l,q[0]+5,q[1]+5)});
+  if(!r||!r.f){ctx.font='18px "Source Sans 3"';ctx.fillStyle='#4a5568';ctx.fillText('Elige una relación falsa para ver su contraejemplo.',140,cv.height-30);$('t3').textContent='Gráfico';return}
+  $('t3').textContent='Gráfico del contraejemplo';
+  const S=2.2/r.R,N=36,M=90;
+  for(let d=0;d<2;d++)for(let i=0;i<=N;i++){const pts=[];let prev=null;for(let j=0;j<=M;j++){const u=-r.R+2*r.R*i/N,v=-r.R+2*r.R*j/M;const x=d?u:v,y=d?v:u;const z=r.f(x,y)*r.zs;if(prev!==null&&Math.abs(z-prev)>0.9)pts.push(null);pts.push([x*S,y*S,z]);prev=z}poly(pts,'rgba(15,76,92,.35)',1)}
+  const z0=(r.pt?1:r.f(0,0))*r.zs,q=P([0,0,z0]);ctx.beginPath();ctx.arc(q[0],q[1],7,0,7);ctx.fillStyle='#9e2a2b';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()}
+let drag=null;cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.008;pitch=Math.max(-1.5,Math.min(1.5,pitch+(e.clientY-drag[1])*.008));drag=[e.clientX,e.clientY];draw()});
+cv.addEventListener('pointerup',()=>drag=null);
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.4,Math.min(3,zoom*(e.deltaY<0?1.1:.9)));draw()},{passive:false});
+function setR(id){sel=id;document.querySelectorAll('#rels .btn').forEach(b=>b.classList.toggle('on',b.dataset.r===id));const r=R.find(q=>q.id===id);
+  $('map').innerHTML=svg();setTeX($('det'),`<b>${r.v?'✓ Verdadera':'✗ Falsa'}: ${r.t}</b><br>`+(r.ft?`Contraejemplo: \\(${r.ft}\\)<br>`:'')+r.txt);draw()}
+$('rels').innerHTML=R.map(r=>(r.g?`<div class="grp">${r.g}</div>`:'')+`<div class="rel"><button class="btn ${r.v?'v':'f'}" data-r="${r.id}">${r.v?'✓':'✗'} ${r.t}</button></div>`).join('');
+document.querySelectorAll('#rels .btn').forEach(b=>b.onclick=()=>setR(b.dataset.r));
+if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise([$('rels')]).catch(()=>{});else window.addEventListener('load',()=>setTimeout(()=>MathJax.typesetPromise&&MathJax.typesetPromise([$('rels')]),500));
+// ---------- Ponte a prueba ----------
+const POOL=[
+ ['Si \\(f\\) es diferenciable en \\(P\\), entonces es continua en \\(P\\).',1,'diferenciable ⇒ continua.'],
+ ['Si existen \\(f_x(P)\\) y \\(f_y(P)\\), entonces \\(f\\) es continua en \\(P\\).',0,'contraejemplo: \\(\\frac{xy}{x^2+y^2}\\) en el origen.'],
+ ['Si \\(f\\) no es continua en \\(P\\), entonces no es diferenciable en \\(P\\).',1,'es el contrarrecíproco de «diferenciable ⇒ continua».'],
+ ['Si \\(f\\) es continua en \\(P\\), entonces existen \\(f_x(P)\\) y \\(f_y(P)\\).',0,'contraejemplo: el cono \\(\\sqrt{x^2+y^2}\\).'],
+ ['Si \\(f_x\\) y \\(f_y\\) son continuas cerca de \\(P\\), entonces \\(f\\) es diferenciable en \\(P\\).',1,'es la condición suficiente.'],
+ ['Si \\(f\\) es diferenciable en \\(P\\), entonces \\(f_x\\) y \\(f_y\\) son continuas en \\(P\\).',0,'contraejemplo: \\((x^2+y^2)\\operatorname{sen}\\frac{1}{\\sqrt{x^2+y^2}}\\).'],
+ ['Si existe el límite de \\(f\\) en \\(P\\), entonces \\(f\\) es continua en \\(P\\).',0,'falta que el límite valga \\(f(P)\\).'],
+ ['Si \\(f\\) es diferenciable en \\(P\\), entonces existe el límite de \\(f\\) en \\(P\\).',1,'diferenciable ⇒ continua ⇒ existe el límite.'],
+ ['Si \\(f\\) tiene derivada direccional en \\(P\\) en todas las direcciones, entonces es continua en \\(P\\).',0,'contraejemplo: \\(\\frac{x^2y}{x^4+y^2}\\).'],
+ ['Si \\(f\\) es continua y tiene derivadas parciales en \\(P\\), entonces es diferenciable en \\(P\\).',0,'contraejemplo: \\(\\frac{x^2y}{x^2+y^2}\\).'],
+ ['Si \\(f\\) es diferenciable en \\(P\\), entonces \\(D_{\\hat u}f(P)=\\nabla f(P)\\cdot\\hat u\\) para todo \\(\\hat u\\).',1,'sesión 17.'],
+ ['Si existen \\(f_x(P)\\) y \\(f_y(P)\\), entonces existe el plano tangente en \\(P\\).',0,'el plano tangente existe solo si \\(f\\) es diferenciable; \\(\\frac{xy}{x^2+y^2}\\) tiene parciales y ni siquiera es continua.'],
+ ['Si a \\(f\\) le falta \\(f_y(P)\\), entonces \\(f\\) no es diferenciable en \\(P\\).',1,'contrarrecíproco de «diferenciable ⇒ existen las parciales».'],
+ ['Si existen \\(f_x(P)\\) y \\(f_y(P)\\), entonces existen todas las derivadas direccionales en \\(P\\).',0,'contraejemplo: \\(\\frac{xy}{x^2+y^2}\\) en la dirección de \\((1,1)\\).']];
+let qs=[];
+function newQuiz(){qs=shuffle(POOL).slice(0,5).map(([t,v,w])=>({t,v,w,st:null}));
+  $('quiz').innerHTML=qs.map((q,i)=>`<div class="q"><div class="enun">${i+1}. ${q.t}</div><div class="vf" style="margin:6px 0"><label><input type="radio" name="q${i}" value="1"> Verdadero</label><label><input type="radio" name="q${i}" value="0"> Falso</label></div><button class="btn" data-chk="${i}">Revisar</button> <button class="btn acc" data-ver="${i}">Ver respuesta</button><div class="fb" id="fb${i}"></div></div>`).join('');
+  setTeX($('quiz'),$('quiz').innerHTML);score();
+  document.querySelectorAll('[data-chk]').forEach(b=>b.onclick=()=>check(+b.dataset.chk));
+  document.querySelectorAll('[data-ver]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ver,q=qs[i];if(q.st!=='ok')q.st='visto';$('fb'+i).className='fb';setTeX($('fb'+i),(q.v?'Verdadero':'Falso')+' — '+q.w);score()})}
+function check(i){const q=qs[i],s=document.querySelector(`input[name="q${i}"]:checked`),f=$('fb'+i);
+  if(!s){f.className='fb no';f.textContent='Elige verdadero o falso.';return}
+  if(+s.value===q.v){f.className='fb ok';setTeX(f,'¡Correcto! '+(q.v?'':'Contraejemplo o razón: '+q.w));if(q.st!=='visto')q.st='ok'}else{f.className='fb no';f.textContent='No coincide. Mira el mapa e inténtalo de nuevo.'}score()}
+function score(){const n=qs.filter(q=>q.st==='ok').length;$('score').textContent=qs.length?`Correctas: ${n} de ${qs.length}`:''}
+$('newQ').onclick=newQuiz;
+$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{const t=+b.dataset.t;$('tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.step').forEach((s,i)=>s.classList.toggle('on',i===t));if(t===1&&!qs.length)newQuiz()});
+setR('T1');
+</script>
+</body>
+</html>
