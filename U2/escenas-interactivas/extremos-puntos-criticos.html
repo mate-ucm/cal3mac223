@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Extremos y puntos críticos · MAC223</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --p:#0f4c5c; --pl:#e6f0f2; --a:#e09f3e; --ao:#8f5a0a; --al:#fdf4e3;
+  --ok:#2f6b3a; --okl:#e3f1e5; --er:#9e2a2b; --erl:#fbeaea;
+  --ink:#10191c; --mute:#4a5568; --line:#c9d6d9; --bg:#f6f9fa;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Source Sans 3',system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:18px;line-height:1.45}
+header{background:linear-gradient(120deg,var(--p),#0a333e);color:#fff;padding:18px 28px}
+header .k{color:var(--a);font-size:14px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+header h1{margin:4px 0 2px;font-size:30px}
+header p{margin:0;opacity:.85}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px 28px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{font:600 16px 'Source Sans 3',sans-serif;border:2px solid var(--p);background:#fff;color:var(--p);padding:7px 14px;border-radius:999px;cursor:pointer}
+nav button.on{background:var(--p);color:#fff}
+nav button .n{display:inline-block;background:var(--a);color:#0a333e;border-radius:50%;width:22px;height:22px;line-height:22px;text-align:center;font-size:13px;margin-right:6px}
+main{display:grid;grid-template-columns:minmax(340px,1fr) minmax(360px,1.1fr);gap:20px;padding:20px 28px;max-width:1400px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+.card h2{margin:0 0 8px;color:var(--p);font-size:22px}
+.card h3{margin:12px 0 6px;color:var(--p);font-size:18px}
+.vin{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0}
+.vec{border-left:5px solid;padding:6px 10px;border-radius:6px;background:var(--bg)}
+.vec b{display:block;font-size:15px;margin-bottom:4px}
+.vec input{width:52px;font:500 16px 'JetBrains Mono',monospace;padding:4px;border:1px solid var(--line);border-radius:6px;text-align:center}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.btn{font:600 15px 'Source Sans 3',sans-serif;border:1px solid var(--p);background:var(--pl);color:var(--p);padding:5px 12px;border-radius:8px;cursor:pointer}
+.btn:hover{background:var(--p);color:#fff}
+.btn.acc{border-color:var(--ao);background:var(--al);color:var(--ao)}
+.btn.acc:hover{background:var(--ao);color:#fff}
+.calc{font-size:17px;background:var(--bg);border-radius:8px;padding:10px 12px;margin:6px 0;line-height:1.75;overflow-x:auto}
+.calc .r{color:var(--p);font-weight:700}
+.calc mjx-container{margin:0 !important}
+#tv{font-family:'JetBrains Mono',monospace}
+.box{border-left:5px solid var(--p);background:var(--pl);padding:10px 14px;border-radius:8px;margin:10px 0}
+.box.o{border-color:var(--ao);background:var(--al)}
+.box.g{border-color:var(--ok);background:var(--okl)}
+.box.r{border-color:var(--er);background:var(--erl)}
+.tag{display:inline-block;font-weight:700;font-size:15px;padding:3px 12px;border-radius:999px}
+.tag.ok{background:var(--okl);color:var(--ok)}.tag.no{background:var(--erl);color:var(--er)}.tag.pa{background:var(--pl);color:var(--p)}.tag.cr{background:var(--al);color:var(--ao)}
+.step{display:none}.step.on{display:block}
+.slider{display:flex;align-items:center;gap:10px;margin:6px 0}
+.slider input[type=range]{flex:1}
+#cv{width:100%;height:auto;aspect-ratio:1/0.9;background:#fff;border:1px solid var(--line);border-radius:12px;cursor:grab;touch-action:none;display:block}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:15px;margin-top:8px}
+.leg span::before{content:'';display:inline-block;width:16px;height:4px;border-radius:2px;background:currentColor;margin-right:6px;vertical-align:middle}
+.small{font-size:14px;color:var(--mute)}
+.q{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0}
+.q .enun{font-weight:600}
+.q input.ans{width:64px;font:500 16px 'JetBrains Mono',monospace;padding:4px;border:1px solid var(--line);border-radius:6px;text-align:center;margin:0 3px}
+.q select{font:16px 'Source Sans 3';padding:3px}
+.fb{margin-top:6px;font-weight:600}.fb.ok{color:var(--ok)}.fb.no{color:var(--er)}
+.score{font-size:20px;font-weight:700;color:var(--p)}
+footer{text-align:center;font-size:13px;color:var(--mute);padding:10px 0 20px}
+</style>
+<style>
+.ang{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.ang div{flex:1;min-width:150px;border-radius:10px;padding:8px 12px;text-align:center}
+.ang .lab{font-size:14px;color:var(--mute);display:block}
+.ang .v{font-size:24px;font-weight:700}
+.surf{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.surf .btn.on{background:var(--p);color:#fff}
+.slider b{min-width:150px}
+.planeSel .btn.on{background:var(--ao);color:#fff;border-color:var(--ao)}
+</style>
+<script>
+MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre']},chtml:{scale:1.0}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" id="MathJax-script" async></script>
+</head>
+<body>
+<style>
+.surf{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.surf .btn.on{background:var(--p);color:#fff}
+#map{width:100%;max-width:520px;height:auto;aspect-ratio:1/1;border:1px solid #d6dde0;border-radius:8px;background:#fff;cursor:crosshair;touch-action:none;display:block;margin:0 auto}
+table.cp{border-collapse:collapse;width:100%;font-size:16px;margin-top:6px}
+table.cp td,table.cp th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:center}
+table.cp th{color:var(--p)}
+.sym{font-weight:700}
+</style>
+<header>
+  <div class="k">Cálculo en Varias Variables · MAC223 · Unidad 2 · Sesión 18</div>
+  <h1>Extremos y puntos críticos</h1>
+  <p>Los puntos críticos están donde \(\nabla f=\vec0\). El número \(D=f_{xx}f_{yy}-f_{xy}^2\) decide: \(D>0\) extremo (mínimo si \(f_{xx}>0\), máximo si \(f_{xx}<0\)), \(D<0\) punto silla, \(D=0\) no decide. Haz clic en el mapa para ver \(\nabla f\) y \(D\) en cualquier punto.</p>
+</header>
+<nav id="tabs">
+  <button data-t="0" class="on"><span class="n">1</span>Explora</button>
+  <button data-t="1"><span class="n">2</span>Ponte a prueba</button>
+</nav>
+<main>
+<section>
+  <div class="card step on" id="s0">
+    <h2>Elige la función</h2>
+    <div class="surf" id="fSel"></div>
+    <canvas id="map" width="520" height="520"></canvas>
+    <div class="leg"><span style="color:#0f4c5c">▼ mínimo</span><span style="color:#8f5a0a">▲ máximo</span><span style="color:#9e2a2b">✕ punto silla</span><span style="color:#5b3a7a">● \(D=0\)</span></div>
+    <div class="calc" id="eq"></div>
+    <h3>Puntos críticos</h3>
+    <div class="btns"><button class="btn acc" id="cls">Mostrar la clasificación</button></div>
+    <div id="tab"></div>
+  </div>
+
+  <div class="card step" id="s1">
+    <h2>Ponte a prueba</h2>
+    <p>Cinco ejercicios al azar: el criterio de \(D\), puntos críticos, \(D=0\) y extremos absolutos.</p>
+    <div class="btns"><button class="btn acc" id="newQ">Nuevos ejercicios</button><span class="score" id="score"></span></div>
+    <div id="quiz"></div>
+  </div>
+</section>
+
+<section>
+  <div class="card" style="position:sticky;top:64px">
+    <h2>Gráfico en el espacio</h2>
+    <canvas id="cv" width="760" height="620"></canvas>
+    <div class="btns">
+      <button class="btn" data-view="iso">Vista inicial</button>
+      <button class="btn" data-view="top">Desde arriba</button>
+      <button class="btn" id="spin">Girar solo</button>
+    </div>
+    <p class="small">Arrastra para girar; la rueda del mouse acerca o aleja. En cada punto crítico el plano tangente es horizontal.</p>
+  </div>
+</section>
+</main>
+<footer>Depto. de Matemática, Física y Estadística · UCM · MAC223 · Elaborado con asistencia de Claude (Anthropic)</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const T=(x,d=3)=>{const p=10**d;x=Math.round(x*p)/p;x=Object.is(x,-0)?0:x;return x.toString().replace('.','{,}')};
+const m=s=>'\\('+s+'\\)';
+function setTeX(el,html){el.innerHTML=html;if(window.MathJax&&MathJax.typesetPromise){MathJax.typesetClear&&MathJax.typesetClear([el]);MathJax.typesetPromise([el]).catch(()=>{})}}
+const S2=Math.SQRT2;
+// tipo: 'min','max','silla','cero'
+const F=[
+ {name:'Mínimo',tex:'x^2+y^2',R:1.6,f:(x,y)=>x*x+y*y,fx:(x,y)=>2*x,fy:(x,y)=>2*y,fxx:()=>2,fyy:()=>2,fxy:()=>0,cp:[[0,0,'min']],zs:0.6,step:0.25},
+ {name:'Máximo',tex:'-x^2-y^2',R:1.6,f:(x,y)=>-x*x-y*y,fx:(x,y)=>-2*x,fy:(x,y)=>-2*y,fxx:()=>-2,fyy:()=>-2,fxy:()=>0,cp:[[0,0,'max']],zs:0.6,step:0.25},
+ {name:'Silla',tex:'x^2-y^2',R:1.6,f:(x,y)=>x*x-y*y,fx:(x,y)=>2*x,fy:(x,y)=>-2*y,fxx:()=>2,fyy:()=>-2,fxy:()=>0,cp:[[0,0,'silla']],zs:0.6,step:0.25},
+ {name:'Ejemplo 1',tex:'x^2+xy+y^2-6x+2',R:5,cx:3,cy:-1,f:(x,y)=>x*x+x*y+y*y-6*x+2,fx:(x,y)=>2*x+y-6,fy:(x,y)=>x+2*y,fxx:()=>2,fyy:()=>2,fxy:()=>1,cp:[[4,-2,'min']],zs:0.06,step:3},
+ {name:'Ejemplo 2',tex:'3xy-x^2y-xy^2',R:2.6,cx:1.2,cy:1.2,f:(x,y)=>3*x*y-x*x*y-x*y*y,fx:(x,y)=>y*(3-2*x-y),fy:(x,y)=>x*(3-x-2*y),fxx:(x,y)=>-2*y,fyy:(x,y)=>-2*x,fxy:(x,y)=>3-2*x-2*y,cp:[[0,0,'silla'],[3,0,'silla'],[0,3,'silla'],[1,1,'max']],zs:0.18,step:0.5},
+ {name:'M5, ej. 1',tex:'3x^2y+y^3-3x^2-3y^2+2',R:2,cx:0,cy:1,f:(x,y)=>3*x*x*y+y**3-3*x*x-3*y*y+2,fx:(x,y)=>6*x*(y-1),fy:(x,y)=>3*x*x+3*y*y-6*y,fxx:(x,y)=>6*y-6,fyy:(x,y)=>6*y-6,fxy:(x,y)=>6*x,cp:[[0,0,'max'],[0,2,'min'],[1,1,'silla'],[-1,1,'silla']],zs:0.07,step:0.5},
+ {name:'D = 0: x⁴ − y⁴',tex:'x^4-y^4',R:1.4,f:(x,y)=>x**4-y**4,fx:(x,y)=>4*x**3,fy:(x,y)=>-4*y**3,fxx:(x,y)=>12*x*x,fyy:(x,y)=>-12*y*y,fxy:()=>0,cp:[[0,0,'cero']],zs:0.5,step:0.2},
+ {name:'Dos cumbres',tex:'-(x^2-1)^2-(x^2y-x-1)^2',R:2.4,cx:0,cy:0.8,f:(x,y)=>-((x*x-1)**2)-((x*x*y-x-1)**2),fx:(x,y)=>-4*x*(x*x-1)-2*(x*x*y-x-1)*(2*x*y-1),fy:(x,y)=>-2*(x*x*y-x-1)*x*x,fxx:(x,y)=>{const h=1e-4,G=F[7];return (G.fx(x+h,y)-G.fx(x-h,y))/(2*h)},fyy:(x,y)=>-2*x**4,fxy:(x,y)=>{const h=1e-4,G=F[7];return (G.fx(x,y+h)-G.fx(x,y-h))/(2*h)},cp:[[1,2,'max'],[-1,0,'max']],zs:0.12,step:1,clip:-8}];
+let fi=0,px=0.5,py=0.5,show=false,spin=false,img=null;
+const C={min:'#0f4c5c',max:'#8f5a0a',silla:'#9e2a2b',cero:'#5b3a7a'};
+const NAME={min:'mínimo relativo',max:'máximo relativo',silla:'punto silla',cero:'\\(D=0\\): el criterio no decide (es un punto silla)'};
+const G=()=>F[fi],cx=()=>G().cx||0,cy=()=>G().cy||0;
+// ---------- mapa ----------
+const mp=$('map'),mc=mp.getContext('2d'),W=mp.width;
+const toX=i=>cx()+(-1+2*i/W)*G().R, toY=j=>cy()+(1-2*j/W)*G().R, toI=x=>((x-cx())/G().R+1)*W/2, toJ=y=>(1-(y-cy())/G().R)*W/2;
+function buildImg(){const g=G(),id=mc.createImageData(W,W),b=new Int32Array(W*W),v=new Float32Array(W*W);let lo=1e9,hi=-1e9;
+  for(let j=0;j<W;j++)for(let i=0;i<W;i++){let z=g.f(toX(i),toY(j));if(g.clip!==undefined&&z<g.clip)z=g.clip;v[j*W+i]=z;if(z<lo)lo=z;if(z>hi)hi=z}
+  const sm=[];for(let k=0;k<W*W;k+=97)sm.push(v[k]);sm.sort((p,q)=>p-q);const st=Math.max((sm[Math.floor(sm.length*.9)]-sm[Math.floor(sm.length*.1)])/14,1e-6);
+  for(let k=0;k<W*W;k++)b[k]=Math.floor(v[k]/st);
+  for(let j=0;j<W;j++)for(let i=0;i<W;i++){const k=j*W+i,t=(v[k]-lo)/(hi-lo||1);let r=240-110*t,gg=244-80*t,bl=246-60*t;
+    if((i<W-1&&b[k]!==b[k+1])||(j<W-1&&b[k]!==b[k+W])){r=15;gg=76;bl=92}id.data[4*k]=r;id.data[4*k+1]=gg;id.data[4*k+2]=bl;id.data[4*k+3]=255}img=id}
+function mark(c,I,J,t,s=9){c.lineWidth=3;c.strokeStyle=C[t];c.fillStyle=C[t];
+  if(t==='min'){c.beginPath();c.moveTo(I-s,J-s*.7);c.lineTo(I+s,J-s*.7);c.lineTo(I,J+s);c.closePath();c.fill()}
+  else if(t==='max'){c.beginPath();c.moveTo(I-s,J+s*.7);c.lineTo(I+s,J+s*.7);c.lineTo(I,J-s);c.closePath();c.fill()}
+  else if(t==='silla'){c.beginPath();c.moveTo(I-s,J-s);c.lineTo(I+s,J+s);c.moveTo(I+s,J-s);c.lineTo(I-s,J+s);c.stroke()}
+  else{c.beginPath();c.arc(I,J,s*.8,0,7);c.fill()}}
+function drawMap(){const g=G();mc.putImageData(img,0,0);
+  mc.strokeStyle='rgba(74,85,104,.6)';mc.lineWidth=1;mc.beginPath();mc.moveTo(toI(0),0);mc.lineTo(toI(0),W);mc.moveTo(0,toJ(0));mc.lineTo(W,toJ(0));mc.stroke();
+  mc.font='italic 600 16px "Source Sans 3"';mc.fillStyle='#4a5568';mc.fillText('x',W-14,toJ(0)-6);mc.fillText('y',toI(0)+6,14);
+  g.cp.forEach(([a,b,t])=>{const I=toI(a),J=toJ(b);if(show)mark(mc,I,J,t);else{mc.beginPath();mc.arc(I,J,7,0,7);mc.fillStyle='#fff';mc.fill();mc.strokeStyle='#10191c';mc.lineWidth=2;mc.stroke()}});
+  const I=toI(px),J=toJ(py),gx=g.fx(px,py),gy=g.fy(px,py),ng=Math.hypot(gx,gy);
+  if(ng>1e-6){const L=55,x1=I+gx/ng*L,y1=J-gy/ng*L;mc.strokeStyle='#8f5a0a';mc.fillStyle='#8f5a0a';mc.lineWidth=3.5;mc.beginPath();mc.moveTo(I,J);mc.lineTo(x1,y1);mc.stroke();const a=Math.atan2(y1-J,x1-I);mc.beginPath();mc.moveTo(x1,y1);mc.lineTo(x1-12*Math.cos(a-.4),y1-12*Math.sin(a-.4));mc.lineTo(x1-12*Math.cos(a+.4),y1-12*Math.sin(a+.4));mc.closePath();mc.fill()}
+  mc.beginPath();mc.arc(I,J,5,0,7);mc.fillStyle='#10191c';mc.fill()}
+const pt=e=>{const r=mp.getBoundingClientRect();return [toX((e.clientX-r.left)*W/r.width),toY((e.clientY-r.top)*W/r.height)]};
+let md=false;
+mp.addEventListener('pointerdown',e=>{md=true;mp.setPointerCapture(e.pointerId);snap(pt(e));quick()});
+mp.addEventListener('pointermove',e=>{if(!md)return;snap(pt(e));quick()});
+mp.addEventListener('pointerup',()=>{md=false;upd()});
+function snap([x,y]){const g=G(),tol=g.R*0.06;let best=null;g.cp.forEach(([a,b])=>{const d=Math.hypot(x-a,y-b);if(d<tol&&(!best||d<best[2]))best=[a,b,d]});
+  if(best){px=best[0];py=best[1]}else{px=Math.round(x*100)/100;py=Math.round(y*100)/100}}
+// ---------- 3D ----------
+const cv=$('cv'),ctx=cv.getContext('2d');let yaw=-1.0,pitch=0.45,zoom=1;
+function P(p){const [x,y,z]=p,cyw=Math.cos(yaw),syw=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);const X=x*cyw-y*syw,Y=x*syw+y*cyw,k=cv.width*0.36/3.4*zoom;return [cv.width/2+X*k,cv.height*0.55-(z*cp+Y*sp)*k]}
+function poly(pts,col,w){if(pts.length<2)return;ctx.beginPath();pts.forEach((p,i)=>{const q=P(p);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])});ctx.strokeStyle=col;ctx.lineWidth=w;ctx.stroke()}
+function draw(){const g=G(),S=2.6/g.R,zf=(x,y)=>{let z=g.f(x,y);if(g.clip!==undefined&&z<g.clip)z=g.clip;return z},z0=zf(cx(),cy()),Z=z=>(z-z0)*g.zs,XY=(x,y)=>[(x-cx())*S,(y-cy())*S];
+  ctx.clearRect(0,0,cv.width,cv.height);
+  const N=24;for(let d=0;d<2;d++)for(let i=0;i<=N;i++){const pts=[];for(let j=0;j<=50;j++){const u=-g.R+2*g.R*i/N,v=-g.R+2*g.R*j/50;const x=cx()+(d?u:v),y=cy()+(d?v:u);pts.push([...XY(x,y),Z(zf(x,y))])}poly(pts,'rgba(15,76,92,.27)',1)}
+  g.cp.forEach(([a,b,t])=>{const [X,Y]=XY(a,b),z=Z(g.f(a,b)),h=0.35;
+    const c=[[-h,-h],[h,-h],[h,h],[-h,h]].map(([p,q])=>[X+p,Y+q,z]);ctx.beginPath();c.forEach((p,i)=>{const q=P(p);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])});ctx.closePath();ctx.fillStyle='rgba(224,159,62,.35)';ctx.fill();
+    const q=P([X,Y,z]);ctx.beginPath();ctx.arc(q[0],q[1],7,0,7);ctx.fillStyle=show?C[t]:'#fff';ctx.fill();ctx.strokeStyle=show?'#fff':'#10191c';ctx.lineWidth=2;ctx.stroke()});
+  const [X,Y]=XY(px,py),q=P([X,Y,Z(zf(px,py))]);ctx.beginPath();ctx.arc(q[0],q[1],5,0,7);ctx.fillStyle='#10191c';ctx.fill()}
+function quick(){drawMap();draw()}
+function upd(){const g=G(),gx=g.fx(px,py),gy=g.fy(px,py),a=g.fxx(px,py),b=g.fyy(px,py),c=g.fxy(px,py),D=a*b-c*c,isc=g.cp.find(([u,v])=>u===px&&v===py);
+  let msg=isc?(show?'Punto crítico: <b>'+NAME[isc[2]]+'</b>.':'Es un punto crítico: \\(\\nabla f=\\vec0\\). Usa \\(D\\) para clasificarlo.'):'No es punto crítico: la flecha (\\(\\nabla f\\)) indica hacia dónde sube \\(f\\).';
+  setTeX($('eq'),`\\(f(x,y)=${g.tex}\\) &nbsp; Punto \\((${T(px,2)};\\ ${T(py,2)})\\), \\(f=${T(g.f(px,py))}\\)<br>`+
+   `\\(\\nabla f=(${T(gx)};\\ ${T(gy)})\\)<br>\\(f_{xx}=${T(a)}\\), \\(f_{yy}=${T(b)}\\), \\(f_{xy}=${T(c)}\\), &nbsp; \\(D=f_{xx}f_{yy}-f_{xy}^2=${T(D)}\\)<br><span class="small">${msg}</span>`);
+  tabla();quick()}
+function tabla(){const g=G();setTeX($('tab'),`<table class="cp"><tr><th>Punto</th><th>\\(f\\)</th><th>\\(D\\)</th><th>\\(f_{xx}\\)</th><th>Tipo</th></tr>`+
+  g.cp.map(([a,b,t])=>{const A=g.fxx(a,b),B=g.fyy(a,b),Cc=g.fxy(a,b),D=A*B-Cc*Cc;return `<tr><td>\\((${T(a,2)};\\ ${T(b,2)})\\)</td><td>\\(${T(g.f(a,b),2)}\\)</td><td>\\(${show?T(D,2):'?'}\\)</td><td>\\(${show?T(A,2):'?'}\\)</td><td class="sym" style="color:${show?C[t]:'#4a5568'}">${show?(t==='cero'?'D = 0 · silla':NAME[t]):'?'}</td></tr>`}).join('')+'</table><p class="small">Haz clic en un punto crítico del mapa para ver sus derivadas.</p>')}
+function setF(i){fi=i;const g=F[i];px=g.cp[0][0];py=g.cp[0][1];document.querySelectorAll('#fSel .btn').forEach((b,j)=>b.classList.toggle('on',j===i));buildImg();upd()}
+$('fSel').innerHTML=F.map((g,i)=>`<button class="btn" data-f="${i}">${g.name}</button>`).join('');
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>setF(+b.dataset.f));
+$('cls').onclick=()=>{show=!show;$('cls').textContent=show?'Ocultar la clasificación':'Mostrar la clasificación';upd()};
+
+// ---------- Ponte a prueba ----------
+let qs=[];
+const TIPOS=['\\text{mínimo relativo}','\\text{máximo relativo}','\\text{punto silla}','\\text{el criterio no decide}'];
+function qA(){let a,b,c,D;do{a=ri(-4,4);b=ri(-4,4);c=ri(-3,3);D=a*b-c*c}while(a===0||D===0);const ans=D<0?TIPOS[2]:a>0?TIPOS[0]:TIPOS[1];
+  return {t:`En un punto crítico, ${m('f_{xx}='+a)}, ${m('f_{yy}='+b)} y ${m('f_{xy}='+c)}. ¿Qué hay?`,ans,opts:TIPOS.slice(),why:`\\(D=${a}\\cdot${b<0?'('+b+')':b}-${c<0?'('+c+')':c}^2=${D}\\)`+(D<0?': silla.':`, y \\(f_{xx}${a>0?'>':'<'}0\\).`)}}
+function qB(){const a=ri(1,3),p=ri(-3,3),q=ri(-3,3);// f=a(x-p)^2+(y-q)^2 expandido
+  const bx=-2*a*p,by=-2*q;const ans=`(${p},\\,${q})`;
+  const t=`${a>1?a:''}x^2+y^2${bx>=0?'+'+bx:bx}x${by>=0?'+'+by:by}y`;
+  return {t:`¿Cuál es el punto crítico de ${m('f(x,y)='+t)}?`,ans,opts:[ans,`(${-p},\\,${-q})`,`(${q},\\,${p})`,`(${2*p},\\,${2*q})`],why:`\\(f_x=${2*a}x${bx>=0?'+'+bx:bx}=0\\) y \\(f_y=2y${by>=0?'+'+by:by}=0\\).`}}
+function qC(){return pick([
+  {t:`Si en un punto crítico ${m('D=0')}, entonces…`,ans:'\\text{el criterio no decide}',opts:['\\text{el criterio no decide}','\\text{no hay extremo}','\\text{hay un mínimo}','\\text{hay un punto silla}'],why:'\\(x^4+y^4\\), \\(-x^4-y^4\\) y \\(x^4-y^4\\) tienen \\(D=0\\) en el origen y son mínimo, máximo y silla.'},
+  {t:`Si ${m('f_x(a,b)=f_y(a,b)=0')}, entonces en ${m('(a,b)')}…`,ans:'\\text{puede haber extremo o punto silla}',opts:['\\text{puede haber extremo o punto silla}','\\text{hay un extremo}','\\text{hay un máximo}','\\text{no hay extremo}'],why:'el recíproco del teorema es falso: piensa en \\(x^2-y^2\\).'},
+  {t:`¿Cuál de estas funciones tiene un punto silla en el origen?`,ans:'xy',opts:['xy','x^2+y^2','x^2+2y^2','-x^2-y^2'],why:'para \\(xy\\): \\(D=0\\cdot0-1^2=-1<0\\).'}])}
+function qD(){const c=pick([
+  {t:`Una función continua en el cuadrado ${m('[0,1]\\times[0,1]')}…`,ans:'\\text{alcanza máximo y mínimo absolutos}',opts:['\\text{alcanza máximo y mínimo absolutos}','\\text{puede no tener máximo}','\\text{tiene su máximo en el interior}','\\text{tiene un punto crítico}'],why:'el cuadrado es cerrado y acotado (teorema del valor extremo).'},
+  {t:`${m('f(x,y)=x+y')} en el disco ${m('x^2+y^2\\le1')} alcanza su máximo…`,ans:'\\text{en la frontera}',opts:['\\text{en la frontera}','\\text{en el centro}','\\text{en un punto crítico interior}','\\text{no lo alcanza}'],why:'no tiene puntos críticos (\\(\\nabla f=(1,1)\\)), así que el máximo está en el borde.'},
+  {t:`Para encontrar extremos absolutos en un rectángulo hay que revisar…`,ans:'\\text{interior, lados y vértices}',opts:['\\text{interior, lados y vértices}','\\text{solo el interior}','\\text{solo los vértices}','\\text{solo los puntos con } D>0'],why:'los extremos absolutos pueden estar en el borde.'}]);return c}
+function qE(){const k=ri(1,4);const ans=String(-k*k*2);// f=x^2+y^2 on... use: f=x^2-2kx + y^2 on R; min value -k^2
+  const v=-k*k;return {t:`¿Cuál es el valor mínimo de ${m('f(x,y)=x^2-'+2*k+'x+y^2')}?`,ans:String(v),opts:[String(v),String(k*k),String(-2*k),'0'],why:`\\(f=(x-${k})^2+y^2-${k*k}\\): el mínimo es \\(${v}\\), en \\((${k},0)\\).`}}
+const FILL=['0','1','-1','2'];
+function newQuiz(){qs=shuffle([qA(),qB(),qC(),qD(),qE()]);qs.forEach(q=>{let o=[...new Set(q.opts)];for(const f of FILL){if(o.length>=4)break;if(!o.includes(f))o.push(f)}q.opts=shuffle(o)});render()}
+function render(){
+  $('quiz').innerHTML=qs.map((q,i)=>`<div class="q"><div class="enun">${i+1}. ${q.t}</div><div class="opts" style="margin:6px 0">${q.opts.map((o,j)=>`<label style="display:block;margin:3px 0"><input type="radio" name="q${i}" value="${j}"> ${m(o)}</label>`).join('')}</div><button class="btn" data-chk="${i}">Revisar</button> <button class="btn acc" data-ver="${i}">Ver respuesta</button><div class="fb" id="fb${i}"></div></div>`).join('');
+  qs.forEach(q=>q.st=null);score();setTeX($('quiz'),$('quiz').innerHTML);
+  document.querySelectorAll('[data-chk]').forEach(b=>b.onclick=()=>check(+b.dataset.chk));
+  document.querySelectorAll('[data-ver]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ver,q=qs[i];if(q.st!=='ok')q.st='visto';$('fb'+i).className='fb';setTeX($('fb'+i),'Respuesta: '+m(q.ans)+' — '+q.why);score()});
+}
+function check(i){const q=qs[i],sel=document.querySelector(`input[name="q${i}"]:checked`),f=$('fb'+i);
+  if(!sel){f.className='fb no';f.textContent='Elige una alternativa.';return}
+  if(q.opts[+sel.value]===q.ans){f.className='fb ok';f.textContent='¡Correcto!';if(q.st!=='visto')q.st='ok'}else{f.className='fb no';f.textContent='No coincide. Revisa e inténtalo de nuevo.'}score()}
+function score(){const n=qs.filter(q=>q.st==='ok').length;$('score').textContent=qs.length?`Correctas: ${n} de ${qs.length}`:''}
+$('newQ').onclick=newQuiz;
+// ---------- control ----------
+let drag=null;
+cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.008;pitch=Math.max(-1.5,Math.min(1.5,pitch+(e.clientY-drag[1])*.008));drag=[e.clientX,e.clientY];draw()});
+cv.addEventListener('pointerup',()=>drag=null);
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.4,Math.min(3,zoom*(e.deltaY<0?1.1:.9)));draw()},{passive:false});
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{if(b.dataset.view==='iso'){yaw=-1.0;pitch=.45}else{yaw=0;pitch=Math.PI/2-0.01}zoom=1;draw()});
+$('spin').onclick=()=>{spin=!spin;$('spin').textContent=spin?'Detener':'Girar solo';if(spin)loop()};
+function loop(){if(!spin)return;yaw+=.01;draw();requestAnimationFrame(loop)}
+$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{const t=+b.dataset.t;$('tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.step').forEach((s,i)=>s.classList.toggle('on',i===t));if(t===1&&!qs.length)newQuiz()});
+setF(0);
+</script>
+</body>
+</html>
