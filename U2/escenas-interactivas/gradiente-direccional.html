@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gradiente y derivada direccional · MAC223</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --p:#0f4c5c; --pl:#e6f0f2; --a:#e09f3e; --ao:#8f5a0a; --al:#fdf4e3;
+  --ok:#2f6b3a; --okl:#e3f1e5; --er:#9e2a2b; --erl:#fbeaea;
+  --ink:#10191c; --mute:#4a5568; --line:#c9d6d9; --bg:#f6f9fa;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Source Sans 3',system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:18px;line-height:1.45}
+header{background:linear-gradient(120deg,var(--p),#0a333e);color:#fff;padding:18px 28px}
+header .k{color:var(--a);font-size:14px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+header h1{margin:4px 0 2px;font-size:30px}
+header p{margin:0;opacity:.85}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px 28px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{font:600 16px 'Source Sans 3',sans-serif;border:2px solid var(--p);background:#fff;color:var(--p);padding:7px 14px;border-radius:999px;cursor:pointer}
+nav button.on{background:var(--p);color:#fff}
+nav button .n{display:inline-block;background:var(--a);color:#0a333e;border-radius:50%;width:22px;height:22px;line-height:22px;text-align:center;font-size:13px;margin-right:6px}
+main{display:grid;grid-template-columns:minmax(340px,1fr) minmax(360px,1.1fr);gap:20px;padding:20px 28px;max-width:1400px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+.card h2{margin:0 0 8px;color:var(--p);font-size:22px}
+.card h3{margin:12px 0 6px;color:var(--p);font-size:18px}
+.vin{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0}
+.vec{border-left:5px solid;padding:6px 10px;border-radius:6px;background:var(--bg)}
+.vec b{display:block;font-size:15px;margin-bottom:4px}
+.vec input{width:52px;font:500 16px 'JetBrains Mono',monospace;padding:4px;border:1px solid var(--line);border-radius:6px;text-align:center}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.btn{font:600 15px 'Source Sans 3',sans-serif;border:1px solid var(--p);background:var(--pl);color:var(--p);padding:5px 12px;border-radius:8px;cursor:pointer}
+.btn:hover{background:var(--p);color:#fff}
+.btn.acc{border-color:var(--ao);background:var(--al);color:var(--ao)}
+.btn.acc:hover{background:var(--ao);color:#fff}
+.calc{font-size:17px;background:var(--bg);border-radius:8px;padding:10px 12px;margin:6px 0;line-height:1.75;overflow-x:auto}
+.calc .r{color:var(--p);font-weight:700}
+.calc mjx-container{margin:0 !important}
+#tv{font-family:'JetBrains Mono',monospace}
+.box{border-left:5px solid var(--p);background:var(--pl);padding:10px 14px;border-radius:8px;margin:10px 0}
+.box.o{border-color:var(--ao);background:var(--al)}
+.box.g{border-color:var(--ok);background:var(--okl)}
+.box.r{border-color:var(--er);background:var(--erl)}
+.tag{display:inline-block;font-weight:700;font-size:15px;padding:3px 12px;border-radius:999px}
+.tag.ok{background:var(--okl);color:var(--ok)}.tag.no{background:var(--erl);color:var(--er)}.tag.pa{background:var(--pl);color:var(--p)}.tag.cr{background:var(--al);color:var(--ao)}
+.step{display:none}.step.on{display:block}
+.slider{display:flex;align-items:center;gap:10px;margin:6px 0}
+.slider input[type=range]{flex:1}
+#cv{width:100%;height:auto;aspect-ratio:1/0.9;background:#fff;border:1px solid var(--line);border-radius:12px;cursor:grab;touch-action:none;display:block}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:15px;margin-top:8px}
+.leg span::before{content:'';display:inline-block;width:16px;height:4px;border-radius:2px;background:currentColor;margin-right:6px;vertical-align:middle}
+.small{font-size:14px;color:var(--mute)}
+.q{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0}
+.q .enun{font-weight:600}
+.q input.ans{width:64px;font:500 16px 'JetBrains Mono',monospace;padding:4px;border:1px solid var(--line);border-radius:6px;text-align:center;margin:0 3px}
+.q select{font:16px 'Source Sans 3';padding:3px}
+.fb{margin-top:6px;font-weight:600}.fb.ok{color:var(--ok)}.fb.no{color:var(--er)}
+.score{font-size:20px;font-weight:700;color:var(--p)}
+footer{text-align:center;font-size:13px;color:var(--mute);padding:10px 0 20px}
+</style>
+<style>
+.ang{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.ang div{flex:1;min-width:150px;border-radius:10px;padding:8px 12px;text-align:center}
+.ang .lab{font-size:14px;color:var(--mute);display:block}
+.ang .v{font-size:24px;font-weight:700}
+.surf{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.surf .btn.on{background:var(--p);color:#fff}
+.slider b{min-width:150px}
+.planeSel .btn.on{background:var(--ao);color:#fff;border-color:var(--ao)}
+</style>
+<script>
+MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre']},chtml:{scale:1.0}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" id="MathJax-script" async></script>
+</head>
+<body>
+<style>
+.surf{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.surf .btn.on{background:var(--p);color:#fff}
+.slider b{min-width:70px}
+#map{width:100%;max-width:520px;height:auto;aspect-ratio:1/1;border:1px solid #d6dde0;border-radius:8px;background:#fff;cursor:crosshair;touch-action:none;display:block;margin:0 auto}
+#cz{width:100%;height:auto;border:1px solid #d6dde0;border-radius:8px;background:#fff}
+.tg .btn.on{background:var(--ao);color:#fff;border-color:var(--ao)}
+</style>
+<header>
+  <div class="k">Cálculo en Varias Variables · MAC223 · Unidad 2 · Sesión 17</div>
+  <h1>Gradiente y derivada direccional</h1>
+  <p>Haz clic en el mapa para elegir el punto y gira la dirección \(\hat u\). La derivada direccional es \(D_{\hat u}f=\nabla f\cdot\hat u\): es máxima cuando \(\hat u\) apunta como \(\nabla f\), y vale cero a lo largo de la curva de nivel.</p>
+</header>
+<nav id="tabs">
+  <button data-t="0" class="on"><span class="n">1</span>Explora</button>
+  <button data-t="1"><span class="n">2</span>Ponte a prueba</button>
+</nav>
+<main>
+<section>
+  <div class="card step on" id="s0">
+    <h2>Elige la función</h2>
+    <div class="surf" id="fSel"></div>
+    <canvas id="map" width="520" height="520"></canvas>
+    <div class="leg"><span style="color:#8f5a0a">\(\nabla f\) (en el plano \(xy\))</span><span style="color:#0f4c5c">dirección \(\hat u\)</span><span style="color:#9e2a2b">curva de nivel por el punto</span></div>
+    <div class="slider"><b>\(\theta=\)</b><input type="range" id="th" min="0" max="359" step="1" value="30"><span id="vth" class="calc" style="margin:0;padding:3px 8px"></span></div>
+    <div class="btns"><button class="btn" id="toG">Apuntar como \(\nabla f\)</button><button class="btn" id="toN">Apuntar como \(-\nabla f\)</button><button class="btn" id="toL">A lo largo de la curva de nivel</button></div>
+    <div class="calc" id="eq"></div>
+    <h3>\(D_{\hat u}f\) según el ángulo \(\theta\)</h3>
+    <canvas id="cz" width="700" height="220"></canvas>
+    <p class="small">La curva es \(D_{\hat u}f=\|\nabla f\|\cos\alpha\): su punto más alto está en la dirección del gradiente y vale \(\|\nabla f\|\).</p>
+  </div>
+
+  <div class="card step" id="s1">
+    <h2>Ponte a prueba</h2>
+    <p>Cinco ejercicios al azar: gradiente, derivada direccional, máximo crecimiento, curva de nivel y plano tangente.</p>
+    <div class="btns"><button class="btn acc" id="newQ">Nuevos ejercicios</button><span class="score" id="score"></span></div>
+    <div id="quiz"></div>
+  </div>
+</section>
+
+<section>
+  <div class="card" style="position:sticky;top:64px">
+    <h2>Gráfico en el espacio</h2>
+    <canvas id="cv" width="760" height="620"></canvas>
+    <div class="leg"><span style="color:rgba(15,76,92,.9)">superficie \(z=f(x,y)\)</span><span style="color:#0f4c5c">corte en la dirección \(\hat u\)</span><span style="color:#e09f3e">plano tangente</span><span style="color:#9e2a2b">recta normal (dirección \((f_x,f_y,-1)\))</span></div>
+    <div class="btns tg"><button class="btn on" id="tgP">Plano tangente</button><button class="btn on" id="tgN">Vector normal</button></div>
+    <div class="btns">
+      <button class="btn" data-view="iso">Vista inicial</button>
+      <button class="btn" data-view="top">Desde arriba</button>
+      <button class="btn" id="spin">Girar solo</button>
+    </div>
+    <p class="small">Arrastra para girar; la rueda del mouse acerca o aleja. Observa: el gradiente se dibuja en el piso (plano \(xy\)), no sobre la superficie.</p>
+  </div>
+</section>
+</main>
+<footer>Depto. de Matemática, Física y Estadística · UCM · MAC223 · Elaborado con asistencia de Claude (Anthropic)</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const T=(x,d=3)=>{const p=10**d;x=Math.round(x*p)/p;x=Object.is(x,-0)?0:x;return x.toString().replace('.','{,}')};
+const par=x=>{const s=T(x);return s.startsWith('-')?'('+s+')':s};
+const m=s=>'\\('+s+'\\)';
+function setTeX(el,html){el.innerHTML=html;if(window.MathJax&&MathJax.typesetPromise){MathJax.typesetClear&&MathJax.typesetClear([el]);MathJax.typesetPromise([el]).catch(()=>{})}}
+
+const F=[
+ {name:'La placa',tex:'T=100-x^2-2y^2',R:3,p0:[1,2],f:(x,y)=>100-x*x-2*y*y,fx:(x,y)=>-2*x,fy:(x,y)=>-4*y,zs:0.09,zc:-90,step:4},
+ {name:'Un cerro',tex:'f=4-\\tfrac{x^2}{2}-y^2',R:2.5,p0:[1,1],f:(x,y)=>4-x*x/2-y*y,fx:(x,y)=>-x,fy:(x,y)=>-2*y,zs:0.5,zc:-1,step:0.5},
+ {name:'x e^y',tex:'f=x\\,e^{y}',R:2,p0:[2,0],f:(x,y)=>x*Math.exp(y),fx:(x,y)=>Math.exp(y),fy:(x,y)=>x*Math.exp(y),zs:0.2,zc:0,step:1},
+ {name:'Ondas',tex:'f=\\operatorname{sen}x\\cos y',R:3,p0:[1,0.5],f:(x,y)=>Math.sin(x)*Math.cos(y),fx:(x,y)=>Math.cos(x)*Math.cos(y),fy:(x,y)=>-Math.sin(x)*Math.sin(y),zs:1,zc:0,step:0.25}];
+let fi=0,px=1,py=2,spin=false,showP=true,showN=true,img=null;
+const th=()=>+$('th').value*Math.PI/180;
+
+// ---------- mapa de curvas de nivel ----------
+const mp=$('map'),mc=mp.getContext('2d'),W=mp.width;
+const toX=i=>(-1+2*i/W)*F[fi].R, toY=j=>(1-2*j/W)*F[fi].R, toI=x=>(x/F[fi].R+1)*W/2, toJ=y=>(1-y/F[fi].R)*W/2;
+function buildImg(){const G=F[fi],id=mc.createImageData(W,W),b=new Int32Array(W*W),vals=new Float32Array(W*W);
+  let lo=1e9,hi=-1e9;for(let j=0;j<W;j++)for(let i=0;i<W;i++){const v=G.f(toX(i),toY(j));vals[j*W+i]=v;if(v<lo)lo=v;if(v>hi)hi=v}
+  for(let k=0;k<W*W;k++)b[k]=Math.floor(vals[k]/G.step);
+  for(let j=0;j<W;j++)for(let i=0;i<W;i++){const k=j*W+i,t=(vals[k]-lo)/(hi-lo||1);
+    let r=230-90*t,g=240-60*t,bl=242-40*t;
+    const edge=(i<W-1&&b[k]!==b[k+1])||(j<W-1&&b[k]!==b[k+W]);if(edge){r=15;g=76;bl=92}
+    id.data[4*k]=r;id.data[4*k+1]=g;id.data[4*k+2]=bl;id.data[4*k+3]=255}
+  img=id}
+function arrow(c,x0,y0,x1,y1,col,w){c.strokeStyle=col;c.fillStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();
+  const a=Math.atan2(y1-y0,x1-x0),L=13;c.beginPath();c.moveTo(x1,y1);c.lineTo(x1-L*Math.cos(a-.4),y1-L*Math.sin(a-.4));c.lineTo(x1-L*Math.cos(a+.4),y1-L*Math.sin(a+.4));c.closePath();c.fill()}
+function drawMap(){const G=F[fi];mc.putImageData(img,0,0);
+  mc.strokeStyle='rgba(74,85,104,.6)';mc.lineWidth=1;mc.beginPath();mc.moveTo(toI(0),0);mc.lineTo(toI(0),W);mc.moveTo(0,toJ(0));mc.lineTo(W,toJ(0));mc.stroke();
+  mc.font='italic 600 16px "Source Sans 3"';mc.fillStyle='#4a5568';mc.fillText('x',W-14,toJ(0)-6);mc.fillText('y',toI(0)+6,14);
+  // curva de nivel por el punto (marching por pixeles)
+  const c0=G.f(px,py);mc.fillStyle='#9e2a2b';
+  for(let j=0;j<W;j+=1)for(let i=0;i<W-1;i+=1){const a=G.f(toX(i),toY(j))-c0,b=G.f(toX(i+1),toY(j))-c0,d=G.f(toX(i),toY(j+1))-c0;if(a*b<=0||a*d<=0)mc.fillRect(i-1,j-1,2.6,2.6)}
+  const I=toI(px),J=toJ(py),gx=G.fx(px,py),gy=G.fy(px,py),ng=Math.hypot(gx,gy),S=70;
+  if(ng>1e-9)arrow(mc,I,J,I+gx/ng*S*1.25,J-gy/ng*S*1.25,'#8f5a0a',4.5);
+  arrow(mc,I,J,I+Math.cos(th())*S,J-Math.sin(th())*S,'#0f4c5c',3.5);
+  mc.beginPath();mc.arc(I,J,7,0,7);mc.fillStyle='#9e2a2b';mc.fill();mc.strokeStyle='#fff';mc.lineWidth=2;mc.stroke()}
+const pt=e=>{const r=mp.getBoundingClientRect();return [toX((e.clientX-r.left)*W/r.width),toY((e.clientY-r.top)*W/r.height)]};
+let mdrag=false;
+mp.addEventListener('pointerdown',e=>{mdrag=true;mp.setPointerCapture(e.pointerId);[px,py]=pt(e);px=Math.round(px*10)/10;py=Math.round(py*10)/10;quick()});
+mp.addEventListener('pointermove',e=>{if(!mdrag)return;[px,py]=pt(e);px=Math.round(px*10)/10;py=Math.round(py*10)/10;quick()});
+mp.addEventListener('pointerup',()=>{mdrag=false;upd()});
+
+// ---------- 3D ----------
+const cv=$('cv'),ctx=cv.getContext('2d');let yaw=-1.2,pitch=0.42,zoom=1;
+function P(p){const [x,y,z]=p,cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  const X=x*cy-y*sy,Y=x*sy+y*cy,k=cv.width*0.36/3.4*zoom;return [cv.width/2+X*k,cv.height*0.6-(z*cp+Y*sp)*k]}
+function poly(pts,col,w){if(pts.length<2)return;ctx.beginPath();pts.forEach((p,i)=>{const q=P(p);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])});ctx.strokeStyle=col;ctx.lineWidth=w;ctx.stroke()}
+function fillp(pts,col){ctx.beginPath();pts.forEach((p,i)=>{const q=P(p);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])});ctx.closePath();ctx.fillStyle=col;ctx.fill()}
+function dot(p,c,r=7){const q=P(p);ctx.beginPath();ctx.arc(q[0],q[1],r,0,7);ctx.fillStyle=c;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()}
+function arr3(a,b,col,w){poly([a,b],col,w);const p=P(a),q=P(b),an=Math.atan2(q[1]-p[1],q[0]-p[0]),L=12;ctx.beginPath();ctx.moveTo(q[0],q[1]);ctx.lineTo(q[0]-L*Math.cos(an-.4),q[1]-L*Math.sin(an-.4));ctx.lineTo(q[0]-L*Math.cos(an+.4),q[1]-L*Math.sin(an+.4));ctx.closePath();ctx.fillStyle=col;ctx.fill()}
+function draw(){const G=F[fi],S=2.6/G.R,Z=z=>(z+G.zc)*G.zs;ctx.clearRect(0,0,cv.width,cv.height);
+  [[[3.2,0,0],'x'],[[0,3.2,0],'y'],[[0,0,2.8],'z']].forEach(([e,l])=>{poly([e.map(v=>-v),e],'#9aa9ae',1.3);const q=P(e);ctx.font='italic 600 20px "Source Sans 3"';ctx.fillStyle='#4a5568';ctx.fillText(l,q[0]+5,q[1]+5)});
+  const N=20,R=G.R;
+  for(let d=0;d<2;d++)for(let i=0;i<=N;i++){const pts=[];for(let j=0;j<=48;j++){const u=-R+2*R*i/N,v=-R+2*R*j/48;const x=d?u:v,y=d?v:u;pts.push([x*S,y*S,Z(G.f(x,y))])}poly(pts,'rgba(15,76,92,.25)',1)}
+  const z0=G.f(px,py),gx=G.fx(px,py),gy=G.fy(px,py),u1=Math.cos(th()),u2=Math.sin(th()),h=0.9*R/2.6;
+  if(showP){const c=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>{const x=px+a*h,y=py+b*h;return [x*S,y*S,Z(z0+gx*(x-px)+gy*(y-py))]});fillp(c,'rgba(224,159,62,.35)');poly([...c,c[0]],'rgba(143,90,10,.8)',1.5)}
+  // corte en la dirección u
+  const cut=[];for(let k=-40;k<=40;k++){const s=k/40*R*0.8,x=px+s*u1,y=py+s*u2;if(Math.abs(x)<=R&&Math.abs(y)<=R)cut.push([x*S,y*S,Z(G.f(x,y))])}poly(cut,'#0f4c5c',3.5);
+  // piso: gradiente y u
+  const ng=Math.hypot(gx,gy),L=0.8;poly([[px*S,py*S,0],[px*S,py*S,Z(z0)]],'rgba(80,80,80,.5)',1.2);
+  if(ng>1e-9)arr3([px*S,py*S,0],[(px+gx/ng*L*R/2.6*1.3)*S,(py+gy/ng*L*R/2.6*1.3)*S,0],'#8f5a0a',4);
+  arr3([px*S,py*S,0],[(px+u1*L*R/2.6)*S,(py+u2*L*R/2.6)*S,0],'#0f4c5c',3);
+  if(showN){const n=[gx*S/G.zs,gy*S/G.zs,-1];// normal en coordenadas de dibujo (escala de z)
+    const nn=[-gx*G.zs/S,-gy*G.zs/S,1],l=Math.hypot(...nn),k=0.9;arr3([px*S,py*S,Z(z0)],[px*S+nn[0]/l*k,py*S+nn[1]/l*k,Z(z0)+nn[2]/l*k],'#9e2a2b',3.5)}
+  dot([px*S,py*S,0],'#c07a1a',5);dot([px*S,py*S,Z(z0)],'#9e2a2b')}
+
+// ---------- gráfico D_u f vs theta ----------
+const cz=$('cz'),c2=cz.getContext('2d');
+function drawD(){const G=F[fi],gx=G.fx(px,py),gy=G.fy(px,py),ng=Math.hypot(gx,gy)||1;c2.clearRect(0,0,cz.width,cz.height);
+  const L=50,Rr=cz.width-15,Tp=15,B=cz.height-30,X=d=>L+d/360*(Rr-L),Y=v=>(Tp+B)/2-v/ng*(B-Tp)/2*0.9;
+  c2.strokeStyle='#c3ccd0';c2.lineWidth=1;c2.beginPath();c2.moveTo(L,Tp);c2.lineTo(L,B);c2.moveTo(L,Y(0));c2.lineTo(Rr,Y(0));c2.stroke();
+  c2.font='14px "Source Sans 3"';c2.fillStyle='#4a5568';c2.fillText('θ (grados)',Rr-70,B+22);[0,90,180,270,360].forEach(d=>c2.fillText(d,X(d)-8,B+14));
+  c2.fillText(T(ng,2).replace('{,}',','),4,Y(ng)+4);c2.fillText(T(-ng,2).replace('{,}',','),4,Y(-ng)+4);
+  c2.strokeStyle='#0f4c5c';c2.lineWidth=2.5;c2.beginPath();for(let d=0;d<=360;d++){const a=d*Math.PI/180,v=gx*Math.cos(a)+gy*Math.sin(a);d?c2.lineTo(X(d),Y(v)):c2.moveTo(X(d),Y(v))}c2.stroke();
+  const d0=+$('th').value,v0=gx*Math.cos(th())+gy*Math.sin(th());c2.beginPath();c2.arc(X(d0),Y(v0),6,0,7);c2.fillStyle='#9e2a2b';c2.fill()}
+
+function quick(){$('vth').textContent=$('th').value+'°';drawMap();draw();drawD()}
+function upd(){const G=F[fi],gx=G.fx(px,py),gy=G.fy(px,py),ng=Math.hypot(gx,gy),u1=Math.cos(th()),u2=Math.sin(th()),D=gx*u1+gy*u2;
+  const al=ng>1e-9?Math.acos(Math.max(-1,Math.min(1,D/ng)))*180/Math.PI:0;
+  let msg=ng<1e-9?'Aquí \\(\\nabla f=\\vec0\\): todas las derivadas direccionales valen cero.':Math.abs(D)<0.012*ng?'Vas a lo largo de la curva de nivel: \\(f\\) <b>no cambia</b> (lo que queda es por redondear \\(\\theta\\) al grado).':D>0?'En esta dirección \\(f\\) <b>crece</b>.':'En esta dirección \\(f\\) <b>decrece</b>.';
+  setTeX($('eq'),`\\(${G.tex}\\) &nbsp; Punto \\(P=(${T(px,2)};\\ ${T(py,2)})\\)<br>`+
+   `\\(\\nabla f(P)=(${T(gx)};\\ ${T(gy)})\\), &nbsp; \\(\\|\\nabla f(P)\\|=${T(ng)}\\)<br>`+
+   `\\(\\hat u=(\\cos\\theta,\\operatorname{sen}\\theta)=(${T(u1)};\\ ${T(u2)})\\)<br>`+
+   `\\(D_{\\hat u}f(P)=\\nabla f\\cdot\\hat u=${par(gx)}\\cdot${par(u1)}+${par(gy)}\\cdot${par(u2)}=${T(D)}\\)<br>`+
+   `<span class="small">Ángulo entre \\(\\nabla f\\) y \\(\\hat u\\): \\(\\alpha\\approx${T(al,1)}^\\circ\\). ${msg}</span>`);quick()}
+function setF(i){fi=i;[px,py]=F[i].p0;document.querySelectorAll('#fSel .btn').forEach((b,j)=>b.classList.toggle('on',j===i));buildImg();upd()}
+$('fSel').innerHTML=F.map((G,i)=>`<button class="btn" data-f="${i}">${G.name.replace('x e^y','\\(x\\,e^y\\)')}</button>`).join('');
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>setF(+b.dataset.f));
+$('th').addEventListener('input',quick);$('th').addEventListener('change',upd);
+const setAng=a=>{$('th').value=Math.round(((a*180/Math.PI)%360+360)%360)%360;upd()};
+$('toG').onclick=()=>{const G=F[fi];setAng(Math.atan2(G.fy(px,py),G.fx(px,py)))};
+$('toN').onclick=()=>{const G=F[fi];setAng(Math.atan2(-G.fy(px,py),-G.fx(px,py)))};
+$('toL').onclick=()=>{const G=F[fi];setAng(Math.atan2(G.fx(px,py),-G.fy(px,py)))};
+$('tgP').onclick=()=>{showP=!showP;$('tgP').classList.toggle('on',showP);draw()};
+$('tgN').onclick=()=>{showN=!showN;$('tgN').classList.toggle('on',showN);draw()};
+
+// ---------- Ponte a prueba ----------
+let qs=[];
+const fr=(n,d)=>{const g=(a,b)=>b?g(b,a%b):Math.abs(a);const k=g(n,d)||1;n/=k;d/=k;if(d<0){n=-n;d=-d}return d===1?String(n):(n<0?'-':'')+'\\frac{'+Math.abs(n)+'}{'+d+'}'};
+const PIT=[[3,4,5],[4,3,5],[5,12,13],[12,5,13],[6,8,10],[8,6,10]];
+function qA(){// gradiente de a x^2 y + b y
+  const a=ri(1,4),b=ri(1,5),x=ri(1,3),y=ri(1,3);const g=[2*a*x*y,a*x*x+b];const ans=`(${g[0]},\\,${g[1]})`;
+  return {t:`Si ${m('f(x,y)='+(a>1?a:'')+'x^2y+'+(b>1?b:'')+'y')}, ¿cuánto vale ${m('\\nabla f('+x+','+y+')')}?`,ans,opts:[ans,`(${a*x*x+b},\\,${2*a*x*y})`,`(${2*a*x},\\,${a*x*x})`,`(${2*a*x*y},\\,${a*x*x})`],why:`\\(f_x=${2*a}xy\\), \\(f_y=${a>1?a:''}x^2+${b}\\).`}}
+function qB(){// D_u f con normalización
+  const [p,q,r]=pick(PIT),s1=pick([1,-1]),s2=pick([1,-1]),g1=ri(-4,4)||2,g2=ri(-4,4)||-3;const v=[s1*p,s2*q];const num=g1*v[0]+g2*v[1];
+  const ans=fr(num,r);const opts=[ans,String(num),fr(num,r*r),fr(g1*v[1]+g2*v[0],r)];
+  return {t:`Si ${m('\\nabla f(P)=('+g1+','+g2+')')}, ¿cuánto vale la derivada direccional en ${m('P')} en la dirección de ${m('\\vec v=('+v[0]+','+v[1]+')')}?`,ans,opts,why:`hay que normalizar: \\(\\hat u=\\frac{1}{${r}}(${v[0]},${v[1]})\\), y \\(D_{\\hat u}f=\\frac{${num}}{${r}}\\).`}}
+function qC(){// máximo
+  const [p,q,r]=pick(PIT),a=pick([1,-1])*p,b=pick([1,-1])*q;const ans=String(r);
+  return {t:`Si ${m('\\nabla f(P)=('+a+','+b+')')}, ¿cuál es el valor máximo de ${m('D_{\\hat u}f(P)')}?`,ans,opts:[ans,String(Math.abs(a)+Math.abs(b)),String(r*r),'1'],why:`es \\(\\|\\nabla f(P)\\|=\\sqrt{${a*a}+${b*b}}=${r}\\).`}}
+function qD(){const c=pick([
+  {t:`¿En qué dirección ${m('f')} <b>decrece</b> más rápido en ${m('P')}?`,ans:'-\\nabla f(P)',d:['\\nabla f(P)','\\text{perpendicular a } \\nabla f(P)','\\vec\\imath']},
+  {t:`¿En qué dirección la derivada direccional de ${m('f')} en ${m('P')} vale cero?`,ans:'\\text{perpendicular a } \\nabla f(P)',d:['\\nabla f(P)','-\\nabla f(P)','\\vec\\jmath']},
+  {t:`Si ${m('\\nabla f(P)=(2,-1)')}, ¿cuál vector es tangente a la curva de nivel que pasa por ${m('P')}?`,ans:'(1,2)',d:['(2,-1)','(-2,1)','(1,-2)']},
+  {t:`El gradiente de ${m('f(x,y)')} es un vector…`,ans:'\\text{del plano } xy',d:['\\text{del espacio, sobre la superficie}','\\text{normal al gráfico}','\\text{de tres componentes}']}]);
+  return {t:c.t,ans:c.ans,opts:[c.ans,...c.d],why:'\\(D_{\\hat u}f=\\|\\nabla f\\|\\cos\\alpha\\): máximo en \\(\\alpha=0^\\circ\\), mínimo en \\(180^\\circ\\) y cero en \\(90^\\circ\\); el gradiente vive en el plano \\(xy\\).'}}
+function qE(){// plano tangente a esfera x^2+y^2+z^2=k en punto
+  const P=pick([[1,2,2],[2,1,2],[1,2,3],[2,3,6],[1,1,1],[2,2,1]]),k=P[0]**2+P[1]**2+P[2]**2;
+  const ans=`${P[0]}x+${P[1]}y+${P[2]}z=${k}`;
+  return {t:`¿Cuál es el plano tangente a la esfera ${m('x^2+y^2+z^2='+k)} en ${m('('+P.join(',')+')')}?`,ans,opts:[ans,`${P[0]}x+${P[1]}y+${P[2]}z=0`,`x+y+z=${P[0]+P[1]+P[2]}`,`${2*P[0]}x+${2*P[1]}y+${2*P[2]}z=${k}`],why:`\\(\\nabla F=(2x,2y,2z)=(${2*P[0]},${2*P[1]},${2*P[2]})\\); dividiendo por 2 y evaluando en el punto, el lado derecho es \\(${k}\\).`}}
+const FILL=['0','1','-1','2','-2','\\sqrt2','\\frac12','(0,\\,0)','(1,\\,1)','5'];
+function newQuiz(){qs=shuffle([qA(),qB(),qC(),qD(),qE()]);qs.forEach(q=>{let o=[...new Set(q.opts)];for(const f of shuffle(FILL)){if(o.length>=4)break;if(!o.includes(f))o.push(f)}q.opts=shuffle(o)});render()}
+function render(){
+  $('quiz').innerHTML=qs.map((q,i)=>`<div class="q"><div class="enun">${i+1}. ${q.t}</div><div class="opts" style="margin:6px 0">${q.opts.map((o,j)=>`<label style="display:block;margin:3px 0"><input type="radio" name="q${i}" value="${j}"> ${m(o)}</label>`).join('')}</div><button class="btn" data-chk="${i}">Revisar</button> <button class="btn acc" data-ver="${i}">Ver respuesta</button><div class="fb" id="fb${i}"></div></div>`).join('');
+  qs.forEach(q=>q.st=null);score();setTeX($('quiz'),$('quiz').innerHTML);
+  document.querySelectorAll('[data-chk]').forEach(b=>b.onclick=()=>check(+b.dataset.chk));
+  document.querySelectorAll('[data-ver]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ver,q=qs[i];if(q.st!=='ok')q.st='visto';$('fb'+i).className='fb';setTeX($('fb'+i),'Respuesta: '+m(q.ans)+' — '+q.why);score()});
+}
+function check(i){const q=qs[i],sel=document.querySelector(`input[name="q${i}"]:checked`),f=$('fb'+i);
+  if(!sel){f.className='fb no';f.textContent='Elige una alternativa.';return}
+  if(q.opts[+sel.value]===q.ans){f.className='fb ok';f.textContent='¡Correcto!';if(q.st!=='visto')q.st='ok'}else{f.className='fb no';f.textContent='No coincide. Revisa e inténtalo de nuevo.'}score()}
+function score(){const n=qs.filter(q=>q.st==='ok').length;$('score').textContent=qs.length?`Correctas: ${n} de ${qs.length}`:''}
+$('newQ').onclick=newQuiz;
+
+// ---------- control ----------
+let drag=null;
+cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.008;pitch=Math.max(-1.5,Math.min(1.5,pitch+(e.clientY-drag[1])*.008));drag=[e.clientX,e.clientY];draw()});
+cv.addEventListener('pointerup',()=>drag=null);
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.4,Math.min(3,zoom*(e.deltaY<0?1.1:.9)));draw()},{passive:false});
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{if(b.dataset.view==='iso'){yaw=-1.2;pitch=.42}else{yaw=0;pitch=Math.PI/2-0.01}zoom=1;draw()});
+$('spin').onclick=()=>{spin=!spin;$('spin').textContent=spin?'Detener':'Girar solo';if(spin)loop()};
+function loop(){if(!spin)return;yaw+=.01;draw();requestAnimationFrame(loop)}
+$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{const t=+b.dataset.t;$('tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.step').forEach((s,i)=>s.classList.toggle('on',i===t));if(t===1&&!qs.length)newQuiz()});
+setF(0);
+</script>
+</body>
+</html>
