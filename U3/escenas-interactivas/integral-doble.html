@@ -55,7 +55,7 @@ MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{s
  <div class="card"><h2>Suma de Riemann doble</h2>
   <p>Elige la función y la región. Cada prisma tiene como base un cuadradito de la cuadrícula y como altura el valor de \(f\) en el punto elegido.</p>
   <div class="btns" id="fBtns"></div>
-  <div class="slider"><span>\(n=\)</span><input type="range" id="nS" min="1" max="20" value="2"><span class="num" id="nV">2</span></div>
+  <div class="slider"><span>\(n=\)</span><input type="range" id="nS" min="0" max="20" value="0"><span class="num" id="nV">0</span></div>
   <div class="slider"><span>Punto:</span><select id="pt"><option value="c">centro</option><option value="ii">esquina inferior izquierda</option><option value="sd">esquina superior derecha</option></select>
    <label style="margin-left:10px"><input type="checkbox" id="showS" checked> mostrar la superficie</label></div>
   <div class="calc" id="sumBox"></div>
@@ -66,7 +66,7 @@ MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{s
 </div>
 <div><div class="card"><canvas id="c3" width="760" height="560"></canvas>
  <div class="btns"><button class="btn" id="v0">Vista inicial</button><button class="btn" id="v1">Desde arriba</button><button class="btn" id="v2">De frente</button></div>
- <p class="small">Arrastra para girar. La escala vertical se ajusta a la caja.</p></div></div>
+ <p class="small">Arrastra para girar. La escala vertical se ajusta a la caja. La superficie es la malla naranja; los prismas, en petróleo.</p></div></div>
 </main>
 
 <!-- ===== PESTAÑA 2 ===== -->
@@ -117,8 +117,9 @@ FUN.forEach((F,i)=>{const b=document.createElement('button');b.className='btn'+(
  b.onclick=()=>{fi=i;document.querySelectorAll('#fBtns .btn').forEach(x=>x.classList.toggle('on',x===b));upd1(true)};$('fBtns').appendChild(b)});
 function riem(F,n,p){const hx=(F.b-F.a)/n,hy=(F.d-F.c)/n;let s=0;const o=p=='c'?0.5:p=='ii'?0:1;
  for(let i=0;i<n;i++)for(let j=0;j<n;j++)s+=F.f(F.a+(i+o)*hx,F.c+(j+o)*hy);return s*hx*hy}
-function upd1(full){const F=FUN[fi],n=+$('nS').value,p=$('pt').value;$('nV').textContent=n;const S=riem(F,n,p);
- $('sumBox').innerHTML=`\\(R=${F.R}\\), \\(\\Delta A=${fmt((F.b-F.a)*(F.d-F.c)/n/n,4)}\\)<br>Suma con \\(${n}\\times${n}=${n*n}\\) prismas: <b class="num">${fmt(S,4)}</b><br>Valor exacto: \\(\\displaystyle\\iint_R f\\,dA=${F.exT}\\approx${fmt(F.ex,4)}\\)<br>Error: <span class="num">${fmt(S-F.ex,4)}</span>`;
+function upd1(full){const F=FUN[fi],n=+$('nS').value,p=$('pt').value;$('nV').textContent=n;
+ if(n==0){$('sumBox').innerHTML=`\\(R=${F.R}\\)<br><b>Mueve \\(n\\)</b> para levantar los prismas bajo la superficie.<br>Valor exacto: \\(\\displaystyle\\iint_R f\\,dA=${F.exT}\\approx${fmt(F.ex,4)}\\)`}else{const S=riem(F,n,p);
+ $('sumBox').innerHTML=`\\(R=${F.R}\\), \\(\\Delta A=${fmt((F.b-F.a)*(F.d-F.c)/n/n,4)}\\)<br>Suma con \\(${n}\\times${n}=${n*n}\\) prismas: <b class="num">${fmt(S,4)}</b><br>Valor exacto: \\(\\displaystyle\\iint_R f\\,dA=${F.exT}\\approx${fmt(F.ex,4)}\\)<br>Error: <span class="num">${fmt(S-F.ex,4)}</span>`;}
  let rows='<tr><th>n</th><th>prismas</th><th>suma</th><th>error</th></tr>';[1,2,4,8,16].forEach(k=>{const s=riem(F,k,p);rows+=`<tr><td>${k}</td><td>${k*k}</td><td class="num">${fmt(s,4)}</td><td class="num">${fmt(s-F.ex,4)}</td></tr>`});$('tab').innerHTML=rows;
  typeset($('sumBox'));draw3()}
 $('nS').oninput=()=>upd1();$('pt').onchange=()=>upd1();$('showS').onchange=draw3;
@@ -128,20 +129,29 @@ function P(x,y,z,F,zmax){const u=(x-F.a)/(F.b-F.a)-0.5,v=(y-F.c)/(F.d-F.c)-0.5,w
  const X=u*ca-v*sa,Y=u*sa+v*ca;return {x:X,y:-(w*ce)+Y*se*0.9,d:Y*ce+w*se}}
 function draw3(){const cv=$('c3'),g=cv.getContext('2d'),W=cv.width,H=cv.height,F=FUN[fi],n=+$('nS').value,p=$('pt').value;g.clearRect(0,0,W,H);
  let zmax=0;for(let i=0;i<=20;i++)for(let j=0;j<=20;j++)zmax=Math.max(zmax,F.f(F.a+i*(F.b-F.a)/20,F.c+j*(F.d-F.c)/20));
- const sc=Math.min(W,H)*0.78,T=q=>[W/2+q.x*sc,H*0.62+q.y*sc];
+ const sc=Math.min(W,H)*0.7,T=q=>[W/2+q.x*sc,H*0.66+q.y*sc];
  const faces=[];const hx=(F.b-F.a)/n,hy=(F.d-F.c)/n,o=p=='c'?0.5:p=='ii'?0:1;
  for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x0=F.a+i*hx,x1=x0+hx,y0=F.c+j*hy,y1=y0+hy,h=F.f(F.a+(i+o)*hx,F.c+(j+o)*hy);
   const quad=(pts,col)=>{const q=pts.map(t=>P(...t,F,zmax));faces.push({q,d:q.reduce((s,t)=>s+t.d,0)/q.length,col})};
-  quad([[x0,y0,h],[x1,y0,h],[x1,y1,h],[x0,y1,h]],'#2b6a7a');
-  quad([[x0,y0,0],[x1,y0,0],[x1,y0,h],[x0,y0,h]],'#7fa8b2');quad([[x1,y0,0],[x1,y1,0],[x1,y1,h],[x1,y0,h]],'#9dbcc4');
-  quad([[x1,y1,0],[x0,y1,0],[x0,y1,h],[x1,y1,h]],'#7fa8b2');quad([[x0,y1,0],[x0,y0,0],[x0,y0,h],[x0,y1,h]],'#9dbcc4')}
+  quad([[x0,y0,h],[x1,y0,h],[x1,y1,h],[x0,y1,h]],'#5f8f9b');
+  quad([[x0,y0,0],[x1,y0,0],[x1,y0,h],[x0,y0,h]],'#b7cfd5');quad([[x1,y0,0],[x1,y1,0],[x1,y1,h],[x1,y0,h]],'#cddfe3');
+  quad([[x1,y1,0],[x0,y1,0],[x0,y1,h],[x1,y1,h]],'#b7cfd5');quad([[x0,y1,0],[x0,y0,0],[x0,y0,h],[x0,y1,h]],'#cddfe3')}
  // base y ejes
  const base=[[F.a,F.c,0],[F.b,F.c,0],[F.b,F.d,0],[F.a,F.d,0]].map(t=>T(P(...t,F,zmax)));g.fillStyle='#eef4f5';g.beginPath();base.forEach((t,k)=>k?g.lineTo(...t):g.moveTo(...t));g.closePath();g.fill();
- faces.sort((A,B)=>A.d-B.d);faces.forEach(f=>{g.beginPath();f.q.forEach((t,k)=>{const s=T(t);k?g.lineTo(...s):g.moveTo(...s)});g.closePath();g.fillStyle=f.col;g.globalAlpha=0.92;g.fill();g.globalAlpha=1;g.strokeStyle='#0f4c5c';g.lineWidth=0.7;g.stroke()});
- if($('showS').checked){g.strokeStyle='#e09f3e';g.lineWidth=1.2;const m=14;
-  for(let i=0;i<=m;i++){g.beginPath();for(let j=0;j<=m;j++){const x=F.a+i*(F.b-F.a)/m,y=F.c+j*(F.d-F.c)/m,s=T(P(x,y,F.f(x,y),F,zmax));j?g.lineTo(...s):g.moveTo(...s)}g.stroke();
-   g.beginPath();for(let j=0;j<=m;j++){const y=F.c+i*(F.d-F.c)/m,x=F.a+j*(F.b-F.a)/m,s=T(P(x,y,F.f(x,y),F,zmax));j?g.lineTo(...s):g.moveTo(...s)}g.stroke()}}
- g.fillStyle='#10191c';g.font='16px Source Sans 3, sans-serif';const lx=T(P(F.b,F.c,0,F,zmax)),ly=T(P(F.b,F.d,0,F,zmax));g.fillText('x',lx[0]+8,lx[1]+4);g.fillText('y',ly[0]+8,ly[1]+4)}
+ faces.sort((A,B)=>A.d-B.d);faces.forEach(f=>{g.beginPath();f.q.forEach((t,k)=>{const s=T(t);k?g.lineTo(...s):g.moveTo(...s)});g.closePath();g.fillStyle=f.col;g.globalAlpha=0.7;g.fill();g.globalAlpha=1;g.strokeStyle='#0f4c5c';g.lineWidth=0.7;g.stroke()});
+ if($('showS').checked){const m=14;
+  const mesh=()=>{for(let i=0;i<=m;i++){g.beginPath();for(let j=0;j<=m;j++){const x=F.a+i*(F.b-F.a)/m,y=F.c+j*(F.d-F.c)/m,s=T(P(x,y,F.f(x,y),F,zmax));j?g.lineTo(...s):g.moveTo(...s)}g.stroke();
+   g.beginPath();for(let j=0;j<=m;j++){const y=F.c+i*(F.d-F.c)/m,x=F.a+j*(F.b-F.a)/m,s=T(P(x,y,F.f(x,y),F,zmax));j?g.lineTo(...s):g.moveTo(...s)}g.stroke()}};
+  g.lineJoin='round';g.strokeStyle='rgba(255,255,255,0.95)';g.lineWidth=4.5;mesh();
+  g.strokeStyle='#c2410c';g.lineWidth=2;mesh()}
+ // ejes coordenados
+ const ox=Math.min(Math.max(0,F.a),F.b),oy=Math.min(Math.max(0,F.c),F.d);
+ const ax=(p0,p1,lab)=>{const A=T(P(...p0,F,zmax)),B=T(P(...p1,F,zmax));
+  [[ 'rgba(255,255,255,0.9)',4],['#10191c',1.6]].forEach(([c,w])=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(...A);g.lineTo(...B);g.stroke()});
+  const ang=Math.atan2(B[1]-A[1],B[0]-A[0]);g.fillStyle='#10191c';g.beginPath();g.moveTo(...B);g.lineTo(B[0]-11*Math.cos(ang-0.35),B[1]-11*Math.sin(ang-0.35));g.lineTo(B[0]-11*Math.cos(ang+0.35),B[1]-11*Math.sin(ang+0.35));g.closePath();g.fill();
+  g.font="bold 20px 'Source Sans 3', sans-serif";g.fillText(lab,B[0]+8*Math.cos(ang)-5,B[1]+8*Math.sin(ang)+6)};
+ const ex=(F.b-F.a)*0.18,ey=(F.d-F.c)*0.18;
+ ax([Math.min(0,F.a),oy,0],[F.b+ex,oy,0],'x');ax([ox,Math.min(0,F.c),0],[ox,F.d+ey,0],'y');ax([ox,oy,0],[ox,oy,zmax*1.2],'z')}
 let drag=null;const c3=$('c3');
 c3.onpointerdown=e=>{drag=[e.clientX,e.clientY];c3.setPointerCapture(e.pointerId)};c3.onpointerup=()=>drag=null;
 c3.onpointermove=e=>{if(!drag)return;rotA+=(e.clientX-drag[0])*0.01;rotE=Math.max(-0.2,Math.min(1.5,rotE+(e.clientY-drag[1])*0.01));drag=[e.clientX,e.clientY];draw3()};
@@ -187,7 +197,7 @@ function draw2(){const cv=$('c2'),g=cv.getContext('2d'),W=cv.width,H=cv.height,R
  {const L=R.I,f=L[0],l=L[L.length-1];g.beginPath();g.moveTo(X(f.a),Y(f.lo(f.a)));g.lineTo(X(f.a),Y(f.hi(f.a)));g.moveTo(X(l.b),Y(l.lo(l.b)));g.lineTo(X(l.b),Y(l.hi(l.b)));g.stroke()}
  // ejes
  g.strokeStyle='#10191c';g.lineWidth=1;g.beginPath();g.moveTo(X(x0),Y(y0));g.lineTo(X(x1)+20,Y(y0));g.moveTo(X(x0),Y(y0));g.lineTo(X(x0),Y(y1)-20);g.stroke();
- g.fillStyle='#10191c';g.font='15px Source Sans 3, sans-serif';g.fillText('x',X(x1)+24,Y(y0)+5);g.fillText('y',X(x0)-4,Y(y1)-26);
+ g.fillStyle='#10191c';g.font="16px 'Source Sans 3', sans-serif";g.fillText('x',X(x1)+24,Y(y0)+5);g.fillText('y',X(x0)-4,Y(y1)-26);
  [x0,x1].forEach(v=>g.fillText(fmtT(v),X(v)-6,Y(y0)+20));[y1].forEach(v=>g.fillText(fmtT(v),X(x0)-34,Y(v)+5));
  // franja
  const t=curT(),pc=pieceAt(R,t);g.strokeStyle='#e09f3e';g.lineWidth=7;g.globalAlpha=0.85;g.beginPath();
