@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Integral doble: prismas y rebanadas · MAC223</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--p:#0f4c5c;--pl:#e6f0f2;--a:#e09f3e;--ao:#8f5a0a;--al:#fdf4e3;--ok:#2f6b3a;--okl:#e3f1e5;--er:#9e2a2b;--erl:#fbeaea;--ink:#10191c;--mute:#4a5568;--line:#c9d6d9;--bg:#f6f9fa}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Source Sans 3',system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:18px;line-height:1.45}
+header{background:linear-gradient(120deg,var(--p),#0a333e);color:#fff;padding:18px 28px}
+header .k{color:var(--a);font-size:14px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+header h1{margin:4px 0 2px;font-size:30px}header p{margin:0;opacity:.85}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px 28px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{font:600 16px 'Source Sans 3',sans-serif;border:2px solid var(--p);background:#fff;color:var(--p);padding:7px 14px;border-radius:999px;cursor:pointer}
+nav button.on{background:var(--p);color:#fff}
+nav button .n{display:inline-block;background:var(--a);color:#0a333e;border-radius:50%;width:22px;height:22px;line-height:22px;text-align:center;font-size:13px;margin-right:6px}
+main{display:grid;grid-template-columns:minmax(340px,1fr) minmax(360px,1.1fr);gap:20px;padding:20px 28px;max-width:1400px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.step{display:none}.step.on{display:grid}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+.card h2{margin:0 0 8px;color:var(--p);font-size:22px}.card h3{margin:12px 0 6px;color:var(--p);font-size:18px}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.btn{font:600 15px 'Source Sans 3',sans-serif;border:1px solid var(--p);background:var(--pl);color:var(--p);padding:5px 12px;border-radius:8px;cursor:pointer}
+.btn:hover,.btn.on{background:var(--p);color:#fff}
+.btn.acc{border-color:var(--ao);background:var(--al);color:var(--ao)}.btn.acc:hover{background:var(--ao);color:#fff}
+.calc{font-size:17px;background:var(--bg);border-radius:8px;padding:10px 12px;margin:6px 0;line-height:1.75;overflow-x:auto}
+.box{border-left:5px solid var(--p);background:var(--pl);padding:10px 14px;border-radius:8px;margin:10px 0}
+.box.o{border-color:var(--ao);background:var(--al)}.box.g{border-color:var(--ok);background:var(--okl)}.box.r{border-color:var(--er);background:var(--erl)}
+.slider{display:flex;align-items:center;gap:10px;margin:8px 0}.slider input{flex:1}
+.num{font-family:'JetBrains Mono',monospace;font-weight:500}
+canvas{width:100%;background:#fff;border:1px solid var(--line);border-radius:10px;touch-action:none;display:block}
+select{font:600 15px 'Source Sans 3',sans-serif;padding:4px 8px;border-radius:8px;border:1px solid var(--p);color:var(--p)}
+table.t{border-collapse:collapse;width:100%;font-size:16px}table.t td,table.t th{border:1px solid var(--line);padding:4px 8px;text-align:right}table.t th{background:var(--pl);color:var(--p)}
+.q{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0;background:#fff}
+.q.ok{border-color:var(--ok);background:var(--okl)}.q.no{border-color:var(--er);background:var(--erl)}
+.q input[type=text]{font:500 16px 'JetBrains Mono',monospace;width:140px;padding:4px 6px;border:1px solid var(--line);border-radius:6px}
+.q label{display:block;margin:4px 0;cursor:pointer}
+.small{font-size:15px;color:var(--mute)}
+</style>
+<script>
+MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre']},chtml:{scale:1.0}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" id="MathJax-script" async></script>
+</head>
+<body>
+<header><div class="k">MAC223 · Unidad 3 · Sesión 23</div><h1>Integral doble: prismas y rebanadas</h1>
+<p>Aproxima volúmenes con prismas, describe regiones con franjas y ponte a prueba.</p></header>
+<nav id="tabs"><button class="on" data-t="0"><span class="n">1</span>Prismas</button><button data-t="1"><span class="n">2</span>Rebanadas y regiones</button><button data-t="2"><span class="n">3</span>Ponte a prueba</button></nav>
+
+<!-- ===== PESTAÑA 1 ===== -->
+<main class="step on" id="s0">
+<div>
+ <div class="card"><h2>Suma de Riemann doble</h2>
+  <p>Elige la función y la región. Cada prisma tiene como base un cuadradito de la cuadrícula y como altura el valor de \(f\) en el punto elegido.</p>
+  <div class="btns" id="fBtns"></div>
+  <div class="slider"><span>\(n=\)</span><input type="range" id="nS" min="1" max="20" value="2"><span class="num" id="nV">2</span></div>
+  <div class="slider"><span>Punto:</span><select id="pt"><option value="c">centro</option><option value="ii">esquina inferior izquierda</option><option value="sd">esquina superior derecha</option></select>
+   <label style="margin-left:10px"><input type="checkbox" id="showS" checked> mostrar la superficie</label></div>
+  <div class="calc" id="sumBox"></div>
+ </div>
+ <div class="card"><h3>Tabla de aproximaciones</h3><table class="t" id="tab"></table>
+  <p class="small">Error = suma − valor exacto. ¿Qué pasa con el error cuando \(n\) se duplica?</p></div>
+ <div class="box o"><b>Para pensar.</b> Con \(z=4-y\), ¿por qué el punto medio da el valor exacto para todo \(n\)? ¿Y con la nieve del techo?</div>
+</div>
+<div><div class="card"><canvas id="c3" width="760" height="560"></canvas>
+ <div class="btns"><button class="btn" id="v0">Vista inicial</button><button class="btn" id="v1">Desde arriba</button><button class="btn" id="v2">De frente</button></div>
+ <p class="small">Arrastra para girar. La escala vertical se ajusta a la caja.</p></div></div>
+</main>
+
+<!-- ===== PESTAÑA 2 ===== -->
+<main class="step" id="s1">
+<div>
+ <div class="card"><h2>Describir una región con franjas</h2>
+  <div class="btns" id="rBtns"></div>
+  <div class="btns"><button class="btn on" id="tI">Tipo I: franja vertical</button><button class="btn" id="tII">Tipo II: franja horizontal</button></div>
+  <div class="slider"><span id="sLab">\(x=\)</span><input type="range" id="pS" min="0" max="1000" value="400"><span class="num" id="pV"></span></div>
+  <div class="calc" id="lim"></div>
+  <div class="calc" id="iter"></div>
+  <div class="box g" id="areaBox"></div>
+ </div>
+ <div class="box"><b>Regla de la franja.</b> La franja «nace» en una curva y «muere» en otra: esos son los límites de la integral de adentro. Los límites de afuera son los extremos por donde se mueve la franja: <b>números</b>.</div>
+</div>
+<div><div class="card"><canvas id="c2" width="760" height="560"></canvas><p class="small" id="rNote"></p></div></div>
+</main>
+
+<!-- ===== PESTAÑA 3 ===== -->
+<main class="step" id="s2" style="grid-template-columns:1fr">
+<div class="card"><h2>Ponte a prueba</h2>
+ <p>Ejercicios al azar: calcular integrales iteradas y elegir los límites correctos. Escribe decimales con coma o punto, o fracciones como <span class="num">52/3</span>.</p>
+ <div class="btns"><button class="btn acc" id="newQ">Nuevos ejercicios</button><span class="num" id="score" style="align-self:center;margin-left:10px"></span></div>
+ <div id="quiz"></div>
+</div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const fmt=(v,d=4)=>{const s=(Math.round(v*10**d)/10**d).toString();return s.replace('.',',')};
+const typeset=el=>{if(window.MathJax&&MathJax.typesetPromise){MathJax.typesetClear&&MathJax.typesetClear([el]);MathJax.typesetPromise([el]).catch(()=>{})}};
+
+// ---------- Pestañas ----------
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('#tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+ document.querySelectorAll('.step').forEach((s,i)=>s.classList.toggle('on',i==b.dataset.t));
+ if(b.dataset.t==1)draw2();if(b.dataset.t==0)draw3();});
+
+// ---------- Pestaña 1: prismas ----------
+const FUN=[
+ {tex:'x^2+y^2+20',f:(x,y)=>x*x+y*y+20,a:-5,b:5,c:-5,d:5,ex:11000/3,exT:'\\tfrac{11000}{3}',R:'[-5,5]\\times[-5,5]'},
+ {tex:'x^2+y^2+1',f:(x,y)=>x*x+y*y+1,a:0,b:2,c:0,d:2,ex:44/3,exT:'\\tfrac{44}{3}',R:'[0,2]\\times[0,2]'},
+ {tex:'4-y',f:(x,y)=>4-y,a:0,b:2,c:0,d:4,ex:16,exT:'16',R:'[0,2]\\times[0,4]'},
+ {tex:'0{,}3+0{,}01x+0{,}02y\\ \\text{(nieve)}',f:(x,y)=>0.3+0.01*x+0.02*y,a:0,b:20,c:0,d:10,ex:100,exT:'100',R:'[0,20]\\times[0,10]'},
+ {tex:'1+xy\\ \\text{(placa)}',f:(x,y)=>1+x*y,a:0,b:2,c:0,d:1,ex:3,exT:'3',R:'[0,2]\\times[0,1]'}];
+let fi=0,rotA=-0.75,rotE=0.5;
+FUN.forEach((F,i)=>{const b=document.createElement('button');b.className='btn'+(i?'':' on');b.innerHTML='\\(f='+F.tex+'\\)';b.dataset.f=i;
+ b.onclick=()=>{fi=i;document.querySelectorAll('#fBtns .btn').forEach(x=>x.classList.toggle('on',x===b));upd1(true)};$('fBtns').appendChild(b)});
+function riem(F,n,p){const hx=(F.b-F.a)/n,hy=(F.d-F.c)/n;let s=0;const o=p=='c'?0.5:p=='ii'?0:1;
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++)s+=F.f(F.a+(i+o)*hx,F.c+(j+o)*hy);return s*hx*hy}
+function upd1(full){const F=FUN[fi],n=+$('nS').value,p=$('pt').value;$('nV').textContent=n;const S=riem(F,n,p);
+ $('sumBox').innerHTML=`\\(R=${F.R}\\), \\(\\Delta A=${fmt((F.b-F.a)*(F.d-F.c)/n/n,4)}\\)<br>Suma con \\(${n}\\times${n}=${n*n}\\) prismas: <b class="num">${fmt(S,4)}</b><br>Valor exacto: \\(\\displaystyle\\iint_R f\\,dA=${F.exT}\\approx${fmt(F.ex,4)}\\)<br>Error: <span class="num">${fmt(S-F.ex,4)}</span>`;
+ let rows='<tr><th>n</th><th>prismas</th><th>suma</th><th>error</th></tr>';[1,2,4,8,16].forEach(k=>{const s=riem(F,k,p);rows+=`<tr><td>${k}</td><td>${k*k}</td><td class="num">${fmt(s,4)}</td><td class="num">${fmt(s-F.ex,4)}</td></tr>`});$('tab').innerHTML=rows;
+ typeset($('sumBox'));draw3()}
+$('nS').oninput=()=>upd1();$('pt').onchange=()=>upd1();$('showS').onchange=draw3;
+// proyección 3D a caja normalizada
+function P(x,y,z,F,zmax){const u=(x-F.a)/(F.b-F.a)-0.5,v=(y-F.c)/(F.d-F.c)-0.5,w=z/zmax*0.8;
+ const ca=Math.cos(rotA),sa=Math.sin(rotA),ce=Math.cos(rotE),se=Math.sin(rotE);
+ const X=u*ca-v*sa,Y=u*sa+v*ca;return {x:X,y:-(w*ce)+Y*se*0.9,d:Y*ce+w*se}}
+function draw3(){const cv=$('c3'),g=cv.getContext('2d'),W=cv.width,H=cv.height,F=FUN[fi],n=+$('nS').value,p=$('pt').value;g.clearRect(0,0,W,H);
+ let zmax=0;for(let i=0;i<=20;i++)for(let j=0;j<=20;j++)zmax=Math.max(zmax,F.f(F.a+i*(F.b-F.a)/20,F.c+j*(F.d-F.c)/20));
+ const sc=Math.min(W,H)*0.78,T=q=>[W/2+q.x*sc,H*0.62+q.y*sc];
+ const faces=[];const hx=(F.b-F.a)/n,hy=(F.d-F.c)/n,o=p=='c'?0.5:p=='ii'?0:1;
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x0=F.a+i*hx,x1=x0+hx,y0=F.c+j*hy,y1=y0+hy,h=F.f(F.a+(i+o)*hx,F.c+(j+o)*hy);
+  const quad=(pts,col)=>{const q=pts.map(t=>P(...t,F,zmax));faces.push({q,d:q.reduce((s,t)=>s+t.d,0)/q.length,col})};
+  quad([[x0,y0,h],[x1,y0,h],[x1,y1,h],[x0,y1,h]],'#2b6a7a');
+  quad([[x0,y0,0],[x1,y0,0],[x1,y0,h],[x0,y0,h]],'#7fa8b2');quad([[x1,y0,0],[x1,y1,0],[x1,y1,h],[x1,y0,h]],'#9dbcc4');
+  quad([[x1,y1,0],[x0,y1,0],[x0,y1,h],[x1,y1,h]],'#7fa8b2');quad([[x0,y1,0],[x0,y0,0],[x0,y0,h],[x0,y1,h]],'#9dbcc4')}
+ // base y ejes
+ const base=[[F.a,F.c,0],[F.b,F.c,0],[F.b,F.d,0],[F.a,F.d,0]].map(t=>T(P(...t,F,zmax)));g.fillStyle='#eef4f5';g.beginPath();base.forEach((t,k)=>k?g.lineTo(...t):g.moveTo(...t));g.closePath();g.fill();
+ faces.sort((A,B)=>A.d-B.d);faces.forEach(f=>{g.beginPath();f.q.forEach((t,k)=>{const s=T(t);k?g.lineTo(...s):g.moveTo(...s)});g.closePath();g.fillStyle=f.col;g.globalAlpha=0.92;g.fill();g.globalAlpha=1;g.strokeStyle='#0f4c5c';g.lineWidth=0.7;g.stroke()});
+ if($('showS').checked){g.strokeStyle='#e09f3e';g.lineWidth=1.2;const m=14;
+  for(let i=0;i<=m;i++){g.beginPath();for(let j=0;j<=m;j++){const x=F.a+i*(F.b-F.a)/m,y=F.c+j*(F.d-F.c)/m,s=T(P(x,y,F.f(x,y),F,zmax));j?g.lineTo(...s):g.moveTo(...s)}g.stroke();
+   g.beginPath();for(let j=0;j<=m;j++){const y=F.c+i*(F.d-F.c)/m,x=F.a+j*(F.b-F.a)/m,s=T(P(x,y,F.f(x,y),F,zmax));j?g.lineTo(...s):g.moveTo(...s)}g.stroke()}}
+ g.fillStyle='#10191c';g.font='16px Source Sans 3, sans-serif';const lx=T(P(F.b,F.c,0,F,zmax)),ly=T(P(F.b,F.d,0,F,zmax));g.fillText('x',lx[0]+8,lx[1]+4);g.fillText('y',ly[0]+8,ly[1]+4)}
+let drag=null;const c3=$('c3');
+c3.onpointerdown=e=>{drag=[e.clientX,e.clientY];c3.setPointerCapture(e.pointerId)};c3.onpointerup=()=>drag=null;
+c3.onpointermove=e=>{if(!drag)return;rotA+=(e.clientX-drag[0])*0.01;rotE=Math.max(-0.2,Math.min(1.5,rotE+(e.clientY-drag[1])*0.01));drag=[e.clientX,e.clientY];draw3()};
+$('v0').onclick=()=>{rotA=-0.75;rotE=0.5;draw3()};$('v1').onclick=()=>{rotA=0;rotE=1.5;draw3()};$('v2').onclick=()=>{rotA=0;rotE=0.05;draw3()};
+
+// ---------- Pestaña 2: regiones ----------
+const REG=[
+ {nom:'Entre \\(y=x^2\\) e \\(y=2x\\)',xr:[0,2],yr:[0,4],
+  I:[{a:0,b:2,lo:x=>x*x,hi:x=>2*x,loT:'x^2',hiT:'2x'}],II:[{a:0,b:4,lo:y=>y/2,hi:y=>Math.sqrt(y),loT:'\\tfrac{y}{2}',hiT:'\\sqrt{y}'}],area:'\\tfrac43',note:'Ejemplo 3 del apunte.'},
+ {nom:'Triángulo \\((0,0),(2,4),(6,0)\\)',xr:[0,6],yr:[0,4],
+  I:[{a:0,b:2,lo:x=>0,hi:x=>2*x,loT:'0',hiT:'2x'},{a:2,b:6,lo:x=>0,hi:x=>6-x,loT:'0',hiT:'6-x'}],II:[{a:0,b:4,lo:y=>y/2,hi:y=>6-y,loT:'\\tfrac{y}{2}',hiT:'6-y'}],area:'12',note:'Como tipo I, el «techo» cambia en x = 2: hay que dividir en dos integrales.'},
+ {nom:'Bajo \\(y=x^2\\), \\(0\\le x\\le1\\)',xr:[0,1],yr:[0,1],
+  I:[{a:0,b:1,lo:x=>0,hi:x=>x*x,loT:'0',hiT:'x^2'}],II:[{a:0,b:1,lo:y=>Math.sqrt(y),hi:y=>1,loT:'\\sqrt{y}',hiT:'1'}],area:'\\tfrac13',note:'La región de la lente docente: ¡los límites de adentro no son constantes!'},
+ {nom:'Parcela junto al canal',xr:[0,100],yr:[0,25],
+  I:[{a:0,b:100,lo:x=>0,hi:x=>0.01*x*(100-x),loT:'0',hiT:'0{,}01x(100-x)'}],II:[{a:0,b:25,lo:y=>50-Math.sqrt(2500-100*y),hi:y=>50+Math.sqrt(2500-100*y),loT:'50-\\sqrt{2500-100y}',hiT:'50+\\sqrt{2500-100y}'}],area:'\\tfrac{5000}{3}\\approx1666{,}67',note:'Como tipo II hay que despejar x de la parábola: tipo I es mucho más cómodo.'}];
+let ri=0,tipo='I';
+REG.forEach((R,i)=>{const b=document.createElement('button');b.className='btn'+(i?'':' on');b.innerHTML=R.nom;
+ b.onclick=()=>{ri=i;document.querySelectorAll('#rBtns .btn').forEach(x=>x.classList.toggle('on',x===b));upd2(true)};$('rBtns').appendChild(b)});
+$('tI').onclick=()=>{tipo='I';$('tI').classList.add('on');$('tII').classList.remove('on');upd2(true)};
+$('tII').onclick=()=>{tipo='II';$('tII').classList.add('on');$('tI').classList.remove('on');upd2(true)};
+function pieceAt(R,t){const L=R[tipo];return L.find(p=>t>=p.a-1e-9&&t<=p.b+1e-9)||L[L.length-1]}
+function rangeT(R){const L=R[tipo];return [L[0].a,L[L.length-1].b]}
+function curT(){const R=REG[ri],[a,b]=rangeT(R);return a+(b-a)*(+$('pS').value)/1000}
+function upd2(full){const R=REG[ri],t=curT(),pc=pieceAt(R,t),v=tipo=='I'?'x':'y',w=tipo=='I'?'y':'x';
+ $('sLab').innerHTML='\\('+v+'=\\)';$('pV').textContent=fmt(t,2);
+ $('lim').innerHTML=`Para \\(${v}=${fmt(t,2)}\\), la franja va de \\(${w}=${pc.loT}\\) hasta \\(${w}=${pc.hiT}\\): de <span class="num">${fmt(pc.lo(t),3)}</span> a <span class="num">${fmt(pc.hi(t),3)}</span>.`;
+ if(full){const L=R[tipo],dd=tipo=='I'?'\\,dy\\,dx':'\\,dx\\,dy';
+  $('iter').innerHTML='\\(\\text{Área}='+L.map(p=>`\\displaystyle\\int_{${fmtT(p.a)}}^{${fmtT(p.b)}}\\!\\int_{${p.loT}}^{${p.hiT}}${dd}`).join('+')+'\\)';
+  $('areaBox').innerHTML=`Área de la región: \\(${R.area}\\). Ambos órdenes dan lo mismo.`;$('rNote').textContent=R.note;
+  typeset($('iter'));typeset($('areaBox'));typeset($('sLab'))}
+ if(!window._t2||full)typeset($('lim'));draw2()}
+const fmtT=v=>Number.isInteger(v)?String(v):fmt(v,2);
+$('pS').oninput=()=>{const R=REG[ri],t=curT(),pc=pieceAt(R,t),w=tipo=='I'?'y':'x';$('pV').textContent=fmt(t,2);
+ $('lim').innerHTML=`Franja: de ${w} = ${fmt(pc.lo(t),3)} a ${w} = ${fmt(pc.hi(t),3)}`;draw2()};
+$('pS').onchange=()=>upd2(false);
+function draw2(){const cv=$('c2'),g=cv.getContext('2d'),W=cv.width,H=cv.height,R=REG[ri];g.clearRect(0,0,W,H);
+ const m=60,[x0,x1]=R.xr,[y0,y1]=R.yr,sx=(W-2*m)/(x1-x0),sy=(H-2*m)/(y1-y0),X=x=>m+(x-x0)*sx,Y=y=>H-m-(y-y0)*sy;
+ // región (desde la descripción tipo I)
+ g.fillStyle='#e6f0f2';g.strokeStyle='#0f4c5c';g.lineWidth=2;R.I.forEach(p=>{g.beginPath();const N=80;
+  for(let k=0;k<=N;k++){const x=p.a+(p.b-p.a)*k/N;k?g.lineTo(X(x),Y(p.lo(x))):g.moveTo(X(x),Y(p.lo(x)))}
+  for(let k=N;k>=0;k--){const x=p.a+(p.b-p.a)*k/N;g.lineTo(X(x),Y(p.hi(x)))}g.closePath();g.fill();
+  [p.lo,p.hi].forEach(c=>{g.beginPath();for(let k=0;k<=N;k++){const x=p.a+(p.b-p.a)*k/N;k?g.lineTo(X(x),Y(c(x))):g.moveTo(X(x),Y(c(x)))}g.stroke()})});
+ {const L=R.I,f=L[0],l=L[L.length-1];g.beginPath();g.moveTo(X(f.a),Y(f.lo(f.a)));g.lineTo(X(f.a),Y(f.hi(f.a)));g.moveTo(X(l.b),Y(l.lo(l.b)));g.lineTo(X(l.b),Y(l.hi(l.b)));g.stroke()}
+ // ejes
+ g.strokeStyle='#10191c';g.lineWidth=1;g.beginPath();g.moveTo(X(x0),Y(y0));g.lineTo(X(x1)+20,Y(y0));g.moveTo(X(x0),Y(y0));g.lineTo(X(x0),Y(y1)-20);g.stroke();
+ g.fillStyle='#10191c';g.font='15px Source Sans 3, sans-serif';g.fillText('x',X(x1)+24,Y(y0)+5);g.fillText('y',X(x0)-4,Y(y1)-26);
+ [x0,x1].forEach(v=>g.fillText(fmtT(v),X(v)-6,Y(y0)+20));[y1].forEach(v=>g.fillText(fmtT(v),X(x0)-34,Y(v)+5));
+ // franja
+ const t=curT(),pc=pieceAt(R,t);g.strokeStyle='#e09f3e';g.lineWidth=7;g.globalAlpha=0.85;g.beginPath();
+ if(tipo=='I'){g.moveTo(X(t),Y(pc.lo(t)));g.lineTo(X(t),Y(pc.hi(t)))}else{g.moveTo(X(pc.lo(t)),Y(t));g.lineTo(X(pc.hi(t)),Y(t))}g.stroke();g.globalAlpha=1;
+ g.fillStyle='#8f5a0a';[[pc.lo(t)],[pc.hi(t)]].forEach(([u])=>{const P2=tipo=='I'?[X(t),Y(u)]:[X(u),Y(t)];g.beginPath();g.arc(...P2,5,0,7);g.fill()})}
+
+// ---------- Pestaña 3: ponte a prueba ----------
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=A=>A[rnd(0,A.length-1)];
+const shuffle=A=>{for(let i=A.length-1;i>0;i--){const j=rnd(0,i);[A[i],A[j]]=[A[j],A[i]]}return A};
+function frac(p,q){const G=(a,b)=>b?G(b,a%b):Math.abs(a);const s=G(p,q)||1;p/=s;q/=s;if(q<0){p=-p;q=-q}return q==1?String(p):`\\tfrac{${p}}{${q}}`}
+function genA(){const m=rnd(0,2),n=rnd(0,2),k=rnd(1,3),a=rnd(0,1),b=a+rnd(1,2),c=rnd(0,1),d=c+rnd(1,2);
+ const P=(e,lo,hi)=>[hi**(e+1)-lo**(e+1),e+1];const [p1,q1]=P(m,a,b),[p2,q2]=P(n,c,d);const val=k*p1*p2/(q1*q2);
+ const term=(v,e)=>e==0?'':e==1?v:`${v}^{${e}}`;let f=(k==1?'':k)+term('x',m)+term('y',n);if(f=='')f='1';
+ return {kind:'num',tex:`\\displaystyle\\int_{${a}}^{${b}}\\!\\int_{${c}}^{${d}}${f}\\,dy\\,dx`,val,ansT:frac(k*p1*p2,q1*q2)}}
+function genB(){const a=rnd(1,3),A2=a*a,wantI=Math.random()<0.5;
+ const cI=`\\displaystyle\\int_0^{${a}}\\!\\int_{x^2}^{${a==1?'':a}x}f\\,dy\\,dx`,cII=`\\displaystyle\\int_0^{${A2}}\\!\\int_{y${a==1?'':'/'+a}}^{\\sqrt{y}}f\\,dx\\,dy`;
+ const wrong=[`\\displaystyle\\int_0^{${a}}\\!\\int_{${a==1?'':a}x}^{x^2}f\\,dy\\,dx`,`\\displaystyle\\int_0^{${a}}\\!\\int_{0}^{${A2}}f\\,dy\\,dx`,
+  `\\displaystyle\\int_0^{${a}}\\!\\int_{x^2}^{${a==1?'':a}x}f\\,dx\\,dy`,`\\displaystyle\\int_0^{${A2}}\\!\\int_{\\sqrt{y}}^{y${a==1?'':'/'+a}}f\\,dx\\,dy`,`\\displaystyle\\int_{x^2}^{${a==1?'':a}x}\\!\\int_0^{${a}}f\\,dx\\,dy`];
+ const ans=wantI?cI:cII;const opts=shuffle([ans,...shuffle(wrong).slice(0,3)]);
+ return {kind:'opt',tex:`Sea \\(D\\) la región entre \\(y=x^2\\) e \\(y=${a==1?'':a}x\\). ¿Qué integral iterada describe \\(D\\) como región <b>tipo ${wantI?'I':'II'}</b>?`,opts,ans}}
+let qs=[],nOk=0,nTot=0;
+function newQ(){qs=[genA(),genA(),genB(),genB(),genA()];const Q=$('quiz');Q.innerHTML='';
+ qs.forEach((q,i)=>{const d=document.createElement('div');d.className='q';d.id='q'+i;
+  if(q.kind=='num')d.innerHTML=`<b>${i+1}.</b> Calcula \\(${q.tex}\\). <input type="text" id="in${i}"> <button class="btn" onclick="check(${i})">Revisar</button> <button class="btn acc" onclick="show(${i})">Ver respuesta</button> <span id="fb${i}"></span>`;
+  else d.innerHTML=`<b>${i+1}.</b> ${q.tex}`+q.opts.map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}"> \\(${o}\\)</label>`).join('')+`<button class="btn" onclick="check(${i})">Revisar</button> <button class="btn acc" onclick="show(${i})">Ver respuesta</button> <span id="fb${i}"></span>`;
+  Q.appendChild(d)});typeset(Q)}
+function parseNum(s){s=s.trim().replace(',','.');if(s.includes('/')){const [a,b]=s.split('/').map(Number);return a/b}return Number(s)}
+function check(i){const q=qs[i],fb=$('fb'+i);let ok;
+ if(q.kind=='num'){const v=parseNum($('in'+i).value);ok=isFinite(v)&&Math.abs(v-q.val)<=1e-3*Math.max(1,Math.abs(q.val))}
+ else{const s=document.querySelector(`input[name="q${i}"]:checked`);ok=s&&q.opts[+s.value]===q.ans}
+ if(q.st!=='ok'){nTot++;if(ok)nOk++}q.st=ok?'ok':'no';$('q'+i).className='q '+q.st;
+ fb.innerHTML=ok?'<b style="color:#2f6b3a">¡Correcto!</b>':'<b style="color:#9e2a2b">Revisa: dibuja la región o separa la integral.</b>';$('score').textContent=`Correctas: ${nOk} de ${nTot}`}
+function show(i){const q=qs[i],fb=$('fb'+i);fb.innerHTML=q.kind=='num'?`Respuesta: \\(${q.ansT}\\approx${fmt(q.val,3)}\\)`:`Respuesta: \\(${q.ans}\\)`;typeset(fb)}
+$('newQ').onclick=newQ;
+
+function boot(){upd1(true);upd2(true);newQ()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+window.addEventListener('load',()=>{if(window.MathJax&&MathJax.startup)MathJax.startup.promise.then(()=>{typeset(document.body)})});
+</script>
+</body>
+</html>
