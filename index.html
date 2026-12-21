@@ -251,7 +251,7 @@
   "unidades": [
     {
       "n": 1,
-      "titulo": "Vectores y superficies",
+      "titulo": "Superficies y vectores",
       "sesiones": [
         {
           "n": "S1",
@@ -976,7 +976,7 @@ function pasa(d,ctx){
   return (d.titulo+' '+d.tipo+' '+(ctx||'')).toLowerCase().includes(texto);
 }
 
-const CORTO={1:'Vectores y superficies',2:'FVV',3:'Integrales múltiples'};
+const CORTO={1:'Superficies y vectores',2:'FVV',3:'Integrales múltiples'};
 let usel=(()=>{try{const v=localStorage.getItem(C.codigo+'-unidad');return v===null?undefined:(v==='0'?0:+v)}catch(e){return undefined}})();
 function elegir(n){usel=(usel===n)?0:n;try{localStorage.setItem(C.codigo+'-unidad',String(usel))}catch(e){}render();
   if(usel){const el=document.getElementById('units');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}}
