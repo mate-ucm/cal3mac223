@@ -187,6 +187,13 @@
       "grupo": "Ejercicios resueltos de pruebas anteriores"
     },
     {
+      "tipo": "guia",
+      "titulo": "Recopilación de ejercicios resueltos de pruebas, talleres y de práctica",
+      "archivo": "U1/MAC223_U1_ejercicios_resueltos_pruebas_y_talleres.pdf",
+      "sec": "u1",
+      "grupo": "Ejercicios resueltos de pruebas y talleres"
+    },
+    {
       "tipo": "formulario",
       "titulo": "Formulario de la Unidad 2",
       "archivo": "U2/MAC223_U2_formulario.pdf",
@@ -244,7 +251,7 @@
   "unidades": [
     {
       "n": 1,
-      "titulo": "Superficies y vectores",
+      "titulo": "Vectores y superficies",
       "sesiones": [
         {
           "n": "S1",
@@ -955,8 +962,8 @@ function matHTML(u){
   const k='u'+u.n, ctx='materiales unidad '+u.n+' '+u.titulo;
   const g=visibles(D.general).filter(d=>d.sec===k && pasa(d,ctx+' '+(d.grupo||'')));
   if(!g.length) return '';
-  const ORD=['Plan clase a clase','Proyecto «Mi función»','Ejercicios resueltos de pruebas anteriores','Formulario de la unidad','Guía de ejercicios','Bibliografía','Investigación sobre enseñanza y aprendizaje','El rincón del ingenio'];
-  const COLDE={'Plan clase a clase':0,'Proyecto «Mi función»':0,'Ejercicios resueltos de pruebas anteriores':1,'Formulario de la unidad':1,'Guía de ejercicios':1,'Bibliografía':1,'Investigación sobre enseñanza y aprendizaje':2,'El rincón del ingenio':2};
+  const ORD=['Plan clase a clase','Proyecto «Mi función»','Ejercicios resueltos de pruebas anteriores','Ejercicios resueltos de pruebas y talleres','Formulario de la unidad','Guía de ejercicios','Bibliografía','Investigación sobre enseñanza y aprendizaje','El rincón del ingenio'];
+  const COLDE={'Plan clase a clase':0,'Proyecto «Mi función»':0,'Ejercicios resueltos de pruebas anteriores':1,'Ejercicios resueltos de pruebas y talleres':1,'Formulario de la unidad':1,'Guía de ejercicios':1,'Bibliografía':1,'Investigación sobre enseñanza y aprendizaje':2,'El rincón del ingenio':2};
   const grupos=[...ORD.filter(o=>g.some(d=>d.grupo===o)),...[...new Set(g.map(d=>d.grupo||''))].filter(x=>!ORD.includes(x))];
   const cols=[[],[],[]];
   grupos.forEach(gr=>{ const c=(gr in COLDE)?COLDE[gr]:[0,1,2].sort((a,b)=>cols[a].length-cols[b].length)[0]; cols[c].push(gr); });
