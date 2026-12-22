@@ -53,7 +53,7 @@ MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{s
 <main class="step on" id="s0">
 <div>
  <div class="card"><h2>La misma región, dos órdenes</h2>
-  <p>Elige una región del apunte. Mueve la franja y observa dónde <b>entra</b> y dónde <b>sale</b>.</p>
+  <p>Cada botón es una región del apunte de la <b>Sesión 24</b>; el botón indica el momento en que aparece. Con el deslizador, mueve la franja: el punto <b>«entra»</b> marca el límite inferior de la integral de adentro y el punto <b>«sale»</b>, el límite superior.</p>
   <div class="btns" id="rBtns"></div>
   <div class="btns"><button class="btn on" id="tI">Franja vertical: orden \(dy\,dx\)</button><button class="btn" id="tII">Franja horizontal: orden \(dx\,dy\)</button></div>
   <div class="slider"><span id="sLab">\(x=\)</span><input type="range" id="pS" min="0" max="1000" value="400"><span class="num" id="pV"></span></div>
@@ -74,7 +74,7 @@ MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{s
 <main class="step" id="s1">
 <div>
  <div class="card"><h2>Rebanar un sólido</h2>
-  <p>Elige un sólido. Una rebanada es el corte del sólido con un plano \(x=t\) o \(y=t\). Su área \(A(t)\) es la integral de adentro; el volumen es la integral de \(A(t)\).</p>
+  <p>Cada botón es un sólido del apunte de la <b>Sesión 24</b>, con el momento en que aparece. Una rebanada es el corte del sólido con un plano \(x=t\) o \(y=t\). Su área \(A(t)\) es la integral de adentro; el volumen es la integral de \(A(t)\).</p>
   <div class="btns" id="sBtns"></div>
   <div class="btns"><button class="btn on" id="dX">Rebanar con planos \(x=t\)</button><button class="btn" id="dY">Rebanar con planos \(y=t\)</button><button class="btn" id="dN">Sin rebanada</button></div>
   <div class="slider"><span id="tLab">\(t=\)</span><input type="range" id="tS" min="0" max="1000" value="500"><span class="num" id="tV"></span></div>
@@ -114,17 +114,17 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
 
 // ---------- Pestaña 1: regiones ----------
 const REG=[
- {nom:'Explora: \\(e^{y^2}\\)',xr:[0,1],yr:[0,1],f:(x,y)=>Math.exp(y*y),fT:'e^{y^2}',
+ {nom:'M4 ciclo 2 · Explora y conjetura: \\(e^{y^2}\\)',xr:[0,1],yr:[0,1],f:(x,y)=>Math.exp(y*y),fT:'e^{y^2}',
   I:[{a:0,b:1,lo:x=>x,hi:x=>1,loT:'x',hiT:'1'}],II:[{a:0,b:1,lo:y=>0,hi:y=>y,loT:'0',hiT:'y'}],
   exT:'\\tfrac{e-1}{2}',note:'En el orden \\(dy\\,dx\\) la integral de adentro, \\(\\int e^{y^2}dy\\), no tiene primitiva elemental. En el orden \\(dx\\,dy\\) es inmediata: el computador da el mismo número en los dos órdenes.'},
- {nom:'Ejemplo 3: \\(x^3\\,\\mathrm{sen}(y^3)\\)',xr:[0,1],yr:[0,1],f:(x,y)=>x**3*Math.sin(y**3),fT:'x^3\\,\\mathrm{sen}(y^3)',
+ {nom:'M4 ciclo 2 · Ejemplo 3: \\(x^3\\,\\mathrm{sen}(y^3)\\)',xr:[0,1],yr:[0,1],f:(x,y)=>x**3*Math.sin(y**3),fT:'x^3\\,\\mathrm{sen}(y^3)',
   I:[{a:0,b:1,lo:x=>x*x,hi:x=>1,loT:'x^2',hiT:'1'}],II:[{a:0,b:1,lo:y=>0,hi:y=>Math.sqrt(y),loT:'0',hiT:'\\sqrt{y}'}],
   exT:'\\tfrac{1-\\cos1}{12}',note:'La franja horizontal entra en el eje \\(Y\\) y sale en la parábola: \\(x=\\sqrt{y}\\). Así aparece el factor \\(y^2\\) que necesita la sustitución \\(u=y^3\\).'},
- {nom:'Tu turno: hay que dividir',xr:[0,2],yr:[0,1],f:(x,y)=>1,fT:'1',
+ {nom:'M4 ciclo 2 · Tu turno: hay que dividir',xr:[0,2],yr:[0,1],f:(x,y)=>1,fT:'1',
   I:[{a:0,b:1,lo:x=>0,hi:x=>Math.sqrt(x),loT:'0',hiT:'\\sqrt{x}'},{a:1,b:2,lo:x=>0,hi:x=>2-x,loT:'0',hiT:'2-x'}],
   II:[{a:0,b:1,lo:y=>y*y,hi:y=>2-y,loT:'y^2',hiT:'2-y'}],
   exT:'\\tfrac76',note:'Con franjas horizontales basta una integral. Con franjas verticales, la curva de salida cambia en \\(x=1\\): de la parábola a la recta. Por eso hay que dividir.'},
- {nom:'Ejercicio 1 del M5: \\(e^{x^4}\\)',xr:[0,2],yr:[0,8],f:(x,y)=>Math.exp(x**4),fT:'e^{x^4}',
+ {nom:'M5 · Ejercicio 1: \\(e^{x^4}\\)',xr:[0,2],yr:[0,8],f:(x,y)=>Math.exp(x**4),fT:'e^{x^4}',
   I:[{a:0,b:2,lo:x=>0,hi:x=>x**3,loT:'0',hiT:'x^3'}],II:[{a:0,b:8,lo:y=>Math.cbrt(y),hi:y=>2,loT:'\\sqrt[3]{y}',hiT:'2'}],
   exT:'\\tfrac{e^{16}-1}{4}',note:'El enunciado viene en el orden \\(dx\\,dy\\), imposible de calcular a mano. En el orden \\(dy\\,dx\\) la de adentro da \\(x^3e^{x^4}\\).'}];
 let ri=0,tipo='I';
@@ -186,15 +186,15 @@ function draw2(){const cv=$('c2'),g=cv.getContext('2d'),W=cv.width,H=cv.height,R
 
 // ---------- Pestaña 2: sólidos ----------
 const SOL=[
- {nom:'Túnel (ejemplo 2)',a:-1,b:1,lo:x=>0,hi:x=>3,f:(x,y)=>2-x*x,g:(x,y)=>x*x,V:8,VT:'8',
+ {nom:'M4 ciclo 1 · Ejemplo 2: túnel',a:-1,b:1,lo:x=>0,hi:x=>3,f:(x,y)=>2-x*x,g:(x,y)=>x*x,V:8,VT:'8',
   desc:'Techo \\(z=2-x^2\\), piso \\(z=x^2\\), \\(0\\le y\\le3\\).'},
- {nom:'Tetraedro (ejemplo 1)',a:0,b:2,lo:x=>0,hi:x=>3*(1-x/2),f:(x,y)=>Math.max(0,2*(1-x/2-y/3)),g:(x,y)=>0,V:2,VT:'\\tfrac{abc}{6}=\\tfrac{2\\cdot3\\cdot2}{6}=2',
+ {nom:'M4 ciclo 1 · Ejemplo 1: tetraedro',a:0,b:2,lo:x=>0,hi:x=>3*(1-x/2),f:(x,y)=>Math.max(0,2*(1-x/2-y/3)),g:(x,y)=>0,V:2,VT:'\\tfrac{abc}{6}=\\tfrac{2\\cdot3\\cdot2}{6}=2',
   desc:'Bajo el plano \\(\\tfrac x2+\\tfrac y3+\\tfrac z2=1\\) en el primer octante (\\(a=2,\\ b=3,\\ c=2\\)).'},
- {nom:'La carpa (M3)',a:-2,b:2,lo:x=>-3,hi:x=>3,f:(x,y)=>3-x*x/4-y*y/9,g:(x,y)=>0,V:56,VT:'56',
+ {nom:'M3 · Problema introductorio: la carpa',a:-2,b:2,lo:x=>-3,hi:x=>3,f:(x,y)=>3-x*x/4-y*y/9,g:(x,y)=>0,V:56,VT:'56',
   desc:'Techo \\(z=3-\\tfrac{x^2}{4}-\\tfrac{y^2}{9}\\) sobre \\([-2,2]\\times[-3,3]\\).'},
- {nom:'Dos tubos (primer octante)',a:0,b:1,lo:x=>0,hi:x=>1,f:(x,y)=>Math.sqrt(Math.max(0,1-Math.max(x,y)**2)),g:(x,y)=>0,V:2/3,VT:'\\tfrac23\\ (\\text{el total es }8\\cdot\\tfrac23=\\tfrac{16}{3})',
+ {nom:'M4 ciclo 1 · Tu turno: dos tubos',a:0,b:1,lo:x=>0,hi:x=>1,f:(x,y)=>Math.sqrt(Math.max(0,1-Math.max(x,y)**2)),g:(x,y)=>0,V:2/3,VT:'\\tfrac23\\ (\\text{el total es }8\\cdot\\tfrac23=\\tfrac{16}{3})',
   desc:'Techo \\(z=\\sqrt{1-\\max(x,y)^2}\\): el más bajo de los dos tubos.'},
- {nom:'Entre planos (M5, ej. 2)',a:0,b:1,lo:x=>0,hi:x=>2*x,f:(x,y)=>2*x+y+1,g:(x,y)=>x,V:7/3,VT:'\\tfrac73',
+ {nom:'M5 · Ejercicio 2: entre planos',a:0,b:1,lo:x=>0,hi:x=>2*x,f:(x,y)=>2*x+y+1,g:(x,y)=>x,V:7/3,VT:'\\tfrac73',
   desc:'Techo \\(z=2x+y+1\\), piso \\(z=x\\), sobre el triángulo \\((0,0),(1,0),(1,2)\\).'}];
 let si=0,dir='x',rotA=-0.8,rotE=0.5,zoom=1;
 SOL.forEach((S,i)=>{const b=document.createElement('button');b.className='btn'+(i?'':' on');b.textContent=S.nom;
