@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fubini y cambio del orden · MAC223</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--p:#0f4c5c;--pl:#e6f0f2;--a:#e09f3e;--ao:#8f5a0a;--al:#fdf4e3;--ok:#2f6b3a;--okl:#e3f1e5;--er:#9e2a2b;--erl:#fbeaea;--ink:#10191c;--mute:#4a5568;--line:#c9d6d9;--bg:#f6f9fa}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Source Sans 3',system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:18px;line-height:1.45}
+header{background:linear-gradient(120deg,var(--p),#0a333e);color:#fff;padding:18px 28px}
+header .k{color:var(--a);font-size:14px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+header h1{margin:4px 0 2px;font-size:30px}header p{margin:0;opacity:.85}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px 28px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{font:600 16px 'Source Sans 3',sans-serif;border:2px solid var(--p);background:#fff;color:var(--p);padding:7px 14px;border-radius:999px;cursor:pointer}
+nav button.on{background:var(--p);color:#fff}
+nav button .n{display:inline-block;background:var(--a);color:#0a333e;border-radius:50%;width:22px;height:22px;line-height:22px;text-align:center;font-size:13px;margin-right:6px}
+main{display:grid;grid-template-columns:minmax(340px,1fr) minmax(360px,1.1fr);gap:20px;padding:20px 28px;max-width:1400px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.step{display:none}.step.on{display:grid}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+.card h2{margin:0 0 8px;color:var(--p);font-size:22px}.card h3{margin:12px 0 6px;color:var(--p);font-size:18px}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.btn{font:600 15px 'Source Sans 3',sans-serif;border:1px solid var(--p);background:var(--pl);color:var(--p);padding:5px 12px;border-radius:8px;cursor:pointer}
+.btn:hover,.btn.on{background:var(--p);color:#fff}
+.btn.acc{border-color:var(--ao);background:var(--al);color:var(--ao)}.btn.acc:hover{background:var(--ao);color:#fff}
+.calc{font-size:17px;background:var(--bg);border-radius:8px;padding:10px 12px;margin:6px 0;line-height:1.75;overflow-x:auto}
+.box{border-left:5px solid var(--p);background:var(--pl);padding:10px 14px;border-radius:8px;margin:10px 0}
+.box.o{border-color:var(--ao);background:var(--al)}.box.g{border-color:var(--ok);background:var(--okl)}.box.r{border-color:var(--er);background:var(--erl)}
+.slider{display:flex;align-items:center;gap:10px;margin:8px 0}.slider input{flex:1}
+.num{font-family:'JetBrains Mono',monospace;font-weight:500}
+canvas{width:100%;background:#fff;border:1px solid var(--line);border-radius:10px;touch-action:none;display:block}
+select{font:600 15px 'Source Sans 3',sans-serif;padding:4px 8px;border-radius:8px;border:1px solid var(--p);color:var(--p)}
+table.t{border-collapse:collapse;width:100%;font-size:16px}table.t td,table.t th{border:1px solid var(--line);padding:4px 8px;text-align:right}table.t th{background:var(--pl);color:var(--p)}
+.q{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0;background:#fff}
+.q.ok{border-color:var(--ok);background:var(--okl)}.q.no{border-color:var(--er);background:var(--erl)}
+.q input[type=text]{font:500 16px 'JetBrains Mono',monospace;width:140px;padding:4px 6px;border:1px solid var(--line);border-radius:6px}
+.q label{display:block;margin:4px 0;cursor:pointer}
+.small{font-size:15px;color:var(--mute)}
+</style>
+<script>
+MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre']},chtml:{scale:1.0}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" id="MathJax-script" async></script>
+</head>
+<body>
+<header><div class="k">MAC223 · Unidad 3 · Sesión 24</div><h1>Fubini y cambio del orden de integración</h1>
+<p>Describe una región en los dos órdenes, rebana sólidos en dos direcciones y ponte a prueba.</p></header>
+<nav id="tabs"><button class="on" data-t="0"><span class="n">1</span>Cambiar el orden</button><button data-t="1"><span class="n">2</span>Volúmenes por rebanadas</button><button data-t="2"><span class="n">3</span>Ponte a prueba</button></nav>
+
+<!-- ===== PESTAÑA 1 ===== -->
+<main class="step on" id="s0">
+<div>
+ <div class="card"><h2>La misma región, dos órdenes</h2>
+  <p>Elige una región del apunte. Mueve la franja y observa dónde <b>entra</b> y dónde <b>sale</b>.</p>
+  <div class="btns" id="rBtns"></div>
+  <div class="btns"><button class="btn on" id="tI">Franja vertical: orden \(dy\,dx\)</button><button class="btn" id="tII">Franja horizontal: orden \(dx\,dy\)</button></div>
+  <div class="slider"><span id="sLab">\(x=\)</span><input type="range" id="pS" min="0" max="1000" value="400"><span class="num" id="pV"></span></div>
+  <div class="calc" id="lim"></div>
+ </div>
+ <div class="card"><h3>Las dos integrales iteradas</h3>
+  <div class="calc" id="ordI"></div>
+  <div class="calc" id="ordII"></div>
+  <div class="box g" id="valBox"></div>
+ </div>
+ <div class="box o" id="rNote"></div>
+</div>
+<div><div class="card"><canvas id="c2" width="760" height="600"></canvas>
+ <p class="small">Región en petróleo; franja en ámbar; los puntos marcan dónde entra y dónde sale la franja, y las flechas, su dirección. Si la curva de salida cambia, la franja cambia de color: hay que <b>dividir</b> la integral.</p></div></div>
+</main>
+
+<!-- ===== PESTAÑA 2 ===== -->
+<main class="step" id="s1">
+<div>
+ <div class="card"><h2>Rebanar un sólido</h2>
+  <p>Elige un sólido. Una rebanada es el corte del sólido con un plano \(x=t\) o \(y=t\). Su área \(A(t)\) es la integral de adentro; el volumen es la integral de \(A(t)\).</p>
+  <div class="btns" id="sBtns"></div>
+  <div class="btns"><button class="btn on" id="dX">Rebanar con planos \(x=t\)</button><button class="btn" id="dY">Rebanar con planos \(y=t\)</button><button class="btn" id="dN">Sin rebanada</button></div>
+  <div class="slider"><span id="tLab">\(t=\)</span><input type="range" id="tS" min="0" max="1000" value="500"><span class="num" id="tV"></span></div>
+  <div class="calc" id="solBox"></div>
+  <div class="box g" id="volBox"></div>
+ </div>
+ <div class="box o"><b>Para pensar.</b> ¿Por qué las dos formas de rebanar dan el mismo volumen? ¿En cuál de las dos el área \(A(t)\) es más fácil de calcular?</div>
+</div>
+<div><div class="card"><canvas id="c3" width="760" height="600"></canvas>
+ <div class="btns"><button class="btn" id="v0">Vista inicial</button><button class="btn" id="v1">Desde arriba</button><button class="btn" id="v2">De frente</button><button class="btn acc" id="zIn">＋ Acercar</button><button class="btn acc" id="zOut">− Alejar</button></div>
+ <p class="small">Arrastra para girar; usa la rueda del ratón, los botones o dos dedos para acercar o alejar. Techo en petróleo, piso en ámbar claro; la rebanada, en ámbar.</p></div></div>
+</main>
+
+<!-- ===== PESTAÑA 3 ===== -->
+<main class="step" id="s2" style="grid-template-columns:1fr">
+<div class="card"><h2>Ponte a prueba</h2>
+ <p>Ejercicios al azar: cambiar el orden de integración y calcular volúmenes. Escribe decimales con coma o punto, o fracciones como <span class="num">16/3</span>.</p>
+ <div class="btns"><button class="btn acc" id="newQ">Nuevos ejercicios</button><span class="num" id="score" style="align-self:center;margin-left:10px"></span></div>
+ <div id="quiz"></div>
+</div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const fmt=(v,d=4)=>{const s=(Math.round(v*10**d)/10**d).toString();return s.replace('.',',')};
+let mjQ=Promise.resolve();
+const typeset=el=>{if(window.MathJax&&MathJax.typesetPromise){mjQ=mjQ.then(()=>{MathJax.typesetClear&&MathJax.typesetClear([el]);return MathJax.typesetPromise([el])}).catch(()=>{})}};
+const fmtT=v=>Number.isInteger(v)?String(v):fmt(v,2);
+// integración numérica (Simpson compuesto)
+function simp(f,a,b,n=200){if(b<=a)return 0;const h=(b-a)/n;let s=f(a)+f(b);for(let i=1;i<n;i++)s+=(i%2?4:2)*f(a+i*h);return s*h/3}
+
+// ---------- Pestañas ----------
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('#tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+ document.querySelectorAll('.step').forEach((s,i)=>s.classList.toggle('on',i==b.dataset.t));
+ if(b.dataset.t==0)draw2();if(b.dataset.t==1)draw3();});
+
+// ---------- Pestaña 1: regiones ----------
+const REG=[
+ {nom:'Explora: \\(e^{y^2}\\)',xr:[0,1],yr:[0,1],f:(x,y)=>Math.exp(y*y),fT:'e^{y^2}',
+  I:[{a:0,b:1,lo:x=>x,hi:x=>1,loT:'x',hiT:'1'}],II:[{a:0,b:1,lo:y=>0,hi:y=>y,loT:'0',hiT:'y'}],
+  exT:'\\tfrac{e-1}{2}',note:'En el orden \\(dy\\,dx\\) la integral de adentro, \\(\\int e^{y^2}dy\\), no tiene primitiva elemental. En el orden \\(dx\\,dy\\) es inmediata: el computador da el mismo número en los dos órdenes.'},
+ {nom:'Ejemplo 3: \\(x^3\\,\\mathrm{sen}(y^3)\\)',xr:[0,1],yr:[0,1],f:(x,y)=>x**3*Math.sin(y**3),fT:'x^3\\,\\mathrm{sen}(y^3)',
+  I:[{a:0,b:1,lo:x=>x*x,hi:x=>1,loT:'x^2',hiT:'1'}],II:[{a:0,b:1,lo:y=>0,hi:y=>Math.sqrt(y),loT:'0',hiT:'\\sqrt{y}'}],
+  exT:'\\tfrac{1-\\cos1}{12}',note:'La franja horizontal entra en el eje \\(Y\\) y sale en la parábola: \\(x=\\sqrt{y}\\). Así aparece el factor \\(y^2\\) que necesita la sustitución \\(u=y^3\\).'},
+ {nom:'Tu turno: hay que dividir',xr:[0,2],yr:[0,1],f:(x,y)=>1,fT:'1',
+  I:[{a:0,b:1,lo:x=>0,hi:x=>Math.sqrt(x),loT:'0',hiT:'\\sqrt{x}'},{a:1,b:2,lo:x=>0,hi:x=>2-x,loT:'0',hiT:'2-x'}],
+  II:[{a:0,b:1,lo:y=>y*y,hi:y=>2-y,loT:'y^2',hiT:'2-y'}],
+  exT:'\\tfrac76',note:'Con franjas horizontales basta una integral. Con franjas verticales, la curva de salida cambia en \\(x=1\\): de la parábola a la recta. Por eso hay que dividir.'},
+ {nom:'Ejercicio 1 del M5: \\(e^{x^4}\\)',xr:[0,2],yr:[0,8],f:(x,y)=>Math.exp(x**4),fT:'e^{x^4}',
+  I:[{a:0,b:2,lo:x=>0,hi:x=>x**3,loT:'0',hiT:'x^3'}],II:[{a:0,b:8,lo:y=>Math.cbrt(y),hi:y=>2,loT:'\\sqrt[3]{y}',hiT:'2'}],
+  exT:'\\tfrac{e^{16}-1}{4}',note:'El enunciado viene en el orden \\(dx\\,dy\\), imposible de calcular a mano. En el orden \\(dy\\,dx\\) la de adentro da \\(x^3e^{x^4}\\).'}];
+let ri=0,tipo='I';
+REG.forEach((R,i)=>{const b=document.createElement('button');b.className='btn'+(i?'':' on');b.innerHTML=R.nom;
+ b.onclick=()=>{ri=i;document.querySelectorAll('#rBtns .btn').forEach(x=>x.classList.toggle('on',x===b));upd2(true)};$('rBtns').appendChild(b)});
+$('tI').onclick=()=>{tipo='I';$('tI').classList.add('on');$('tII').classList.remove('on');upd2(true)};
+$('tII').onclick=()=>{tipo='II';$('tII').classList.add('on');$('tI').classList.remove('on');upd2(true)};
+function pieceIdx(L,t){for(let k=0;k<L.length;k++)if(t<=L[k].b+1e-9)return k;return L.length-1}
+function rangeT(R){const L=R[tipo];return [L[0].a,L[L.length-1].b]}
+function curT(){const R=REG[ri],[a,b]=rangeT(R);return a+(b-a)*(+$('pS').value)/1000}
+function iterVal(R,t){const L=R[t];let s=0;L.forEach(p=>{s+=simp(u=>simp(w=>t=='I'?R.f(u,w):R.f(w,u),p.lo(u),p.hi(u),300),p.a,p.b,600)});return s}
+const sig=v=>Math.abs(v)>=1000?Math.round(v).toLocaleString('es-CL'):fmt(v,4);
+function iterTex(R,t){const L=R[t],dd=t=='I'?'\\,dy\\,dx':'\\,dx\\,dy';
+ return L.map(p=>`\\displaystyle\\int_{${fmtT(p.a)}}^{${fmtT(p.b)}}\\!\\int_{${p.loT}}^{${p.hiT}}${R.fT}${dd}`).join('+')}
+function limTxt(){const R=REG[ri],t=curT(),L=R[tipo],pc=L[pieceIdx(L,t)],v=tipo=='I'?'x':'y',w=tipo=='I'?'y':'x';
+ return {t,pc,v,w}}
+function upd2(full){const R=REG[ri],{t,pc,v,w}=limTxt();
+ $('pV').textContent=fmt(t,2);
+ if(full)$('sLab').innerHTML='\\('+v+'=\\)';
+ $('lim').innerHTML=`Para \\(${v}=${fmt(t,2)}\\), la franja entra en \\(${w}=${pc.loT}\\) y sale en \\(${w}=${pc.hiT}\\): de <span class="num">${fmt(pc.lo(t),3)}</span> a <span class="num">${fmt(pc.hi(t),3)}</span>.`;
+ if(full){const vI=iterVal(R,'I'),vII=iterVal(R,'II');
+  $('ordI').innerHTML=`<b>Orden \\(dy\\,dx\\)</b> (franjas verticales)${R.I.length>1?' — <b>dividida en '+R.I.length+'</b>':''}:<br>\\(${iterTex(R,'I')}\\)`;
+  $('ordII').innerHTML=`<b>Orden \\(dx\\,dy\\)</b> (franjas horizontales)${R.II.length>1?' — <b>dividida en '+R.II.length+'</b>':''}:<br>\\(${iterTex(R,'II')}\\)`;
+  $('valBox').innerHTML=`Valor numérico en el orden \\(dy\\,dx\\): <span class="num">${sig(vI)}</span><br>Valor numérico en el orden \\(dx\\,dy\\): <span class="num">${sig(vII)}</span><br>Valor exacto: \\(${R.exT}\\). <b>Fubini:</b> los dos órdenes dan lo mismo.`;
+  $('rNote').innerHTML=R.note;
+  [$('ordI'),$('ordII'),$('valBox'),$('rNote'),$('sLab')].forEach(typeset)}
+ typeset($('lim'));draw2()}
+$('pS').oninput=()=>{const {t,pc,w}=limTxt();$('pV').textContent=fmt(t,2);$('lim').innerHTML=`Franja: de ${w} = ${fmt(pc.lo(t),3)} a ${w} = ${fmt(pc.hi(t),3)}`;draw2()};
+$('pS').onchange=()=>upd2(false);
+function draw2(){const cv=$('c2'),g=cv.getContext('2d'),W=cv.width,H=cv.height,R=REG[ri];g.clearRect(0,0,W,H);
+ const m=60,[x0,x1]=R.xr,[y0,y1]=R.yr,s=Math.min((W-2*m)/(x1-x0),(H-2*m)/(y1-y0)),sx=R.yr[1]>4?(W-2*m)/(x1-x0):s,sy=R.yr[1]>4?(H-2*m)/(y1-y0):s;
+ const X=x=>m+(x-x0)*sx,Y=y=>H-m-(y-y0)*sy;
+ g.fillStyle='#e6f0f2';g.strokeStyle='#0f4c5c';g.lineWidth=2.2;
+ R.I.forEach(p=>{const N=90;g.beginPath();
+  for(let k=0;k<=N;k++){const x=p.a+(p.b-p.a)*k/N;k?g.lineTo(X(x),Y(p.lo(x))):g.moveTo(X(x),Y(p.lo(x)))}
+  for(let k=N;k>=0;k--){const x=p.a+(p.b-p.a)*k/N;g.lineTo(X(x),Y(p.hi(x)))}g.closePath();g.fill()});
+ R.I.forEach(p=>{const N=90;[p.lo,p.hi].forEach(c=>{g.beginPath();for(let k=0;k<=N;k++){const x=p.a+(p.b-p.a)*k/N;k?g.lineTo(X(x),Y(c(x))):g.moveTo(X(x),Y(c(x)))}g.stroke()})});
+ {const L=R.I,f=L[0],l=L[L.length-1];g.beginPath();g.moveTo(X(f.a),Y(f.lo(f.a)));g.lineTo(X(f.a),Y(f.hi(f.a)));g.moveTo(X(l.b),Y(l.lo(l.b)));g.lineTo(X(l.b),Y(l.hi(l.b)));g.stroke()}
+ // división
+ const L=R[tipo];if(L.length>1){g.setLineDash([7,6]);g.strokeStyle='#9e2a2b';g.lineWidth=2;L.slice(0,-1).forEach(p=>{g.beginPath();
+  if(tipo=='I'){g.moveTo(X(p.b),Y(y0)-0);g.lineTo(X(p.b),Y(y1))}else{g.moveTo(X(x0),Y(p.b));g.lineTo(X(x1),Y(p.b))}g.stroke()});g.setLineDash([])}
+ // ejes
+ g.strokeStyle='#10191c';g.lineWidth=1;g.beginPath();g.moveTo(X(x0),Y(y0));g.lineTo(X(x1)+24,Y(y0));g.moveTo(X(x0),Y(y0));g.lineTo(X(x0),Y(y1)-24);g.stroke();
+ g.fillStyle='#10191c';g.font="18px 'Source Sans 3', sans-serif";g.fillText('x',X(x1)+28,Y(y0)+6);g.fillText('y',X(x0)-5,Y(y1)-30);
+ [x0,x1].forEach(v=>g.fillText(fmtT(v),X(v)-6,Y(y0)+22));g.fillText(fmtT(y1),X(x0)-30,Y(y1)+6);
+ // franja
+ const {t,pc}=limTxt(),k=pieceIdx(L,t),col=k==0?'#e09f3e':'#9e2a2b';g.strokeStyle=col;g.lineWidth=8;g.globalAlpha=0.85;g.beginPath();
+ if(tipo=='I'){g.moveTo(X(t),Y(pc.lo(t)));g.lineTo(X(t),Y(pc.hi(t)))}else{g.moveTo(X(pc.lo(t)),Y(t));g.lineTo(X(pc.hi(t)),Y(t))}g.stroke();g.globalAlpha=1;
+ g.fillStyle='#8f5a0a';[pc.lo(t),pc.hi(t)].forEach(u=>{const P2=tipo=='I'?[X(t),Y(u)]:[X(u),Y(t)];g.beginPath();g.arc(...P2,6,0,7);g.fill()});
+ // flecha: de «entra» a «sale»
+ {const A=tipo=='I'?[X(t),Y(pc.lo(t))]:[X(pc.lo(t)),Y(t)],B=tipo=='I'?[X(t),Y(pc.hi(t))]:[X(pc.hi(t)),Y(t)];
+  const len=Math.hypot(B[0]-A[0],B[1]-A[1]);if(len>30){const ux=(B[0]-A[0])/len,uy=(B[1]-A[1])/len,an=Math.atan2(uy,ux);
+   const tip=[A[0]+ux*(len-12),A[1]+uy*(len-12)],L=22;
+   g.fillStyle='#10191c';g.beginPath();g.moveTo(...tip);g.lineTo(tip[0]-L*Math.cos(an-0.42),tip[1]-L*Math.sin(an-0.42));g.lineTo(tip[0]-L*Math.cos(an+0.42),tip[1]-L*Math.sin(an+0.42));g.closePath();g.fill();
+   const mid=[A[0]+ux*len*0.5,A[1]+uy*len*0.5];g.beginPath();g.moveTo(mid[0],mid[1]);g.lineTo(mid[0]-L*0.8*Math.cos(an-0.42),mid[1]-L*0.8*Math.sin(an-0.42));g.moveTo(mid[0],mid[1]);g.lineTo(mid[0]-L*0.8*Math.cos(an+0.42),mid[1]-L*0.8*Math.sin(an+0.42));g.strokeStyle='#10191c';g.lineWidth=2.5;g.stroke()}}
+ g.font="bold 16px 'Source Sans 3', sans-serif";g.fillStyle='#8f5a0a';
+ const E=tipo=='I'?[X(t)+10,Y(pc.lo(t))+18]:[X(pc.lo(t))-46,Y(t)-10],S=tipo=='I'?[X(t)+10,Y(pc.hi(t))-10]:[X(pc.hi(t))+10,Y(t)-10];
+ g.fillText('entra',...E);g.fillText('sale',...S)}
+
+// ---------- Pestaña 2: sólidos ----------
+const SOL=[
+ {nom:'Túnel (ejemplo 2)',a:-1,b:1,lo:x=>0,hi:x=>3,f:(x,y)=>2-x*x,g:(x,y)=>x*x,V:8,VT:'8',
+  desc:'Techo \\(z=2-x^2\\), piso \\(z=x^2\\), \\(0\\le y\\le3\\).'},
+ {nom:'Tetraedro (ejemplo 1)',a:0,b:2,lo:x=>0,hi:x=>3*(1-x/2),f:(x,y)=>Math.max(0,2*(1-x/2-y/3)),g:(x,y)=>0,V:2,VT:'\\tfrac{abc}{6}=\\tfrac{2\\cdot3\\cdot2}{6}=2',
+  desc:'Bajo el plano \\(\\tfrac x2+\\tfrac y3+\\tfrac z2=1\\) en el primer octante (\\(a=2,\\ b=3,\\ c=2\\)).'},
+ {nom:'La carpa (M3)',a:-2,b:2,lo:x=>-3,hi:x=>3,f:(x,y)=>3-x*x/4-y*y/9,g:(x,y)=>0,V:56,VT:'56',
+  desc:'Techo \\(z=3-\\tfrac{x^2}{4}-\\tfrac{y^2}{9}\\) sobre \\([-2,2]\\times[-3,3]\\).'},
+ {nom:'Dos tubos (primer octante)',a:0,b:1,lo:x=>0,hi:x=>1,f:(x,y)=>Math.sqrt(Math.max(0,1-Math.max(x,y)**2)),g:(x,y)=>0,V:2/3,VT:'\\tfrac23\\ (\\text{el total es }8\\cdot\\tfrac23=\\tfrac{16}{3})',
+  desc:'Techo \\(z=\\sqrt{1-\\max(x,y)^2}\\): el más bajo de los dos tubos.'},
+ {nom:'Entre planos (M5, ej. 2)',a:0,b:1,lo:x=>0,hi:x=>2*x,f:(x,y)=>2*x+y+1,g:(x,y)=>x,V:7/3,VT:'\\tfrac73',
+  desc:'Techo \\(z=2x+y+1\\), piso \\(z=x\\), sobre el triángulo \\((0,0),(1,0),(1,2)\\).'}];
+let si=0,dir='x',rotA=-0.8,rotE=0.5,zoom=1;
+SOL.forEach((S,i)=>{const b=document.createElement('button');b.className='btn'+(i?'':' on');b.textContent=S.nom;
+ b.onclick=()=>{si=i;document.querySelectorAll('#sBtns .btn').forEach(x=>x.classList.toggle('on',x===b));upd3(true)};$('sBtns').appendChild(b)});
+['dX','dY','dN'].forEach((id,k)=>$(id).onclick=()=>{dir=['x','y','n'][k];['dX','dY','dN'].forEach(j=>$(j).classList.toggle('on',j==id));upd3(true)});
+function yrange(S){let m=Infinity,M=-Infinity;for(let k=0;k<=200;k++){const x=S.a+(S.b-S.a)*k/200;m=Math.min(m,S.lo(x));M=Math.max(M,S.hi(x))}return [m,M]}
+function zrange(S){let m=Infinity,M=-Infinity;for(let i=0;i<=30;i++)for(let j=0;j<=30;j++){const x=S.a+(S.b-S.a)*i/30,y=S.lo(x)+(S.hi(x)-S.lo(x))*j/30;m=Math.min(m,S.g(x,y));M=Math.max(M,S.f(x,y))}return [Math.min(m,0),M]}
+function inReg(S,x,y){return x>=S.a-1e-9&&x<=S.b+1e-9&&y>=S.lo(x)-1e-9&&y<=S.hi(x)+1e-9}
+function Ax(S,t){return simp(y=>S.f(t,y)-S.g(t,y),S.lo(t),S.hi(t),200)}
+function Ay(S,t){// x donde (x,t) está en la región
+ const N=3000;let s=0;const h=(S.b-S.a)/N;for(let k=0;k<N;k++){const x=S.a+(k+0.5)*h;if(t>=S.lo(x)&&t<=S.hi(x))s+=(S.f(x,t)-S.g(x,t))*h}return s}
+function tRange(S){return dir=='y'?yrange(S):[S.a,S.b]}
+function curT3(){const [a,b]=tRange(SOL[si]);return a+(b-a)*(+$('tS').value)/1000}
+function upd3(full){const S=SOL[si],t=curT3();$('tV').textContent=fmt(t,2);
+ if(dir=='n'){$('solBox').innerHTML=S.desc}
+ else{const A=dir=='x'?Ax(S,t):Ay(S,t);
+  $('solBox').innerHTML=`${S.desc}<br>Rebanada con el plano \\(${dir}=${fmt(t,2)}\\): área \\(A(${fmt(t,2)})\\approx\\) <b class="num">${fmt(A,4)}</b>`}
+ if(full){const [ya,yb]=yrange(S),VX=simp(x=>Ax(S,x),S.a,S.b,160),VY=simp(y=>Ay(S,y),ya,yb,160);
+  $('volBox').innerHTML=`Rebanando con planos \\(x=t\\): \\(V=\\int A(x)\\,dx\\approx\\) <span class="num">${fmt(VX,4)}</span><br>Rebanando con planos \\(y=t\\): \\(V=\\int A(y)\\,dy\\approx\\) <span class="num">${fmt(VY,4)}</span><br>Valor exacto: \\(V=${S.VT}\\).`;
+  typeset($('volBox'))}
+ typeset($('solBox'));draw3()}
+$('tS').oninput=()=>{const S=SOL[si],t=curT3();$('tV').textContent=fmt(t,2);if(dir!='n'){const A=dir=='x'?Ax(S,t):Ay(S,t);$('solBox').innerHTML=`Rebanada ${dir} = ${fmt(t,2)}: área ≈ ${fmt(A,4)}`}draw3()};
+$('tS').onchange=()=>upd3(false);
+function draw3(){const cv=$('c3'),g=cv.getContext('2d'),W=cv.width,H=cv.height,S=SOL[si];g.clearRect(0,0,W,H);
+ const [ya,yb]=yrange(S),[za,zb]=zrange(S),L=Math.max(S.b-S.a,yb-ya,zb-za);
+ const cx=(S.a+S.b)/2,cy=(ya+yb)/2,cz=(za+zb)/2;
+ const P=(x,y,z)=>{const u=(x-cx)/L,v=(y-cy)/L,w=(z-cz)/L;const ca=Math.cos(rotA),sa=Math.sin(rotA),ce=Math.cos(rotE),se=Math.sin(rotE);
+  const X=u*ca-v*sa,Y=u*sa+v*ca;return {x:X,y:-(w*ce)+Y*se,d:Y*ce+w*se}};
+ const sc=Math.min(W,H)*0.72*zoom,T=q=>[W/2+q.x*sc,H*0.52+q.y*sc];
+ const nu=22,nv=16,faces=[];
+ const pt=(u,v,top)=>{const x=S.a+(S.b-S.a)*u,y=S.lo(x)+(S.hi(x)-S.lo(x))*v;return [x,y,top?S.f(x,y):S.g(x,y)]};
+ const quad=(pts,col,al)=>{const q=pts.map(t=>P(...t));faces.push({q,d:q.reduce((s,t)=>s+t.d,0)/q.length,col,al})};
+ for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const u0=i/nu,u1=(i+1)/nu,v0=j/nv,v1=(j+1)/nv;
+  quad([pt(u0,v0,1),pt(u1,v0,1),pt(u1,v1,1),pt(u0,v1,1)],'#5f8f9b',0.7);
+  quad([pt(u0,v0,0),pt(u1,v0,0),pt(u1,v1,0),pt(u0,v1,0)],'#f3dcb3',0.9)}
+ // paredes laterales
+ for(let i=0;i<nu;i++){const u0=i/nu,u1=(i+1)/nu;[0,1].forEach(v=>quad([pt(u0,v,0),pt(u1,v,0),pt(u1,v,1),pt(u0,v,1)],'#b7cfd5',0.55))}
+ for(let j=0;j<nv;j++){const v0=j/nv,v1=(j+1)/nv;[0,1].forEach(u=>quad([pt(u,v0,0),pt(u,v1,0),pt(u,v1,1),pt(u,v0,1)],'#cddfe3',0.55))}
+ // rebanada
+ if(dir!='n'){const t=curT3(),poly=[];
+  if(dir=='x'){const N=40;for(let k=0;k<=N;k++){const y=S.lo(t)+(S.hi(t)-S.lo(t))*k/N;poly.push([t,y,S.g(t,y)])}for(let k=N;k>=0;k--){const y=S.lo(t)+(S.hi(t)-S.lo(t))*k/N;poly.push([t,y,S.f(t,y)])}}
+  else{const xs=[];for(let k=0;k<=300;k++){const x=S.a+(S.b-S.a)*k/300;if(t>=S.lo(x)-1e-9&&t<=S.hi(x)+1e-9)xs.push(x)}
+   xs.forEach(x=>poly.push([x,t,S.g(x,t)]));xs.slice().reverse().forEach(x=>poly.push([x,t,S.f(x,t)]))}
+  if(poly.length>2)window._slice=poly.map(t=>P(...t));else window._slice=null}else window._slice=null;
+ faces.sort((A,B)=>A.d-B.d);
+ faces.forEach(f=>{g.beginPath();f.q.forEach((t,k)=>{const s=T(t);k?g.lineTo(...s):g.moveTo(...s)});g.closePath();g.globalAlpha=f.al;g.fillStyle=f.col;g.fill();g.globalAlpha=1;
+  g.strokeStyle=f.sl?'#8f5a0a':'rgba(15,76,92,0.55)';g.lineWidth=f.sl?2.5:0.6;g.stroke()});
+ // la rebanada se dibuja encima, como en una radiografía
+ if(window._slice){const q=window._slice;g.beginPath();q.forEach((t,k)=>{const s=T(t);k?g.lineTo(...s):g.moveTo(...s)});g.closePath();g.globalAlpha=0.85;g.fillStyle='#e09f3e';g.fill();g.globalAlpha=1;g.strokeStyle='#8f5a0a';g.lineWidth=3;g.stroke()}
+ // ejes
+ const ox=Math.min(Math.max(0,S.a),S.b),oy=Math.min(Math.max(0,ya),yb);
+ const ax=(p0,p1,lab)=>{const A=T(P(...p0)),B=T(P(...p1));
+  [['rgba(255,255,255,0.9)',4],['#10191c',1.6]].forEach(([c,w])=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(...A);g.lineTo(...B);g.stroke()});
+  const an=Math.atan2(B[1]-A[1],B[0]-A[0]);g.fillStyle='#10191c';g.beginPath();g.moveTo(...B);g.lineTo(B[0]-11*Math.cos(an-0.35),B[1]-11*Math.sin(an-0.35));g.lineTo(B[0]-11*Math.cos(an+0.35),B[1]-11*Math.sin(an+0.35));g.closePath();g.fill();
+  g.font="bold 20px 'Source Sans 3', sans-serif";g.fillText(lab,B[0]+8*Math.cos(an)-5,B[1]+8*Math.sin(an)+6)};
+ const e=L*0.2;ax([Math.min(0,S.a),oy,0],[S.b+e,oy,0],'x');ax([ox,Math.min(0,ya),0],[ox,yb+e,0],'y');ax([ox,oy,Math.min(0,za)],[ox,oy,zb+e],'z')}
+const c3=$('c3'),ptrs=new Map();let pinch0=null;
+const setZoom=z=>{zoom=Math.max(0.4,Math.min(3,z));draw3()};
+c3.onpointerdown=e=>{ptrs.set(e.pointerId,[e.clientX,e.clientY]);c3.setPointerCapture(e.pointerId);
+ if(ptrs.size==2){const [a,b]=[...ptrs.values()];pinch0={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:zoom}}};
+const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=null};c3.onpointerup=up;c3.onpointercancel=up;
+c3.onpointermove=e=>{if(!ptrs.has(e.pointerId))return;const old=ptrs.get(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+ if(ptrs.size==2&&pinch0){const [a,b]=[...ptrs.values()];setZoom(pinch0.z*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch0.d);return}
+ rotA+=(e.clientX-old[0])*0.01;rotE=Math.max(-0.2,Math.min(1.5,rotE+(e.clientY-old[1])*0.01));draw3()};
+c3.addEventListener('wheel',e=>{e.preventDefault();setZoom(zoom*(e.deltaY<0?1.1:1/1.1))},{passive:false});
+$('zIn').onclick=()=>setZoom(zoom*1.2);$('zOut').onclick=()=>setZoom(zoom/1.2);
+$('v0').onclick=()=>{rotA=-0.8;rotE=0.5;zoom=1;draw3()};$('v1').onclick=()=>{rotA=0;rotE=1.5;draw3()};$('v2').onclick=()=>{rotA=0;rotE=0.05;draw3()};
+
+// ---------- Pestaña 3: ponte a prueba ----------
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=A=>A[rnd(0,A.length-1)];
+const shuffle=A=>{for(let i=A.length-1;i>0;i--){const j=rnd(0,i);[A[i],A[j]]=[A[j],A[i]]}return A};
+function frac(p,q){const G=(a,b)=>b?G(b,a%b):Math.abs(a);const s=G(p,q)||1;p/=s;q/=s;if(q<0){p=-p;q=-q}return q==1?String(p):`\\tfrac{${p}}{${q}}`}
+const co=a=>a==1?'':String(a);
+// A: cambiar el orden en 0<=x<=a, 0<=y<=x^2 (o x<=y<=a)
+function genA(){const kind=rnd(0,1),a=kind==0?rnd(2,3):rnd(1,3),A2=a*a;let q,ans,wrong;
+ if(kind==0){q=`\\displaystyle\\int_0^{${a}}\\!\\int_0^{x^2}f(x,y)\\,dy\\,dx`;ans=`\\displaystyle\\int_0^{${A2}}\\!\\int_{\\sqrt{y}}^{${a}}f\\,dx\\,dy`;
+  wrong=[`\\displaystyle\\int_0^{${A2}}\\!\\int_0^{\\sqrt{y}}f\\,dx\\,dy`,`\\displaystyle\\int_0^{x^2}\\!\\int_0^{${a}}f\\,dx\\,dy`,`\\displaystyle\\int_0^{${a}}\\!\\int_{\\sqrt{y}}^{${a}}f\\,dx\\,dy`,`\\displaystyle\\int_0^{${A2}}\\!\\int_{y^2}^{${a}}f\\,dx\\,dy`]}
+ else{q=`\\displaystyle\\int_0^{${a}}\\!\\int_x^{${a}}f(x,y)\\,dy\\,dx`;ans=`\\displaystyle\\int_0^{${a}}\\!\\int_0^{y}f\\,dx\\,dy`;
+  wrong=[`\\displaystyle\\int_0^{${a}}\\!\\int_y^{${a}}f\\,dx\\,dy`,`\\displaystyle\\int_x^{${a}}\\!\\int_0^{${a}}f\\,dx\\,dy`,`\\displaystyle\\int_0^{${a}}\\!\\int_0^{${a}}f\\,dx\\,dy`,`\\displaystyle\\int_0^{y}\\!\\int_0^{${a}}f\\,dx\\,dy`]}
+ const opts=shuffle([ans,...shuffle([...new Set(wrong)].filter(w=>w!==ans)).slice(0,3)]);
+ return {kind:'opt',tex:`Cambia el orden de integración en \\(${q}\\). ¿Cuál es la integral correcta?`,opts,ans}}
+// B: volumen de un tetraedro bajo px+qy+rz=s
+function genB(){const p=rnd(1,3),q=rnd(1,3),r=rnd(1,3),m=p*q*r*rnd(1,2);const a=m/p,b=m/q,c=m/r;const V=a*b*c/6;
+ return {kind:'num',tex:`Calcula el volumen del sólido del primer octante bajo el plano \\(${co(p)}x+${co(q)}y+${co(r)}z=${m}\\).`,val:V,ansT:`\\tfrac{abc}{6}\\text{ con }a=${a},\\ b=${b},\\ c=${c}:\\ ${frac(a*b*c,6)}`}}
+// C: volumen entre dos superficies sobre un rectángulo (Fubini)
+function genC(){const k=rnd(1,3),A=rnd(1,2),Bv=rnd(1,3);// techo k+x+y, piso 0 sobre [0,A]x[0,Bv]
+ const V=k*A*Bv+A*A*Bv/2+A*Bv*Bv/2;const num=2*k*A*Bv+A*A*Bv+A*Bv*Bv;
+ return {kind:'num',tex:`Calcula el volumen del sólido bajo \\(z=${k}+x+y\\) y sobre el rectángulo \\([0,${A}]\\times[0,${Bv}]\\).`,val:V,ansT:frac(num,2)}}
+let qs=[],nOk=0,nTot=0;
+function newQ(){qs=[genA(),genA(),genB(),genC(),genB()];const Q=$('quiz');Q.innerHTML='';
+ qs.forEach((q,i)=>{const d=document.createElement('div');d.className='q';d.id='q'+i;
+  if(q.kind=='num')d.innerHTML=`<b>${i+1}.</b> ${q.tex} <input type="text" id="in${i}"> <button class="btn" onclick="check(${i})">Revisar</button> <button class="btn acc" onclick="show(${i})">Ver respuesta</button> <span id="fb${i}"></span>`;
+  else d.innerHTML=`<b>${i+1}.</b> ${q.tex}`+q.opts.map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}"> \\(${o}\\)</label>`).join('')+`<button class="btn" onclick="check(${i})">Revisar</button> <button class="btn acc" onclick="show(${i})">Ver respuesta</button> <span id="fb${i}"></span>`;
+  Q.appendChild(d)});typeset(Q)}
+function parseNum(s){s=s.trim().replace(',','.');if(s.includes('/')){const [a,b]=s.split('/').map(Number);return a/b}return Number(s)}
+function check(i){const q=qs[i],fb=$('fb'+i);let ok;
+ if(q.kind=='num'){const v=parseNum($('in'+i).value);ok=isFinite(v)&&Math.abs(v-q.val)<=1e-3*Math.max(1,Math.abs(q.val))}
+ else{const s=document.querySelector(`input[name="q${i}"]:checked`);ok=s&&q.opts[+s.value]===q.ans}
+ if(q.st!=='ok'){nTot++;if(ok)nOk++}q.st=ok?'ok':'no';$('q'+i).className='q '+q.st;
+ fb.innerHTML=ok?'<b style="color:#2f6b3a">¡Correcto!</b>':'<b style="color:#9e2a2b">Revisa: dibuja la región y traza la otra franja.</b>';$('score').textContent=`Correctas: ${nOk} de ${nTot}`}
+function show(i){const q=qs[i],fb=$('fb'+i);fb.innerHTML=q.kind=='num'?`Respuesta: \\(${q.ansT}\\approx${fmt(q.val,3)}\\)`:`Respuesta: \\(${q.ans}\\)`;typeset(fb)}
+$('newQ').onclick=newQ;
+
+function boot(){upd2(true);upd3(true);newQ()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+window.addEventListener('load',()=>{if(window.MathJax&&MathJax.startup)MathJax.startup.promise.then(()=>{typeset(document.body)})});
+</script>
+</body>
+</html>
