@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coordenadas esféricas: la cuña y el rayo · MAC223</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--p:#0f4c5c;--pl:#e6f0f2;--a:#e09f3e;--ao:#8f5a0a;--al:#fdf4e3;--ok:#2f6b3a;--okl:#e3f1e5;--er:#9e2a2b;--erl:#fbeaea;--ink:#10191c;--mute:#4a5568;--line:#c9d6d9;--bg:#f6f9fa}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Source Sans 3',system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:18px;line-height:1.45}
+header{background:linear-gradient(120deg,var(--p),#0a333e);color:#fff;padding:18px 28px}
+header .k{color:var(--a);font-size:14px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+header h1{margin:4px 0 2px;font-size:30px}header p{margin:0;opacity:.85}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px 28px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{font:600 16px 'Source Sans 3',sans-serif;border:2px solid var(--p);background:#fff;color:var(--p);padding:7px 14px;border-radius:999px;cursor:pointer}
+nav button.on{background:var(--p);color:#fff}
+nav button .n{display:inline-block;background:var(--a);color:#0a333e;border-radius:50%;width:22px;height:22px;line-height:22px;text-align:center;font-size:13px;margin-right:6px}
+main{display:grid;grid-template-columns:minmax(340px,1fr) minmax(360px,1.1fr);gap:20px;padding:20px 28px;max-width:1400px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.step{display:none}.step.on{display:grid}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+.card h2{margin:0 0 8px;color:var(--p);font-size:22px}.card h3{margin:12px 0 6px;color:var(--p);font-size:18px}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.btn{font:600 15px 'Source Sans 3',sans-serif;border:1px solid var(--p);background:var(--pl);color:var(--p);padding:5px 12px;border-radius:8px;cursor:pointer}
+.btn:hover,.btn.on{background:var(--p);color:#fff}
+.btn.acc{border-color:var(--ao);background:var(--al);color:var(--ao)}.btn.acc:hover{background:var(--ao);color:#fff}
+.calc{font-size:17px;background:var(--bg);border-radius:8px;padding:10px 12px;margin:6px 0;line-height:1.75;overflow-x:auto}
+.box{border-left:5px solid var(--p);background:var(--pl);padding:10px 14px;border-radius:8px;margin:10px 0}
+.box.o{border-color:var(--ao);background:var(--al)}.box.g{border-color:var(--ok);background:var(--okl)}.box.r{border-color:var(--er);background:var(--erl)}
+.slider{display:flex;align-items:center;gap:10px;margin:8px 0}.slider input{flex:1}
+.num{font-family:'JetBrains Mono',monospace;font-weight:500}
+canvas{width:100%;background:#fff;border:1px solid var(--line);border-radius:10px;touch-action:none;display:block}
+select{font:600 15px 'Source Sans 3',sans-serif;padding:4px 8px;border-radius:8px;border:1px solid var(--p);color:var(--p)}
+table.t{border-collapse:collapse;width:100%;font-size:16px}table.t td,table.t th{border:1px solid var(--line);padding:4px 8px;text-align:right}table.t th{background:var(--pl);color:var(--p)}
+.q{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0;background:#fff}
+.q.ok{border-color:var(--ok);background:var(--okl)}.q.no{border-color:var(--er);background:var(--erl)}
+.q input[type=text]{font:500 16px 'JetBrains Mono',monospace;width:140px;padding:4px 6px;border:1px solid var(--line);border-radius:6px}
+.q label{display:block;margin:4px 0;cursor:pointer}
+.small{font-size:15px;color:var(--mute)}
+</style>
+<script>
+MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre']},chtml:{scale:1.0}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" id="MathJax-script" async></script>
+</head>
+<body>
+<header><div class="k">MAC223 · Unidad 3 · Sesión 28</div><h1>Coordenadas esféricas: la cuña y el rayo</h1>
+<p>Explora la cuña esférica y su volumen \(\rho^2\,\mathrm{sen}\,\phi\,\Delta\rho\,\Delta\phi\,\Delta\theta\), describe sólidos con el rayo que sale del origen (y separa \(\phi\) cuando haga falta) y ponte a prueba.</p></header>
+<nav id="tabs"><button class="on" data-t="0"><span class="n">1</span>La cuña esférica</button><button data-t="1"><span class="n">2</span>El rayo y el corte meridiano</button><button data-t="2"><span class="n">3</span>Ponte a prueba</button></nav>
+
+<!-- ===== PESTAÑA 1 ===== -->
+<main class="step on" id="s0">
+<div>
+ <div class="card"><h2>Explora la cuña</h2>
+  <p>Como en el <b>Explora y conjetura del ciclo 1 (M4)</b>: desde el punto \((\rho,\theta,\phi)\) se aumenta cada coordenada un poco. Mueve los deslizadores y mira cómo cambian las tres aristas.</p>
+  <div class="btns" id="preBtns"></div>
+  <div class="slider"><span>ρ =</span><input type="range" id="kr" min="20" max="250" value="160"><span class="num" id="krv"></span></div>
+  <div class="slider"><span>ϕ =</span><input type="range" id="kp" min="0" max="175" value="55"><span class="num" id="kpv"></span></div>
+  <div class="slider"><span>θ =</span><input type="range" id="kt" min="0" max="355" value="20"><span class="num" id="ktv"></span></div>
+  <div class="slider"><span>Δρ =</span><input type="range" id="kdr" min="5" max="100" value="60"><span class="num" id="kdrv"></span></div>
+  <div class="slider"><span>Δϕ =</span><input type="range" id="kdp" min="2" max="45" value="25"><span class="num" id="kdpv"></span></div>
+  <div class="slider"><span>Δθ =</span><input type="range" id="kdt" min="2" max="60" value="35"><span class="num" id="kdtv"></span></div>
+  <label class="small"><input type="checkbox" id="kcirc" checked> mostrar el meridiano y el paralelo que pasan por el punto</label>
+  <div class="calc" id="kEdges"></div>
+  <div class="calc" id="kVol"></div>
+ </div>
+ <div class="card"><h3>Toda la esfera de radio 2</h3>
+  <div class="slider"><span>cortes:</span><input type="range" id="kn" min="1" max="20" value="3"><span class="num" id="knv"></span></div>
+  <div class="calc" id="kTot"></div>
+ </div>
+</div>
+<div><div class="card"><canvas id="c1" width="760" height="620"></canvas>
+ <div class="btns" id="vb1"></div>
+ <p class="small">Las tres aristas, en ámbar: \(\Delta\rho\) (radial), \(\rho\,\Delta\phi\) (sobre el meridiano, en línea discontinua) y \(\rho\,\mathrm{sen}\,\phi\,\Delta\theta\) (sobre el paralelo, de radio \(\rho\,\mathrm{sen}\,\phi\)). El ángulo \(\phi\) se mide desde el semieje \(Z\) positivo. Arrastra para girar; rueda, botones o dos dedos para acercar.</p></div></div>
+</main>
+
+<!-- ===== PESTAÑA 2 ===== -->
+<main class="step" id="s1">
+<div>
+ <div class="card"><h2>¿Por dónde sale el rayo?</h2>
+  <p>Cada botón es un sólido del apunte de la <b>Sesión 28</b>, con el momento en que aparece. Todos son de revolución alrededor del eje \(Z\): basta mirar el <b>corte meridiano</b> (\(r\) = distancia al eje, en horizontal). Mueve el rayo con \(\phi\): si cambia la superficie por la que entra o sale, hay que <b>separar \(\phi\)</b>.</p>
+  <div class="btns" id="mBtns"></div>
+  <div class="slider"><span>ϕ =</span><input type="range" id="mp" min="0" max="1000" value="150"><span class="num" id="mpv"></span></div>
+  <label class="small"><input type="checkbox" id="mfan"> mostrar muchos rayos (un color por tramo de \(\phi\))</label>
+  <div class="calc" id="mRay"></div>
+  <div class="calc" id="mDesc"></div>
+  <div class="box g" id="mVal"></div>
+ </div>
+ <div class="box o" id="mNote"></div>
+</div>
+<div><div class="card"><canvas id="c2" width="760" height="620"></canvas>
+ <p class="small">El corte meridiano del sólido en petróleo claro; las superficies que lo limitan en gris; las líneas rojas discontinuas marcan los ángulos donde se separa \(\phi\). El tramo del rayo dentro del sólido, en ámbar.</p></div></div>
+</main>
+
+<!-- ===== PESTAÑA 3 ===== -->
+<main class="step" id="s2" style="grid-template-columns:1fr">
+<div class="card"><h2>Ponte a prueba</h2>
+ <p>Ejercicios al azar: el ángulo \(\phi\) de un punto, ecuaciones en esféricas, ángulos de corte, volúmenes y masas, y errores típicos. Escribe \(\pi\) como <span class="num">pi</span> y raíces como <span class="num">sqrt(3)</span>: por ejemplo <span class="num">pi/3</span>, <span class="num">16pi/3</span> o <span class="num">2,24</span>.</p>
+ <div class="btns"><button class="btn acc" id="newQ">Nuevos ejercicios</button><span class="num" id="score" style="align-self:center;margin-left:10px"></span></div>
+ <div id="quiz"></div>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const fmt=(v,d=4)=>{const s=(Math.round(v*10**d)/10**d).toString();return s.replace('.',',')};
+let mjQ=Promise.resolve();
+const typeset=el=>{if(window.MathJax&&MathJax.typesetPromise){mjQ=mjQ.then(()=>{MathJax.typesetClear&&MathJax.typesetClear([el]);return MathJax.typesetPromise([el])}).catch(()=>{})}};
+function simp(f,a,b,n=200){if(b<=a)return 0;const h=(b-a)/n;let s=f(a)+f(b);for(let i=1;i<n;i++)s+=(i%2?4:2)*f(a+i*h);return s*h/3}
+const FONT="'Source Sans 3', sans-serif";
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('#tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+ document.querySelectorAll('.step').forEach((s,i)=>s.classList.toggle('on',i==b.dataset.t));
+ [V1,V2,V3][b.dataset.t]&&[V1,V2,V3][b.dataset.t].draw()});
+function btnRow(id,list,label,onPick,start=0){const box=$(id);box.innerHTML='';list.forEach((it,i)=>{const b=document.createElement('button');b.className='btn'+(i==start?' on':'');b.innerHTML=label(it,i);
+ b.onclick=()=>{box.querySelectorAll('.btn').forEach(x=>x.classList.toggle('on',x===b));onPick(i)};box.appendChild(b)});typeset(box)}
+
+// ---------- Visor 3D (x al frente, y a la derecha, z arriba) ----------
+function Viewer(cid,vbid,scene){const cv=$(cid),g=cv.getContext('2d'),st={rotA:2.4,rotE:0.42,zoom:1};
+ const V={st,g,cv,box:[0,1,0,1,0,1],
+  setBox(b){this.box=b},
+  P(x,y,z){const [x0,x1,y0,y1,z0,z1]=this.box,L=Math.max(x1-x0,y1-y0,z1-z0)||1,u=(x-(x0+x1)/2)/L,v=-(y-(y0+y1)/2)/L,w=(z-(z0+z1)/2)/L,
+   ca=Math.cos(st.rotA),sa=Math.sin(st.rotA),ce=Math.cos(st.rotE),se=Math.sin(st.rotE),X=u*ca-v*sa,Y=u*sa+v*ca;return {x:X,y:-(w*ce)+Y*se,d:Y*ce+w*se}},
+  T(q){const sc=Math.min(cv.width,cv.height)*0.68*st.zoom;return [cv.width/2+q.x*sc,cv.height*0.53+q.y*sc]},
+  S(x,y,z){return this.T(this.P(x,y,z))},
+  draw(){g.clearRect(0,0,cv.width,cv.height);scene(V)},
+  faces(list){list.sort((A,B)=>A.d-B.d);list.forEach(f=>{g.beginPath();f.q.forEach((t,k)=>{const s=V.T(t);k?g.lineTo(...s):g.moveTo(...s)});g.closePath();
+   g.globalAlpha=f.al;g.fillStyle=f.col;g.fill();g.globalAlpha=f.la??1;if(f.lc){g.strokeStyle=f.lc;g.lineWidth=f.lw||0.7;g.stroke()}g.globalAlpha=1})},
+  face(list,pts,col,al,lc,lw){const q=pts.map(p=>V.P(...p));list.push({q,d:q.reduce((s,t)=>s+t.d,0)/q.length,col,al,lc,lw})},
+  axes(e){const [x0,x1,y0,y1,z0,z1]=this.box,ex=e??0.18*Math.max(x1-x0,y1-y0,z1-z0);
+   const ax=(p0,p1,lab)=>{const A=V.S(...p0),B=V.S(...p1);[['rgba(255,255,255,0.9)',4],['#10191c',1.6]].forEach(([c,w])=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(...A);g.lineTo(...B);g.stroke()});
+    const an=Math.atan2(B[1]-A[1],B[0]-A[0]);g.fillStyle='#10191c';g.beginPath();g.moveTo(...B);g.lineTo(B[0]-11*Math.cos(an-0.35),B[1]-11*Math.sin(an-0.35));g.lineTo(B[0]-11*Math.cos(an+0.35),B[1]-11*Math.sin(an+0.35));g.closePath();g.fill();
+    g.font="bold 20px "+FONT;g.fillText(lab,B[0]+10*Math.cos(an)-5,B[1]+10*Math.sin(an)+6)};
+   ax([Math.min(0,x0),0,0],[x1+ex,0,0],'x');ax([0,Math.min(0,y0),0],[0,y1+ex,0],'y');ax([0,0,Math.min(0,z0)],[0,0,z1+ex],'z')}};
+ const ptrs=new Map();let pinch0=null;const setZoom=z=>{st.zoom=Math.max(0.4,Math.min(3,z));V.draw()};
+ cv.onpointerdown=e=>{ptrs.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId);if(ptrs.size==2){const [a,b]=[...ptrs.values()];pinch0={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:st.zoom}}};
+ const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=null};cv.onpointerup=up;cv.onpointercancel=up;
+ cv.onpointermove=e=>{if(!ptrs.has(e.pointerId))return;const old=ptrs.get(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+  if(ptrs.size==2&&pinch0){const [a,b]=[...ptrs.values()];setZoom(pinch0.z*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch0.d);return}
+  st.rotA+=(e.clientX-old[0])*0.01;st.rotE=Math.max(-0.2,Math.min(1.5,st.rotE+(e.clientY-old[1])*0.01));V.draw()};
+ cv.addEventListener('wheel',e=>{e.preventDefault();setZoom(st.zoom*(e.deltaY<0?1.1:1/1.1))},{passive:false});
+ const vb=$(vbid);[['Vista inicial',()=>{st.rotA=2.4;st.rotE=0.42;st.zoom=1}],['Desde arriba',()=>{st.rotA=0;st.rotE=1.5}],['De frente',()=>{st.rotA=0;st.rotE=0.05}],['De lado',()=>{st.rotA=Math.PI/2;st.rotE=0.05}],['＋ Acercar',()=>{st.zoom=Math.min(3,st.zoom*1.2)}],['− Alejar',()=>{st.zoom=Math.max(0.4,st.zoom/1.2)}]]
+  .forEach(([t,f],i)=>{const b=document.createElement('button');b.className='btn'+(i>3?' acc':'');b.textContent=t;b.onclick=()=>{f();V.draw()};vb.appendChild(b)});
+ return V}
+
+
+const PI=Math.PI,D2R=PI/180,sin=Math.sin,cos=Math.cos;
+const deg=v=>fmt(v/D2R,1)+'°';
+const piT=v=>{for(const q of [1,2,3,4,6,12,15]){const p=v/PI*q;if(Math.abs(p-Math.round(p))<1e-9){const P=Math.round(p);if(P==0)return '0';return q==1?(P==1?'\\pi':P+'\\pi'):`\\tfrac{${P==1?'':P}\\pi}{${q}}`}}return fmt(v,4)};
+const SP=(r,p,t)=>[r*sin(p)*cos(t),r*sin(p)*sin(t),r*cos(p)];
+
+// ---------- Pestaña 1 ----------
+const kv=()=>({r:+$('kr').value/100,p:+$('kp').value*D2R,t:+$('kt').value*D2R,dr:+$('kdr').value/100,dp:+$('kdp').value*D2R,dt:+$('kdt').value*D2R});
+const PRE=[['Cerca del polo',{kp:4,kdp:10}],['En el ecuador',{kp:80,kdp:10}],['Cerca del origen',{kr:30,kp:45}],['Lejos del origen',{kr:230,kp:45}]];
+function lab1(){const k=kv();if(k.p+k.dp>PI){$('kp').value=Math.floor((PI-k.dp)/D2R);}const w=kv();
+ $('krv').textContent=fmt(w.r,2);$('kpv').textContent=deg(w.p)+' = '+fmt(w.p,3);$('ktv').textContent=deg(w.t);$('kdrv').textContent=fmt(w.dr,2);$('kdpv').textContent=deg(w.dp)+' = '+fmt(w.dp,3);$('kdtv').textContent=deg(w.dt)+' = '+fmt(w.dt,3);return w}
+function upd1(full){const w=lab1(),a1=w.dr,a2=w.r*w.dp,a3=w.r*sin(w.p)*w.dt,ap=a1*a2*a3,ex=((w.r+w.dr)**3-w.r**3)/3*(cos(w.p)-cos(w.p+w.dp))*w.dt;
+ $('kEdges').innerHTML=`Aristas desde el punto \\((\\rho,\\theta,\\phi)\\):<br>\\(\\Delta\\rho=${fmt(a1,4)}\\) &nbsp;·&nbsp; \\(\\rho\\,\\Delta\\phi=${fmt(a2,4)}\\) &nbsp;·&nbsp; \\(\\rho\\,\\mathrm{sen}\\,\\phi\\,\\Delta\\theta=${fmt(a3,4)}\\)<br>Radio del paralelo: \\(\\rho\\,\\mathrm{sen}\\,\\phi=${fmt(w.r*sin(w.p),4)}\\) (distancia al eje \\(Z\\))`;
+ $('kVol').innerHTML=`\\(\\rho^2\\,\\mathrm{sen}\\,\\phi\\,\\Delta\\rho\\,\\Delta\\phi\\,\\Delta\\theta=\\) <b class="num">${fmt(ap,5)}</b><br>Volumen exacto: \\(\\tfrac{(\\rho+\\Delta\\rho)^3-\\rho^3}{3}\\bigl(\\cos\\phi-\\cos(\\phi+\\Delta\\phi)\\bigr)\\Delta\\theta=\\) <b class="num">${fmt(ex,5)}</b><br>Cociente exacto / aproximado: <span class="num">${fmt(ex/ap,3)}</span> ${Math.abs(ex/ap-1)<0.05?'(¡casi iguales!)':'(achica los incrementos)'}`;
+ typeset($('kEdges'));typeset($('kVol'));if(full)upd1t();V1.draw()}
+function upd1t(){const n=+$('kn').value,a=2,dr=a/n,dp=PI/n,dt=2*PI/(4*n);$('knv').textContent=`${n} en ρ, ${n} en ϕ, ${4*n} en θ`;let Sm=0,Si=0,S0=0;
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++){const rm=(i+.5)*dr,pm=(j+.5)*dp,ri=i*dr,pi_=j*dp;Sm+=rm*rm*sin(pm)*dr*dp*dt*4*n;Si+=ri*ri*sin(pi_)*dr*dp*dt*4*n;S0+=dr*dp*dt*4*n}
+ $('kTot').innerHTML=`Con \\(${4*n**3}\\) cuñas, comparadas con \\(\\tfrac43\\pi\\,2^3=\\tfrac{32\\pi}{3}\\approx${fmt(32*PI/3,4)}\\):<br>\\(\\sum\\rho^2\\,\\mathrm{sen}\\,\\phi\\,\\Delta\\rho\\,\\Delta\\phi\\,\\Delta\\theta\\) con el centro de cada cuña: <b class="num">${fmt(Sm,4)}</b><br>con la esquina interior: <span class="num">${fmt(Si,4)}</span><br>sin el factor \\(\\rho^2\\,\\mathrm{sen}\\,\\phi\\): <span class="num">${fmt(S0,4)}</span> \\(=4\\pi^2\\): ¡ni siquiera es un volumen!`;typeset($('kTot'))}
+['kr','kp','kt','kdr','kdp','kdt'].forEach(id=>{$(id).oninput=()=>{lab1();V1.draw()};$(id).onchange=()=>upd1(false)});
+$('kn').oninput=()=>{$('knv').textContent=$('kn').value};$('kn').onchange=upd1t;$('kcirc').onchange=()=>V1.draw();
+const V1=Viewer('c1','vb1',V=>{const w=kv(),g=V.g,R=Math.max(1.0,(w.r+w.dr)*1.12);V.setBox([-R,R,-R,R,-R,R]);
+ // esfera guía tenue
+ g.strokeStyle='rgba(15,76,92,0.13)';g.lineWidth=1;const Rs=w.r+w.dr;
+ for(let k=1;k<6;k++){const p=k*PI/6;g.beginPath();for(let m=0;m<=60;m++){const s=V.S(...SP(Rs,p,2*PI*m/60));m?g.lineTo(...s):g.moveTo(...s)}g.stroke()}
+ for(let k=0;k<6;k++){const t=k*PI/6;g.beginPath();for(let m=0;m<=60;m++){const s=V.S(...SP(Rs,2*PI*m/60,t));m?g.lineTo(...s):g.moveTo(...s)}g.stroke()}
+ V.axes(0.3);
+ if($('kcirc').checked){g.setLineDash([6,5]);g.lineWidth=1.6;g.strokeStyle='rgba(143,90,10,0.75)';g.beginPath();for(let m=0;m<=80;m++){const s=V.S(...SP(w.r,w.p,2*PI*m/80));m?g.lineTo(...s):g.moveTo(...s)}g.stroke();
+  g.strokeStyle='rgba(15,76,92,0.75)';g.beginPath();for(let m=0;m<=60;m++){const s=V.S(...SP(w.r,PI*m/60,w.t));m?g.lineTo(...s):g.moveTo(...s)}g.stroke();g.setLineDash([]);
+  const c=V.S(0,0,w.r*cos(w.p)),q=V.S(...SP(w.r,w.p,w.t));g.strokeStyle='#8f5a0a';g.lineWidth=1.5;g.beginPath();g.moveTo(...c);g.lineTo(...q);g.stroke();
+  g.font="bold 15px "+FONT;g.fillStyle='#8f5a0a';g.fillText('ρ sen ϕ',(c[0]+q[0])/2-20,(c[1]+q[1])/2-6)}
+ // radio y ángulos
+ const P0=V.S(...SP(w.r,w.p,w.t)),O=V.S(0,0,0);g.strokeStyle='#4a5568';g.lineWidth=1.4;g.beginPath();g.moveTo(...O);g.lineTo(...P0);g.stroke();
+ g.strokeStyle='#0f4c5c';g.lineWidth=2;g.beginPath();for(let m=0;m<=30;m++){const s=V.S(...SP(0.55,w.p*m/30,w.t));m?g.lineTo(...s):g.moveTo(...s)}g.stroke();
+ const sp=V.S(...SP(0.75,w.p/2,w.t));g.font="bold 17px "+FONT;g.fillStyle='#0f4c5c';g.fillText('ϕ',sp[0]-5,sp[1]+5);
+ g.beginPath();for(let m=0;m<=30;m++){const s=V.S(...SP(0.55,PI/2,w.t*m/30));m?g.lineTo(...s):g.moveTo(...s)}g.stroke();const st=V.S(...SP(0.8,PI/2,w.t/2));g.fillText('θ',st[0]-5,st[1]+5);
+ g.setLineDash([3,4]);g.strokeStyle='#888';g.lineWidth=1;const Ph=V.S(...SP(w.r*sin(w.p),PI/2,w.t));g.beginPath();g.moveTo(...O);g.lineTo(...Ph);g.lineTo(...P0);g.stroke();g.setLineDash([]);
+ // cuña
+ const r0=w.r,r1=w.r+w.dr,p0=w.p,p1=w.p+w.dp,t0=w.t,t1=w.t+w.dt,M=8,fl=[];
+ const grid=(f,col)=>{for(let i=0;i<M;i++)for(let j=0;j<M;j++){const a=i/M,b=(i+1)/M,c=j/M,d=(j+1)/M;V.face(fl,[f(a,c),f(b,c),f(b,d),f(a,d)],col,0.85)}};
+ grid((u,v)=>SP(r1,p0+(p1-p0)*u,t0+(t1-t0)*v),'#5f8f9b');grid((u,v)=>SP(r0,p0+(p1-p0)*u,t0+(t1-t0)*v),'#5f8f9b');
+ grid((u,v)=>SP(r0+(r1-r0)*u,p0,t0+(t1-t0)*v),'#8fb3bc');grid((u,v)=>SP(r0+(r1-r0)*u,p1,t0+(t1-t0)*v),'#8fb3bc');
+ grid((u,v)=>SP(r0+(r1-r0)*u,p0+(p1-p0)*v,t0),'#b9d0d5');grid((u,v)=>SP(r0+(r1-r0)*u,p0+(p1-p0)*v,t1),'#b9d0d5');
+ V.faces(fl);
+ const line=(pts,col,wd)=>{g.strokeStyle=col;g.lineWidth=wd;g.beginPath();pts.forEach((p,k)=>{const s=V.S(...p);k?g.lineTo(...s):g.moveTo(...s)});g.stroke()};
+ const N=24,arcP=[],arcT=[];for(let m=0;m<=N;m++){arcP.push(SP(r0,p0+(p1-p0)*m/N,t0));arcT.push(SP(r0,p0,t0+(t1-t0)*m/N))}
+ line([SP(r0,p0,t0),SP(r1,p0,t0)],'#8f5a0a',5);line(arcP,'#8f5a0a',5);line(arcT,'#8f5a0a',5);
+ g.fillStyle='#10191c';g.beginPath();g.arc(...P0,5,0,7);g.fill();
+ const L=(p,txt,dx,dy)=>{const s=V.S(...p);g.font="bold 16px "+FONT;g.fillStyle='rgba(255,255,255,0.85)';const wd=g.measureText(txt).width;g.fillRect(s[0]+dx-2,s[1]+dy-14,wd+4,18);g.fillStyle='#8f5a0a';g.fillText(txt,s[0]+dx,s[1]+dy)};
+ L(SP((r0+r1)/2,p0,t0),'Δρ',8,-8);L(SP(r0,(p0+p1)/2,t0),'ρ Δϕ',-58,4);L(SP(r0,p0,(t0+t1)/2),'ρ sen ϕ Δθ',8,18)});
+
+// ---------- Pestaña 2 ----------
+const sec=p=>1/cos(p),csc=p=>1/sin(p);
+const MSOL=[
+ {nom:'M3 · El cono de helado',P:[{a:0,b:PI/6,g1:()=>0,g2:()=>2,g1T:'0',g2T:'2',aT:'0',bT:'\\tfrac\\pi6'}],VT:'\\tfrac{16\\pi}{3}\\bigl(1-\\tfrac{\\sqrt3}{2}\\bigr)',S:['esf2','cono30'],note:'No hay que separar: todos los rayos con \\(\\phi\\le\\frac\\pi6\\) salen por la esfera.'},
+ {nom:'M4 ciclo 2 · Explora y ejemplo 2: cilindro y esfera',P:[{a:0,b:PI/6,g1:()=>0,g2:()=>2,g1T:'0',g2T:'2',aT:'0',bT:'\\tfrac\\pi6'},{a:PI/6,b:PI/2,g1:()=>0,g2:csc,g1T:'0',g2T:'\\tfrac{1}{\\mathrm{sen}\\,\\phi}',aT:'\\tfrac\\pi6',bT:'\\tfrac\\pi2'}],VT:'\\tfrac{2\\pi}{3}\\bigl(8-3\\sqrt3\\bigr)',S:['esf2','cil1','z0'],note:'El cilindro \\(r=1\\) corta a la esfera en \\(z=\\sqrt3\\): ahí \\(\\tan\\phi=\\frac1{\\sqrt3}\\), \\(\\phi=\\frac\\pi6\\). Antes, el rayo sale por la esfera; después, por el cilindro.'},
+ {nom:'M4 ciclo 2 · Tu turno: la tajada \\(0\\le z\\le1\\)',P:[{a:0,b:PI/3,g1:()=>0,g2:sec,g1T:'0',g2T:'\\tfrac{1}{\\cos\\phi}',aT:'0',bT:'\\tfrac\\pi3'},{a:PI/3,b:PI/2,g1:()=>0,g2:()=>2,g1T:'0',g2T:'2',aT:'\\tfrac\\pi3',bT:'\\tfrac\\pi2'}],VT:'\\tfrac{11\\pi}{3}',S:['esf2','z1','z0'],note:'Los rayos casi verticales salen por el plano \\(z=1\\); los casi horizontales, por la esfera. El cambio: \\(\\frac1{\\cos\\phi}=2\\Rightarrow\\phi=\\frac\\pi3\\).'},
+ {nom:'M5 · Ejercicio 1: el casquete',P:[{a:0,b:PI/3,g1:sec,g2:()=>2,g1T:'\\tfrac{1}{\\cos\\phi}',g2T:'2',aT:'0',bT:'\\tfrac\\pi3'}],VT:'\\tfrac{5\\pi}{3}',S:['esf2','z1'],note:'El rayo <b>entra</b> por el plano y <b>sale</b> por la esfera, pero son las mismas superficies para todo \\(\\phi\\le\\frac\\pi3\\): no se separa.'},
+ {nom:'M5 · Ejercicio 6: la tajada \\(0\\le z\\le\\sqrt3\\)',P:[{a:0,b:PI/6,g1:()=>0,g2:p=>Math.sqrt(3)/cos(p),g1T:'0',g2T:'\\tfrac{\\sqrt3}{\\cos\\phi}',aT:'0',bT:'\\tfrac\\pi6'},{a:PI/6,b:PI/2,g1:()=>0,g2:()=>2,g1T:'0',g2T:'2',aT:'\\tfrac\\pi6',bT:'\\tfrac\\pi2'}],VT:'3\\sqrt3\\,\\pi',S:['esf2','zs3','z0'],note:'Se separa donde el plano corta a la esfera: \\(\\frac{\\sqrt3}{\\cos\\phi}=2\\Rightarrow\\phi=\\frac\\pi6\\).'},
+ {nom:'M7 · R1: la esfera \\(\\rho=2\\cos\\phi\\)',P:[{a:0,b:PI/2,g1:()=>0,g2:p=>2*cos(p),g1T:'0',g2T:'2\\cos\\phi',aT:'0',bT:'\\tfrac\\pi2'}],VT:'\\tfrac{4\\pi}{3}',S:['esfc'],note:'El origen está en la superficie de la esfera: el rayo sale a una distancia distinta en cada dirección. Para \\(\\phi>\\frac\\pi2\\) el rayo ni siquiera entra.'},
+ {nom:'M7 · R3: entre dos esferas, dentro del cono',P:[{a:0,b:PI/4,g1:()=>1,g2:()=>2,g1T:'1',g2T:'2',aT:'0',bT:'\\tfrac\\pi4'}],VT:'\\tfrac{7\\pi}{3}\\bigl(2-\\sqrt2\\bigr)',S:['esf2','esf1','cono45'],note:'El rayo entra por la esfera interior y sale por la exterior: \\(1\\le\\rho\\le2\\), sin separar.'},
+ {nom:'M7 · R5: cilindro dentro de la esfera (completo)',P:[{a:0,b:PI/6,g1:()=>0,g2:()=>2,g1T:'0',g2T:'2',aT:'0',bT:'\\tfrac\\pi6'},{a:PI/6,b:5*PI/6,g1:()=>0,g2:csc,g1T:'0',g2T:'\\tfrac{1}{\\mathrm{sen}\\,\\phi}',aT:'\\tfrac\\pi6',bT:'\\tfrac{5\\pi}6'},{a:5*PI/6,b:PI,g1:()=>0,g2:()=>2,g1T:'0',g2T:'2',aT:'\\tfrac{5\\pi}6',bT:'\\pi'}],VT:'\\tfrac{4\\pi}{3}\\bigl(8-3\\sqrt3\\bigr)',S:['esf2','cil1'],note:'Tres tramos: esfera, cilindro, esfera. El tramo del medio cruza el ecuador.'},
+ {nom:'M7 · R6: bajo el cono, dentro del cilindro',P:[{a:PI/4,b:PI/2,g1:()=>0,g2:csc,g1T:'0',g2T:'\\tfrac{1}{\\mathrm{sen}\\,\\phi}',aT:'\\tfrac\\pi4',bT:'\\tfrac\\pi2'}],VT:'\\tfrac{2\\pi}{3}',S:['cil1','cono45','z0'],note:'Los rayos con \\(\\phi<\\frac\\pi4\\) no tocan el sólido: \\(\\phi\\) parte en \\(\\frac\\pi4\\).'}];
+let mi=0;
+const mPhi=()=>{const S=MSOL[mi],a=S.P[0].a,b=S.P[S.P.length-1].b,lo=Math.max(0,a-0.25),hi=Math.min(PI,b+0.25);return lo+(hi-lo)*(+$('mp').value)/1000};
+const mVol=S=>S.P.reduce((s,q)=>s+2*PI*simp(p=>(q.g2(p)**3-q.g1(p)**3)/3*sin(p),q.a,q.b,400),0);
+function upd2(full){const S=MSOL[mi],p=mPhi(),q=S.P.find(q=>p>=q.a-1e-9&&p<=q.b+1e-9);$('mpv').textContent=deg(p)+' = '+fmt(p,3);
+ $('mRay').innerHTML=q?`Rayo con \\(\\phi=${fmt(p,3)}\\): <b>entra</b> en \\(\\rho=${q.g1T}=${fmt(q.g1(p),3)}\\) y <b>sale</b> en \\(\\rho=${q.g2T}=${fmt(q.g2(p),3)}\\) (tramo \\(${q.aT}\\le\\phi\\le${q.bT}\\)).`:`Rayo con \\(\\phi=${fmt(p,3)}\\): <b>no toca el sólido</b>.`;
+ if(full){$('mDesc').innerHTML=(S.P.length>1?`<b>Hay que separar \\(\\phi\\) en ${S.P.length} tramos:</b><br>`:'<b>Un solo tramo:</b><br>')+S.P.map(q=>`\\(${q.aT}\\le\\phi\\le${q.bT}:\\quad ${q.g1T}\\le\\rho\\le${q.g2T}\\)`).join('<br>')+
+  `<br>\\(\\displaystyle V=${S.P.map(q=>`\\int_0^{2\\pi}\\!\\int_{${q.aT}}^{${q.bT}}\\!\\int_{${q.g1T}}^{${q.g2T}}\\rho^2\\,\\mathrm{sen}\\,\\phi\\,d\\rho\\,d\\phi\\,d\\theta`).join('+')}\\)`;
+  $('mVal').innerHTML=`Volumen: \\(${S.VT}\\approx\\) <span class="num">${fmt(mVol(S),4)}</span>`;$('mNote').innerHTML=S.note;[$('mDesc'),$('mVal'),$('mNote')].forEach(typeset)}
+ typeset($('mRay'));V2.draw()}
+$('mp').oninput=()=>{const S=MSOL[mi],p=mPhi(),q=S.P.find(q=>p>=q.a-1e-9&&p<=q.b+1e-9);$('mpv').textContent=deg(p)+' = '+fmt(p,3);$('mRay').innerHTML=q?`ϕ = ${fmt(p,3)}: entra en ρ = ${fmt(q.g1(p),3)}, sale en ρ = ${fmt(q.g2(p),3)}`:`ϕ = ${fmt(p,3)}: no toca el sólido`;V2.draw()};
+$('mp').onchange=()=>upd2(false);$('mfan').onchange=()=>V2.draw();
+const V2={draw(){const cv=$('c2'),g=cv.getContext('2d'),S=MSOL[mi],W=cv.width,H=cv.height;g.clearRect(0,0,W,H);
+ const full=S.P[S.P.length-1].b>PI/2+1e-6,zmin=full?-2.3:-0.3,zmax=2.5,rmax=2.6,sc=Math.min((W-90)/rmax,(H-60)/(zmax-zmin)),ox=60,oy=30+zmax*sc,T=(r,z)=>[ox+r*sc,oy-z*sc];
+ // ejes
+ g.strokeStyle='#10191c';g.lineWidth=1.5;g.beginPath();g.moveTo(...T(0,zmin));g.lineTo(...T(0,zmax));g.moveTo(...T(0,0));g.lineTo(...T(rmax,0));g.stroke();
+ g.font="bold 20px "+FONT;g.fillStyle='#10191c';g.fillText('z',...T(0.05,zmax-0.05));g.fillText('r',...T(rmax-0.08,0.12));
+ g.font="14px "+FONT;g.fillStyle='#55666b';for(let k=1;k<=2;k++){const s=T(k,0);g.fillText(k,s[0]-4,s[1]+18);const u=T(0,k);g.fillText(k,u[0]-16,u[1]+5)}
+ // superficies guía
+ g.strokeStyle='rgba(74,85,104,0.55)';g.lineWidth=1.3;g.setLineDash([5,5]);const L=(f)=>{g.beginPath();f();g.stroke()};
+ S.S.forEach(k=>{if(k=='esf2')L(()=>{for(let m=0;m<=90;m++){const a=PI*m/90,s=T(2*sin(a),2*cos(a));m?g.lineTo(...s):g.moveTo(...s)}});
+  if(k=='esf1')L(()=>{for(let m=0;m<=90;m++){const a=PI*m/90,s=T(sin(a),cos(a));m?g.lineTo(...s):g.moveTo(...s)}});
+  if(k=='esfc')L(()=>{for(let m=0;m<=90;m++){const a=PI/2*m/90,s=T(2*cos(a)*sin(a),2*cos(a)*cos(a));m?g.lineTo(...s):g.moveTo(...s)}});
+  if(k=='cil1')L(()=>{g.moveTo(...T(1,zmin));g.lineTo(...T(1,zmax))});
+  if(k=='z0')L(()=>{});if(k=='z1')L(()=>{g.moveTo(...T(0,1));g.lineTo(...T(rmax,1))});if(k=='zs3')L(()=>{g.moveTo(...T(0,Math.sqrt(3)));g.lineTo(...T(rmax,Math.sqrt(3)))});
+  if(k=='cono30')L(()=>{g.moveTo(...T(0,0));g.lineTo(...T(2.4*sin(PI/6),2.4*cos(PI/6)))});if(k=='cono45')L(()=>{g.moveTo(...T(0,0));g.lineTo(...T(2.4*sin(PI/4),2.4*cos(PI/4)))})});
+ g.setLineDash([]);
+ // región
+ S.P.forEach(q=>{g.beginPath();const N=120;for(let m=0;m<=N;m++){const p=q.a+(q.b-q.a)*m/N,r=q.g2(p);const s=T(r*sin(p),r*cos(p));m?g.lineTo(...s):g.moveTo(...s)}
+  for(let m=N;m>=0;m--){const p=q.a+(q.b-q.a)*m/N,r=q.g1(p);g.lineTo(...T(r*sin(p),r*cos(p)))}g.closePath();g.fillStyle='rgba(95,143,155,0.35)';g.fill();g.strokeStyle='#0f4c5c';g.lineWidth=2;g.stroke()});
+ // ángulos de corte
+ const cuts=[];S.P.forEach((q,i)=>{if(i>0)cuts.push(q.a)});g.setLineDash([7,5]);g.strokeStyle='#9e2a2b';g.lineWidth=2;cuts.forEach(c=>{g.beginPath();g.moveTo(...T(0,0));g.lineTo(...T(2.6*sin(c),2.6*cos(c)));g.stroke();const s=T(2.65*sin(c),2.65*cos(c));g.font="bold 15px "+FONT;g.fillStyle='#9e2a2b';g.fillText('corte: ϕ = '+deg(c),s[0]+4,s[1])});g.setLineDash([]);
+ const cols=['#e09f3e','#2f6b3a','#5b3a7a'];
+ if($('mfan').checked){S.P.forEach((q,i)=>{for(let m=0;m<=8;m++){const p=q.a+(q.b-q.a)*(m+0.5)/9;g.strokeStyle=cols[i%3];g.lineWidth=2;g.beginPath();g.moveTo(...T(q.g1(p)*sin(p),q.g1(p)*cos(p)));g.lineTo(...T(q.g2(p)*sin(p),q.g2(p)*cos(p)));g.stroke()}})}
+ // rayo
+ const p=mPhi(),q=S.P.find(q=>p>=q.a-1e-9&&p<=q.b+1e-9),E=T(2.8*sin(p),2.8*cos(p));g.strokeStyle='#4a5568';g.lineWidth=1.5;g.setLineDash([6,5]);g.beginPath();g.moveTo(...T(0,0));g.lineTo(...E);g.stroke();g.setLineDash([]);
+ g.strokeStyle='#0f4c5c';g.lineWidth=2;g.beginPath();g.arc(...T(0,0),40,-PI/2,-PI/2+p,false);g.stroke();g.font="bold 17px "+FONT;g.fillStyle='#0f4c5c';const sp=T(0.32*sin(p/2),0.32*cos(p/2));g.fillText('ϕ',sp[0]-4,sp[1]+4);
+ if(q){const A=T(q.g1(p)*sin(p),q.g1(p)*cos(p)),B=T(q.g2(p)*sin(p),q.g2(p)*cos(p));g.strokeStyle='#e09f3e';g.lineWidth=7;g.beginPath();g.moveTo(...A);g.lineTo(...B);g.stroke();
+  [A,B].forEach(P=>{g.fillStyle='#8f5a0a';g.beginPath();g.arc(...P,6,0,7);g.fill()});g.font="bold 16px "+FONT;g.fillStyle='#8f5a0a';g.fillText('sale',B[0]+10,B[1]-6);if(q.g1(p)>1e-6)g.fillText('entra',A[0]+10,A[1]+16)}}};
+
+// ---------- Pestaña 3 ----------
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuffle=A=>{for(let i=A.length-1;i>0;i--){const j=rnd(0,i);[A[i],A[j]]=[A[j],A[i]]}return A};
+function genPhi(){const T=[['1','\\sqrt3',PI/6],['1','1',PI/4],['\\sqrt3','1',PI/3],['1','0',PI/2],['1','-1',3*PI/4],['\\sqrt3','-1',2*PI/3],['1','-\\sqrt3',5*PI/6]],[r,z,ph]=T[rnd(0,T.length-1)],k=rnd(1,3),m=s=>s=='0'?'0':(k==1?s:(s[0]=='-'?'-'+k+s.slice(1):k+s));
+ const pt=rnd(0,1)?`(${m(r)},\\,0,\\,${m(z)})`:`(0,\\,${m(r)},\\,${m(z)})`;return {kind:'num',tex:`¿Cuánto vale el ángulo \\(\\phi\\) (desde el semieje \\(Z\\) positivo) del punto \\(${pt}\\)?`,val:ph,ansT:piT(ph)}}
+function genSurf(){const c=rnd(1,3),L=[[`la esfera \\(x^2+y^2+z^2=${c*c}\\)`,`\\rho=${c}`],['el cono \\(z=\\sqrt{x^2+y^2}\\)','\\phi=\\tfrac\\pi4'],['el cono \\(z=\\sqrt3\\,\\sqrt{x^2+y^2}\\)','\\phi=\\tfrac\\pi6'],[`el plano \\(z=${c}\\)`,`\\rho=\\tfrac{${c}}{\\cos\\phi}`],[`el cilindro \\(x^2+y^2=${c*c}\\)`,`\\rho=\\tfrac{${c}}{\\mathrm{sen}\\,\\phi}`],[`la esfera \\(x^2+y^2+z^2=${2*c}z\\)`,`\\rho=${2*c}\\cos\\phi`]],i=rnd(0,L.length-1),ans=L[i][1];
+ const others=shuffle(L.filter((_,j)=>j!=i).map(x=>x[1])).slice(0,3);return {kind:'opt',tex:`¿Qué ecuación tiene en esféricas ${L[i][0]}?`,opts:shuffle([ans,...others]),ans}}
+function genCut(){const T=[['el cilindro \\(x^2+y^2=1\\)','la esfera \\(x^2+y^2+z^2=4\\)',PI/6],['el cilindro \\(x^2+y^2=2\\)','la esfera \\(x^2+y^2+z^2=4\\)',PI/4],['el cilindro \\(x^2+y^2=3\\)','la esfera \\(x^2+y^2+z^2=4\\)',PI/3],['el plano \\(z=1\\)','la esfera \\(x^2+y^2+z^2=4\\)',PI/3],['el plano \\(z=\\sqrt2\\)','la esfera \\(x^2+y^2+z^2=4\\)',PI/4],['el plano \\(z=\\sqrt3\\)','la esfera \\(x^2+y^2+z^2=4\\)',PI/6],['el plano \\(z=3\\)','la esfera \\(x^2+y^2+z^2=36\\)',PI/3]],[A,B,v]=T[rnd(0,T.length-1)];
+ return {kind:'num',tex:`Un sólido está limitado por ${A} y ${B} (con \\(z\\ge0\\)). ¿En qué ángulo \\(\\phi\\) cambia la superficie por la que sale el rayo desde el origen?`,val:v,ansT:piT(v)}}
+function genCone(){const a=rnd(1,3),T=[[PI/3,'\\tfrac\\pi3',0.5],[PI/2,'\\tfrac\\pi2',0],[PI/4,'\\tfrac\\pi4',Math.SQRT1_2]],[al,alT,c]=T[rnd(0,2)],v=2*PI/3*a**3*(1-c);
+ return {kind:'num',tex:`Calcula el volumen del sólido dentro de la esfera \\(\\rho\\le${a}\\) y dentro del cono \\(\\phi\\le${alT}\\).`,val:v,ansT:`\\tfrac{2\\pi}{3}\\cdot${a**3}\\bigl(1-\\cos${alT}\\bigr)`}}
+function genMass(){const a=rnd(1,3),k=rnd(1,2),v=4*PI*a**(k+3)/(k+3);return {kind:'num',tex:`Una bola de radio \\(${a}\\) tiene densidad \\(\\delta=${k==1?'\\rho':'\\rho^2'}\\) (distancia al centro${k==2?' al cuadrado':''}). Calcula su masa.`,val:v,ansT:piT(v)}}
+function genErr(){const i=rnd(0,1);if(i){const ans='\\rho^2\\,\\mathrm{sen}\\,\\phi\\,d\\rho\\,d\\phi\\,d\\theta';return {kind:'opt',tex:'¿Cuál es el elemento de volumen en coordenadas esféricas (con \\(\\phi\\) medido desde el semieje \\(Z\\) positivo)?',ans,opts:shuffle([ans,'\\rho^2\\cos\\phi\\,d\\rho\\,d\\phi\\,d\\theta','\\rho\\,\\mathrm{sen}\\,\\phi\\,d\\rho\\,d\\phi\\,d\\theta','\\rho^2\\,d\\rho\\,d\\phi\\,d\\theta'])}}
+ const ans='\\int_0^{2\\pi}\\!\\int_0^{\\pi/3}\\!\\int_0^{1/\\cos\\phi}\\!\\rho^2\\mathrm{sen}\\,\\phi\\,d\\rho\\,d\\phi\\,d\\theta+\\int_0^{2\\pi}\\!\\int_{\\pi/3}^{\\pi/2}\\!\\int_0^{2}\\!\\rho^2\\mathrm{sen}\\,\\phi\\,d\\rho\\,d\\phi\\,d\\theta';
+ return {kind:'opt',tex:'¿Cuál da el volumen de la tajada de la esfera \\(x^2+y^2+z^2\\le4\\) entre \\(z=0\\) y \\(z=1\\)?',ans,opts:shuffle([ans,'\\int_0^{2\\pi}\\!\\int_0^{\\pi/2}\\!\\int_0^{2}\\!\\rho^2\\mathrm{sen}\\,\\phi\\,d\\rho\\,d\\phi\\,d\\theta','\\int_0^{2\\pi}\\!\\int_0^{\\pi/3}\\!\\int_{1/\\cos\\phi}^{2}\\!\\rho^2\\mathrm{sen}\\,\\phi\\,d\\rho\\,d\\phi\\,d\\theta','\\int_0^{2\\pi}\\!\\int_0^{\\pi/6}\\!\\int_0^{2}\\!\\rho^2\\mathrm{sen}\\,\\phi\\,d\\rho\\,d\\phi\\,d\\theta+\\int_0^{2\\pi}\\!\\int_{\\pi/6}^{\\pi/2}\\!\\int_0^{1/\\mathrm{sen}\\,\\phi}\\!\\rho^2\\mathrm{sen}\\,\\phi\\,d\\rho\\,d\\phi\\,d\\theta'])}}
+let qs=[],nOk=0,nTot=0;
+function newQ(){qs=shuffle([genPhi(),genSurf(),genCut(),genCone(),genMass(),genErr()]);const Q=$('quiz');Q.innerHTML='';
+ qs.forEach((q,i)=>{const d=document.createElement('div');d.className='q';d.id='q'+i;
+  if(q.kind=='num')d.innerHTML=`<b>${i+1}.</b> ${q.tex} <input type="text" id="in${i}"> <button class="btn" onclick="check(${i})">Revisar</button> <button class="btn acc" onclick="show(${i})">Ver respuesta</button> <span id="fb${i}"></span>`;
+  else d.innerHTML=`<b>${i+1}.</b> ${q.tex}`+q.opts.map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}"> \\(\\displaystyle ${o}\\)</label>`).join('')+`<button class="btn" onclick="check(${i})">Revisar</button> <button class="btn acc" onclick="show(${i})">Ver respuesta</button> <span id="fb${i}"></span>`;
+  Q.appendChild(d)});typeset(Q)}
+function parseNum(s){s=s.trim().toLowerCase().replace(/\s/g,'').replace(/,/g,'.').replace(/π|pi/g,'P').replace(/sqrt|√/g,'S');
+ s=s.replace(/(\d|\))(P|S|\()/g,'$1*$2').replace(/P(\d|P|S|\()/g,'P*$1');
+ if(!/^[0-9.+\-*/()PS]+$/.test(s))return NaN;try{return Function('P','S','return ('+s+')')(PI,Math.sqrt)}catch(e){return NaN}}
+function check(i){const q=qs[i],fb=$('fb'+i);let ok;
+ if(q.kind=='num'){const v=parseNum($('in'+i).value);ok=isFinite(v)&&Math.abs(v-q.val)<=2e-3*Math.max(1,Math.abs(q.val))}
+ else{const s=document.querySelector(`input[name="q${i}"]:checked`);ok=s&&q.opts[+s.value]===q.ans}
+ if(q.st!=='ok'){nTot++;if(ok)nOk++}q.st=ok?'ok':'no';$('q'+i).className='q '+q.st;
+ fb.innerHTML=ok?'<b style="color:#2f6b3a">¡Correcto!</b>':'<b style="color:#9e2a2b">Revisa: ¿mediste \\(\\phi\\) desde el eje \\(Z\\)? ¿Por dónde sale el rayo?</b>';typeset(fb);$('score').textContent=`Correctas: ${nOk} de ${nTot}`}
+function show(i){const q=qs[i],fb=$('fb'+i);fb.innerHTML=q.kind=='num'?`Respuesta: \\(${q.ansT}\\approx${fmt(q.val,4)}\\)`:`Respuesta: \\(\\displaystyle ${q.ans}\\)`;typeset(fb)}
+$('newQ').onclick=newQ;
+const V3=null;
+
+function boot(){const pb=$('preBtns');PRE.forEach(([t,o])=>{const b=document.createElement('button');b.className='btn';b.textContent=t;b.onclick=()=>{Object.entries(o).forEach(([k,v])=>$(k).value=v);upd1(false)};pb.appendChild(b)});
+ btnRow('mBtns',MSOL,S=>S.nom,i=>{mi=i;upd2(true)});V1.st.zoom=1.35;upd1(true);upd2(true);newQ()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+window.addEventListener('load',()=>{if(window.MathJax&&MathJax.startup)MathJax.startup.promise.then(()=>{typeset(document.body)})});
+</script>
+</body>
+</html>
