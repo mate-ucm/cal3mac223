@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Superficies y coordenadas cilíndricas · MAC223</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--p:#0f4c5c;--pl:#e6f0f2;--a:#e09f3e;--ao:#8f5a0a;--al:#fdf4e3;--ok:#2f6b3a;--okl:#e3f1e5;--er:#9e2a2b;--erl:#fbeaea;--ink:#10191c;--mute:#4a5568;--line:#c9d6d9;--bg:#f6f9fa}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Source Sans 3',system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:18px;line-height:1.45}
+header{background:linear-gradient(120deg,var(--p),#0a333e);color:#fff;padding:18px 28px}
+header .k{color:var(--a);font-size:14px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+header h1{margin:4px 0 2px;font-size:30px}header p{margin:0;opacity:.85}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px 28px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{font:600 16px 'Source Sans 3',sans-serif;border:2px solid var(--p);background:#fff;color:var(--p);padding:7px 14px;border-radius:999px;cursor:pointer}
+nav button.on{background:var(--p);color:#fff}
+nav button .n{display:inline-block;background:var(--a);color:#0a333e;border-radius:50%;width:22px;height:22px;line-height:22px;text-align:center;font-size:13px;margin-right:6px}
+main{display:grid;grid-template-columns:minmax(340px,1fr) minmax(360px,1.1fr);gap:20px;padding:20px 28px;max-width:1400px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.step{display:none}.step.on{display:grid}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+.card h2{margin:0 0 8px;color:var(--p);font-size:22px}.card h3{margin:12px 0 6px;color:var(--p);font-size:18px}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.btn{font:600 15px 'Source Sans 3',sans-serif;border:1px solid var(--p);background:var(--pl);color:var(--p);padding:5px 12px;border-radius:8px;cursor:pointer}
+.btn:hover,.btn.on{background:var(--p);color:#fff}
+.btn.acc{border-color:var(--ao);background:var(--al);color:var(--ao)}.btn.acc:hover{background:var(--ao);color:#fff}
+.calc{font-size:17px;background:var(--bg);border-radius:8px;padding:10px 12px;margin:6px 0;line-height:1.75;overflow-x:auto}
+.box{border-left:5px solid var(--p);background:var(--pl);padding:10px 14px;border-radius:8px;margin:10px 0}
+.box.o{border-color:var(--ao);background:var(--al)}.box.g{border-color:var(--ok);background:var(--okl)}.box.r{border-color:var(--er);background:var(--erl)}
+.slider{display:flex;align-items:center;gap:10px;margin:8px 0}.slider input{flex:1}
+.num{font-family:'JetBrains Mono',monospace;font-weight:500}
+canvas{width:100%;background:#fff;border:1px solid var(--line);border-radius:10px;touch-action:none;display:block}
+select{font:600 15px 'Source Sans 3',sans-serif;padding:4px 8px;border-radius:8px;border:1px solid var(--p);color:var(--p)}
+table.t{border-collapse:collapse;width:100%;font-size:16px}table.t td,table.t th{border:1px solid var(--line);padding:4px 8px;text-align:right}table.t th{background:var(--pl);color:var(--p)}
+.q{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0;background:#fff}
+.q.ok{border-color:var(--ok);background:var(--okl)}.q.no{border-color:var(--er);background:var(--erl)}
+.q input[type=text]{font:500 16px 'JetBrains Mono',monospace;width:140px;padding:4px 6px;border:1px solid var(--line);border-radius:6px}
+.q label{display:block;margin:4px 0;cursor:pointer}
+.small{font-size:15px;color:var(--mute)}
+</style>
+<script>
+MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre']},chtml:{scale:1.0}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" id="MathJax-script" async></script>
+</head>
+<body>
+<header><div class="k">MAC223 · Unidad 3 · Sesión 27</div><h1>Superficies y coordenadas cilíndricas</h1>
+<p>Cubre superficies con paralelogramos tangentes, arma la cuña cilíndrica, describe sólidos en cilíndricas y ponte a prueba.</p></header>
+<nav id="tabs"><button class="on" data-t="0"><span class="n">1</span>Área de una superficie</button><button data-t="1"><span class="n">2</span>La cuña cilíndrica</button><button data-t="2"><span class="n">3</span>Sólidos en cilíndricas</button><button data-t="3"><span class="n">4</span>Ponte a prueba</button></nav>
+
+<!-- ===== PESTAÑA 1 ===== -->
+<main class="step on" id="s0">
+<div>
+ <div class="card"><h2>Paralelogramos tangentes</h2>
+  <p>La sombra \(D\) se divide en trocitos. Sobre cada uno, la superficie se reemplaza por su <b>paralelogramo tangente</b>, de área \(\sqrt{1+f_x^2+f_y^2}\,\Delta A\). Cada botón es una superficie del apunte de la <b>Sesión 27</b>, con el momento en que aparece.</p>
+  <div class="btns" id="aBtns"></div>
+  <div id="abBox" style="display:none">
+   <div class="slider"><span><i>a</i> =</span><input type="range" id="pa" min="-4" max="4" step="1" value="2"><span class="num" id="pav"></span></div>
+   <div class="slider"><span><i>b</i> =</span><input type="range" id="pb" min="-4" max="4" step="1" value="2"><span class="num" id="pbv"></span></div>
+  </div>
+  <div class="slider"><span><i>n</i> =</span><input type="range" id="na" min="1" max="24" step="1" value="6"><span class="num" id="nav"></span></div>
+  <div class="slider"><span>trocito:</span><input type="range" id="ta" min="0" max="999" value="400"><span class="num" id="tav"></span></div>
+  <div class="slider"><span></span><input type="range" id="tb" min="0" max="999" value="300"><span class="num" id="tbv"></span></div>
+  <div class="calc" id="patchBox"></div>
+  <div class="calc" id="aSum"></div>
+ </div>
+ <div class="box o" id="aNote"></div>
+</div>
+<div><div class="card"><canvas id="c1" width="760" height="600"></canvas>
+ <div class="btns" id="vb1"></div>
+ <p class="small">La superficie, más oscura donde es más inclinada (mayor factor \(\sqrt{1+f_x^2+f_y^2}\)). El trocito elegido: su sombra en ámbar claro y su paralelogramo tangente en ámbar. Arrastra para girar; rueda, botones o dos dedos para acercar.</p></div></div>
+</main>
+
+<!-- ===== PESTAÑA 2 ===== -->
+<main class="step" id="s1">
+<div>
+ <div class="card"><h2>El trocito de volumen</h2>
+  <p>Como en el <b>Explora y conjetura del ciclo 2 (M4)</b>: el cilindro de radio \(a=3\) y altura \(h=2\) se corta en cuñas. Cada cuña es el trocito polar de la Sesión 25 con una altura \(\Delta z\).</p>
+  <div class="slider"><span><i>r</i> =</span><input type="range" id="wr" min="0" max="1000" value="550"><span class="num" id="wrv"></span></div>
+  <div class="slider"><span>Δ<i>r</i> =</span><input type="range" id="wdr" min="10" max="100" value="40"><span class="num" id="wdrv"></span></div>
+  <div class="slider"><span>Δθ =</span><input type="range" id="wdt" min="5" max="90" value="40"><span class="num" id="wdtv"></span></div>
+  <div class="slider"><span>Δ<i>z</i> =</span><input type="range" id="wdz" min="10" max="150" value="60"><span class="num" id="wdzv"></span></div>
+  <div class="calc" id="wBox"></div>
+ </div>
+ <div class="card"><h3>Todo el cilindro</h3>
+  <div class="slider"><span>cortes:</span><input type="range" id="wn" min="1" max="20" value="4"><span class="num" id="wnv"></span></div>
+  <div class="calc" id="wTot"></div>
+  <div class="box o" id="wNote"></div>
+ </div>
+</div>
+<div><div class="card"><canvas id="c2" width="760" height="600"></canvas>
+ <div class="btns" id="vb2"></div>
+ <p class="small">El cilindro en alambre; la cuña en petróleo y su sombra (el trocito polar) en ámbar claro.</p></div></div>
+</main>
+
+<!-- ===== PESTAÑA 3 ===== -->
+<main class="step" id="s2">
+<div>
+ <div class="card"><h2>Describir en cilíndricas</h2>
+  <p>Cada botón es un sólido del apunte de la <b>Sesión 27</b>, con el momento en que aparece. Elige un punto \((r,\theta)\) de la sombra: la recta vertical <b>entra</b> al sólido por una superficie y <b>sale</b> por otra.</p>
+  <div class="btns" id="cBtns"></div>
+  <div class="slider"><span><i>r</i> =</span><input type="range" id="cr" min="0" max="1000" value="500"><span class="num" id="crv"></span></div>
+  <div class="slider"><span>θ =</span><input type="range" id="ct" min="0" max="1000" value="120"><span class="num" id="ctv"></span></div>
+  <div class="calc" id="cLine"></div>
+  <div class="calc" id="cInt"></div>
+  <div class="box g" id="cVal"></div>
+ </div>
+ <div class="box o" id="cNote"></div>
+</div>
+<div><div class="card"><canvas id="c3" width="760" height="600"></canvas>
+ <div class="btns" id="vb3"></div>
+ <p class="small">Sólido en petróleo transparente; su sombra (en polares) en ámbar claro. La parte de la recta dentro del sólido, en ámbar oscuro, de «entra» a «sale».</p></div></div>
+</main>
+
+<!-- ===== PESTAÑA 4 ===== -->
+<main class="step" id="s3" style="grid-template-columns:1fr">
+<div class="card"><h2>Ponte a prueba</h2>
+ <p>Ejercicios al azar: áreas de superficies, volúmenes e integrales en cilíndricas, y errores típicos. Puedes escribir decimales con coma o punto, fracciones, \(\pi\) como <span class="num">pi</span> y raíces como <span class="num">sqrt(14)</span>: por ejemplo <span class="num">3sqrt(14)</span>, <span class="num">32pi/3</span> o <span class="num">11,22</span>.</p>
+ <div class="btns"><button class="btn acc" id="newQ">Nuevos ejercicios</button><span class="num" id="score" style="align-self:center;margin-left:10px"></span></div>
+ <div id="quiz"></div>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const fmt=(v,d=4)=>{const s=(Math.round(v*10**d)/10**d).toString();return s.replace('.',',')};
+let mjQ=Promise.resolve();
+const typeset=el=>{if(window.MathJax&&MathJax.typesetPromise){mjQ=mjQ.then(()=>{MathJax.typesetClear&&MathJax.typesetClear([el]);return MathJax.typesetPromise([el])}).catch(()=>{})}};
+function simp(f,a,b,n=200){if(b<=a)return 0;const h=(b-a)/n;let s=f(a)+f(b);for(let i=1;i<n;i++)s+=(i%2?4:2)*f(a+i*h);return s*h/3}
+const FONT="'Source Sans 3', sans-serif";
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('#tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+ document.querySelectorAll('.step').forEach((s,i)=>s.classList.toggle('on',i==b.dataset.t));
+ [V1,V2,V3][b.dataset.t]&&[V1,V2,V3][b.dataset.t].draw()});
+function btnRow(id,list,label,onPick,start=0){const box=$(id);box.innerHTML='';list.forEach((it,i)=>{const b=document.createElement('button');b.className='btn'+(i==start?' on':'');b.innerHTML=label(it,i);
+ b.onclick=()=>{box.querySelectorAll('.btn').forEach(x=>x.classList.toggle('on',x===b));onPick(i)};box.appendChild(b)});typeset(box)}
+
+// ---------- Visor 3D (x al frente, y a la derecha, z arriba) ----------
+function Viewer(cid,vbid,scene){const cv=$(cid),g=cv.getContext('2d'),st={rotA:2.4,rotE:0.42,zoom:1};
+ const V={st,g,cv,box:[0,1,0,1,0,1],
+  setBox(b){this.box=b},
+  P(x,y,z){const [x0,x1,y0,y1,z0,z1]=this.box,L=Math.max(x1-x0,y1-y0,z1-z0)||1,u=(x-(x0+x1)/2)/L,v=-(y-(y0+y1)/2)/L,w=(z-(z0+z1)/2)/L,
+   ca=Math.cos(st.rotA),sa=Math.sin(st.rotA),ce=Math.cos(st.rotE),se=Math.sin(st.rotE),X=u*ca-v*sa,Y=u*sa+v*ca;return {x:X,y:-(w*ce)+Y*se,d:Y*ce+w*se}},
+  T(q){const sc=Math.min(cv.width,cv.height)*0.68*st.zoom;return [cv.width/2+q.x*sc,cv.height*0.53+q.y*sc]},
+  S(x,y,z){return this.T(this.P(x,y,z))},
+  draw(){g.clearRect(0,0,cv.width,cv.height);scene(V)},
+  faces(list){list.sort((A,B)=>A.d-B.d);list.forEach(f=>{g.beginPath();f.q.forEach((t,k)=>{const s=V.T(t);k?g.lineTo(...s):g.moveTo(...s)});g.closePath();
+   g.globalAlpha=f.al;g.fillStyle=f.col;g.fill();g.globalAlpha=f.la??1;if(f.lc){g.strokeStyle=f.lc;g.lineWidth=f.lw||0.7;g.stroke()}g.globalAlpha=1})},
+  face(list,pts,col,al,lc,lw){const q=pts.map(p=>V.P(...p));list.push({q,d:q.reduce((s,t)=>s+t.d,0)/q.length,col,al,lc,lw})},
+  axes(e){const [x0,x1,y0,y1,z0,z1]=this.box,ex=e??0.18*Math.max(x1-x0,y1-y0,z1-z0);
+   const ax=(p0,p1,lab)=>{const A=V.S(...p0),B=V.S(...p1);[['rgba(255,255,255,0.9)',4],['#10191c',1.6]].forEach(([c,w])=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(...A);g.lineTo(...B);g.stroke()});
+    const an=Math.atan2(B[1]-A[1],B[0]-A[0]);g.fillStyle='#10191c';g.beginPath();g.moveTo(...B);g.lineTo(B[0]-11*Math.cos(an-0.35),B[1]-11*Math.sin(an-0.35));g.lineTo(B[0]-11*Math.cos(an+0.35),B[1]-11*Math.sin(an+0.35));g.closePath();g.fill();
+    g.font="bold 20px "+FONT;g.fillText(lab,B[0]+10*Math.cos(an)-5,B[1]+10*Math.sin(an)+6)};
+   ax([Math.min(0,x0),0,0],[x1+ex,0,0],'x');ax([0,Math.min(0,y0),0],[0,y1+ex,0],'y');ax([0,0,Math.min(0,z0)],[0,0,z1+ex],'z')}};
+ const ptrs=new Map();let pinch0=null;const setZoom=z=>{st.zoom=Math.max(0.4,Math.min(3,z));V.draw()};
+ cv.onpointerdown=e=>{ptrs.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId);if(ptrs.size==2){const [a,b]=[...ptrs.values()];pinch0={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:st.zoom}}};
+ const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=null};cv.onpointerup=up;cv.onpointercancel=up;
+ cv.onpointermove=e=>{if(!ptrs.has(e.pointerId))return;const old=ptrs.get(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+  if(ptrs.size==2&&pinch0){const [a,b]=[...ptrs.values()];setZoom(pinch0.z*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch0.d);return}
+  st.rotA+=(e.clientX-old[0])*0.01;st.rotE=Math.max(-0.2,Math.min(1.5,st.rotE+(e.clientY-old[1])*0.01));V.draw()};
+ cv.addEventListener('wheel',e=>{e.preventDefault();setZoom(st.zoom*(e.deltaY<0?1.1:1/1.1))},{passive:false});
+ const vb=$(vbid);[['Vista inicial',()=>{st.rotA=2.4;st.rotE=0.42;st.zoom=1}],['Desde arriba',()=>{st.rotA=0;st.rotE=1.5}],['De frente',()=>{st.rotA=0;st.rotE=0.05}],['De lado',()=>{st.rotA=Math.PI/2;st.rotE=0.05}],['＋ Acercar',()=>{st.zoom=Math.min(3,st.zoom*1.2)}],['− Alejar',()=>{st.zoom=Math.max(0.4,st.zoom/1.2)}]]
+  .forEach(([t,f],i)=>{const b=document.createElement('button');b.className='btn'+(i>3?' acc':'');b.textContent=t;b.onclick=()=>{f();V.draw()};vb.appendChild(b)});
+ return V}
+
+
+const PI=Math.PI;
+const piT=v=>{for(const q of [1,2,3,4,6,12]){const p=v/PI*q;if(Math.abs(p-Math.round(p))<1e-9){const P=Math.round(p);if(P==0)return '0';const num=P==1?'\\pi':P+'\\pi';return q==1?num:`\\tfrac{${P==1?'':P}\\pi}{${q}}`}}return fmt(v,4)};
+
+// ---------- Pestaña 1 ----------
+const SURF=[
+ {nom:'M4 ciclo 1 · Explora: plano \\(z=ax+by\\)',k:'rect',ab:true,a0:0,a1:1,lo:()=>0,hi:()=>1,
+  f:(x,y,P)=>P.a*x+P.b*y,fx:(x,y,P)=>P.a,fy:(x,y,P)=>P.b,fT:P=>`z=${P.a}x${P.b<0?'':'+'}${P.b}y`,DT:'[0,1]\\times[0,1]',
+  ex:P=>Math.sqrt(1+P.a*P.a+P.b*P.b),exT:P=>`\\sqrt{1+${P.a*P.a}+${P.b*P.b}}=\\sqrt{${1+P.a*P.a+P.b*P.b}}`,
+  note:'Para un plano el factor \\(\\sqrt{1+a^2+b^2}\\) es el mismo en todos los trocitos: la suma da el valor exacto para todo \\(n\\). Cambia \\(a\\) y \\(b\\) y compara con tu tabla del Explora.'},
+ {nom:'M4 ciclo 1 · Ejemplo 1: plano \\(3x+2y+z=6\\)',k:'rect',a0:0,a1:2,lo:()=>0,hi:x=>3-1.5*x,
+  f:(x,y)=>6-3*x-2*y,fx:()=>-3,fy:()=>-2,fT:()=>'z=6-3x-2y',DT:'\\text{triángulo de vértices }(0,0),(2,0),(0,3)',ex:()=>3*Math.sqrt(14),exT:()=>'3\\sqrt{14}',
+  note:'La sombra es un triángulo de área \\(3\\) y el factor es \\(\\sqrt{14}\\) en todas partes: \\(A=3\\sqrt{14}\\).'},
+ {nom:'M4 ciclo 1 · Tu turno: \\(z=x^2+y^2\\)',k:'pol',R:1,f:(x,y)=>x*x+y*y,fx:(x,y)=>2*x,fy:(x,y)=>2*y,fT:()=>'z=x^2+y^2',DT:'r\\le1',
+  ex:()=>PI/6*(5*Math.sqrt(5)-1),exT:()=>'\\tfrac{\\pi}{6}\\bigl(5\\sqrt5-1\\bigr)',note:'Cerca del borde el paraboloide es más inclinado: los paralelogramos de afuera son más grandes que su sombra.'},
+ {nom:'M3 · El invernadero: \\(z=4-x^2-y^2\\)',k:'pol',R:2,f:(x,y)=>4-x*x-y*y,fx:(x,y)=>-2*x,fy:(x,y)=>-2*y,fT:()=>'z=4-x^2-y^2',DT:'r\\le2',
+  ex:()=>PI/6*(17*Math.sqrt(17)-1),exT:()=>'\\tfrac{\\pi}{6}\\bigl(17\\sqrt{17}-1\\bigr)',lente:true,
+  note:'<b>Lente docente.</b> \\(\\iint_Df\\,dA=8\\pi\\approx25{,}1\\) es el <i>volumen</i> de aire (m³), no el área del plástico (≈ 36,2 m²).'},
+ {nom:'M5 · Ejercicio 1: el domo',k:'pol',R:10,f:(x,y)=>Math.sqrt(Math.max(0,100-x*x-y*y)),fx:(x,y)=>-x/Math.sqrt(Math.max(1e-9,100-x*x-y*y)),fy:(x,y)=>-y/Math.sqrt(Math.max(1e-9,100-x*x-y*y)),
+  fT:()=>'z=\\sqrt{100-x^2-y^2}',DT:'r\\le10',ex:()=>200*PI,exT:()=>'200\\pi',
+  note:'En el borde la cúpula es vertical y el factor crece sin límite: las sumas se acercan a \\(200\\pi\\) más lento. Es la integral impropia del ejercicio.'},
+ {nom:'M5 · Ejercicio 4: silla \\(z=xy\\)',k:'pol',R:1,f:(x,y)=>x*y,fx:(x,y)=>y,fy:(x,y)=>x,fT:()=>'z=xy',DT:'r\\le1',ex:()=>2*PI/3*(2*Math.sqrt(2)-1),exT:()=>'\\tfrac{2\\pi}{3}\\bigl(2\\sqrt2-1\\bigr)',
+  note:'El factor es \\(\\sqrt{1+x^2+y^2}=\\sqrt{1+r^2}\\): solo depende de \\(r\\), aunque la superficie no sea de revolución.'},
+ {nom:'M7 · R2: \\(z=y^2\\)',k:'rect',a0:0,a1:1,lo:()=>0,hi:()=>1,f:(x,y)=>y*y,fx:()=>0,fy:(x,y)=>2*y,fT:()=>'z=y^2',DT:'[0,1]\\times[0,1]',
+  ex:()=>Math.sqrt(5)/2+Math.log(2+Math.sqrt(5))/4,exT:()=>'\\tfrac{\\sqrt5}{2}+\\tfrac14\\ln\\bigl(2+\\sqrt5\\bigr)',note:'Un cilindro parabólico: el factor \\(\\sqrt{1+4y^2}\\) no depende de \\(x\\).'},
+ {nom:'M7 · R3: \\(z=9-x^2-y^2\\)',k:'pol',R:3,f:(x,y)=>9-x*x-y*y,fx:(x,y)=>-2*x,fy:(x,y)=>-2*y,fT:()=>'z=9-x^2-y^2',DT:'r\\le3',
+  ex:()=>PI/6*(37*Math.sqrt(37)-1),exT:()=>'\\tfrac{\\pi}{6}\\bigl(37\\sqrt{37}-1\\bigr)',note:'Compara con el ticket T2: el volumen bajo este techo es \\(\\tfrac{81\\pi}{2}\\approx127{,}2\\), un número de otra naturaleza (m³).'}];
+let ai=0;const PAR=()=>({a:+$('pa').value,b:+$('pb').value});
+// rejilla: devuelve celdas con esquinas (x,y), centro, área de la sombra
+function cells(S,n){const P=PAR(),out=[];
+ if(S.k=='rect'){for(let i=0;i<n;i++){const x0=S.a0+(S.a1-S.a0)*i/n,x1=S.a0+(S.a1-S.a0)*(i+1)/n,xm=(x0+x1)/2;for(let j=0;j<n;j++){
+   const yy=(x,t)=>S.lo(x)+(S.hi(x)-S.lo(x))*t,cs=[[x0,yy(x0,j/n)],[x1,yy(x1,j/n)],[x1,yy(x1,(j+1)/n)],[x0,yy(x0,(j+1)/n)]],ym=yy(xm,(j+.5)/n);
+   out.push({i,j,cs,c:[xm,ym],dA:(x1-x0)*(S.hi(xm)-S.lo(xm))/n})}}}
+ else{const m=4*n;for(let i=0;i<n;i++){const r0=S.R*i/n,r1=S.R*(i+1)/n,rm=(r0+r1)/2;for(let j=0;j<m;j++){const t0=2*PI*j/m,t1=2*PI*(j+1)/m,tm=(t0+t1)/2;
+   out.push({i,j,cs:[[r0*Math.cos(t0),r0*Math.sin(t0)],[r1*Math.cos(t0),r1*Math.sin(t0)],[r1*Math.cos(t1),r1*Math.sin(t1)],[r0*Math.cos(t1),r0*Math.sin(t1)]],c:[rm*Math.cos(tm),rm*Math.sin(tm)],dA:rm*(r1-r0)*(t1-t0)})}}}
+ out.forEach(q=>{const [x,y]=q.c;q.fac=Math.sqrt(1+S.fx(x,y,P)**2+S.fy(x,y,P)**2)});return out}
+const sums=(S,n)=>{let A=0,D=0,F=0;const P=PAR();cells(S,n).forEach(q=>{A+=q.fac*q.dA;D+=q.dA;F+=S.f(q.c[0],q.c[1],P)*q.dA});return {A,D,F}};
+function selCell(S,n){const cs=cells(S,n),ni=n,nj=S.k=='rect'?n:4*n,i=Math.min(ni-1,Math.floor(+$('ta').value/1000*ni)),j=Math.min(nj-1,Math.floor(+$('tb').value/1000*nj));return cs.find(q=>q.i==i&&q.j==j)}
+function upd1(full){const S=SURF[ai],P=PAR(),n=+$('na').value;$('abBox').style.display=S.ab?'':'none';$('pav').textContent=P.a;$('pbv').textContent=P.b;
+ $('nav').textContent=S.k=='rect'?`${n}×${n} trocitos`:`${n} anillos × ${4*n} sectores`;const q=selCell(S,n);
+ $('tav').textContent=S.k=='rect'?'columna '+(q.i+1):'anillo '+(q.i+1);$('tbv').textContent=S.k=='rect'?'fila '+(q.j+1):'sector '+(q.j+1);
+ $('patchBox').innerHTML=`Trocito elegido: sombra \\(\\Delta A=${fmt(q.dA,4)}\\), factor \\(\\sqrt{1+f_x^2+f_y^2}=${fmt(q.fac,4)}\\).<br>Área del paralelogramo tangente: \\(${fmt(q.fac*q.dA,4)}\\) (${fmt(100*(q.fac-1),1)} % más que su sombra).`;
+ if(full||full==='n'){const s=sums(S,n),E=S.ex(P);
+  const rows=[1,2,4,8,16,32,64].map(m=>{const t=sums(S,m).A;return `<tr${m==n?' style="background:#fdf4e3"':''}><td>${m}</td><td class="num">${fmt(t,5)}</td><td class="num">${fmt(Math.abs(t-E),5)}</td></tr>`}).join('');
+  $('aSum').innerHTML=`Superficie \\(${S.fT(P)}\\) sobre \\(D:\\ ${S.DT}\\).<br>Suma de paralelogramos: <b class="num">${fmt(s.A,5)}</b> &nbsp; · &nbsp; exacto: \\(A(S)=${S.exT(P)}\\approx${fmt(E,5)}\\)<br>Área de la sombra: \\(A(D)\\approx${fmt(s.D,4)}\\)`+(S.lente?` &nbsp; · &nbsp; \\(\\iint_Df\\,dA\\approx${fmt(s.F,4)}\\)`:'')+
+   `<table class="t" style="margin-top:8px;font-size:15px"><tr><th>\\(n\\)</th><th>suma</th><th>error</th></tr>${rows}</table>`;
+  $('aNote').innerHTML=S.note;[$('aSum'),$('aNote')].forEach(typeset)}
+ typeset($('patchBox'));V1.draw()}
+['na'].forEach(id=>{$(id).oninput=()=>{const S=SURF[ai],n=+$(id).value;$('nav').textContent=S.k=='rect'?`${n}×${n} trocitos`:`${n} anillos × ${4*n} sectores`;V1.draw()};$(id).onchange=()=>upd1(true)});
+['ta','tb'].forEach(id=>{$(id).oninput=()=>V1.draw();$(id).onchange=()=>upd1(false)});
+['pa','pb'].forEach(id=>{$(id).oninput=()=>{$('pav').textContent=$('pa').value;$('pbv').textContent=$('pb').value;V1.draw()};$(id).onchange=()=>upd1(true)});
+const V1=Viewer('c1','vb1',V=>{const S=SURF[ai],P=PAR(),n=Math.min(+$('na').value,24),cs=cells(S,n),g=V.g;
+ let b=[1e9,-1e9,1e9,-1e9,1e9,-1e9];cs.forEach(q=>q.cs.forEach(([x,y])=>{const z=S.f(x,y,P);b=[Math.min(b[0],x),Math.max(b[1],x),Math.min(b[2],y),Math.max(b[3],y),Math.min(b[4],z,0),Math.max(b[5],z,0)]}));V.setBox(b);
+ const zf=Math.min(0,b[4]),maxF=Math.max(...cs.map(q=>Math.min(q.fac,8))),fl=[];
+ cs.forEach(q=>{const t=(Math.min(q.fac,8)-1)/((maxF-1)||1);V.face(fl,q.cs.map(([x,y])=>[x,y,S.f(x,y,P)]),`rgb(${Math.round(215-170*t)},${Math.round(232-130*t)},${Math.round(236-118*t)})`,0.92,'rgba(15,76,92,0.45)',0.5)});
+ const q=selCell(S,n);
+ // sombra en el piso
+ g.beginPath();q.cs.forEach(([x,y],k)=>{const s=V.S(x,y,zf);k?g.lineTo(...s):g.moveTo(...s)});g.closePath();g.fillStyle='#f3dcb3';g.fill();g.strokeStyle='#8f5a0a';g.lineWidth=1.5;g.stroke();
+ V.faces(fl);
+ const [xc,yc]=q.c,zc=S.f(xc,yc,P),fx=S.fx(xc,yc,P),fy=S.fy(xc,yc,P),tp=q.cs.map(([x,y])=>[x,y,zc+fx*(x-xc)+fy*(y-yc)]);
+ g.setLineDash([4,4]);g.strokeStyle='rgba(143,90,10,0.8)';g.lineWidth=1;tp.forEach(([x,y,z])=>{g.beginPath();g.moveTo(...V.S(x,y,zf));g.lineTo(...V.S(x,y,z));g.stroke()});g.setLineDash([]);
+ g.beginPath();tp.forEach((p,k)=>{const s=V.S(...p);k?g.lineTo(...s):g.moveTo(...s)});g.closePath();g.globalAlpha=0.9;g.fillStyle='#e09f3e';g.fill();g.globalAlpha=1;g.strokeStyle='#8f5a0a';g.lineWidth=2;g.stroke();
+ V.axes()});
+
+// ---------- Pestaña 2 ----------
+const WA=3,WH=2,T0=20*PI/180;
+const wv=()=>{const dr=+$('wdr').value/100,r=(WA-dr)*(+$('wr').value)/1000,dt=(+$('wdt').value)*PI/180,dz=+$('wdz').value/100;return {r,dr,dt,dz,z0:(WH-dz)/2}};
+function upd2(full){const w=wv();$('wrv').textContent=fmt(w.r,3);$('wdrv').textContent=fmt(w.dr,2);$('wdtv').textContent=$('wdt').value+'° = '+fmt(w.dt,4);$('wdzv').textContent=fmt(w.dz,2);
+ const ex=(w.r+w.dr/2)*w.dr*w.dt*w.dz,inn=w.r*w.dr*w.dt*w.dz,no=w.dr*w.dt*w.dz;
+ $('wBox').innerHTML=`Volumen exacto de la cuña: \\(\\tfrac{(r+\\Delta r)^2-r^2}{2}\\,\\Delta\\theta\\,\\Delta z=\\bigl(r+\\tfrac{\\Delta r}{2}\\bigr)\\Delta r\\,\\Delta\\theta\\,\\Delta z=\\) <b class="num">${fmt(ex,5)}</b><br>
+ Con \\(r\\) del borde interior: \\(r\\,\\Delta r\\,\\Delta\\theta\\,\\Delta z=\\) <span class="num">${fmt(inn,5)}</span><br>Sin el factor \\(r\\): \\(\\Delta r\\,\\Delta\\theta\\,\\Delta z=\\) <span class="num">${fmt(no,5)}</span>`;
+ const n=+$('wn').value;$('wnv').textContent=`${n} en r, ${4*n} en θ, ${n} en z`;
+ if(full){let S1=0,S0=0;const dr=WA/n,dt=2*PI/(4*n),dz=WH/n;for(let i=0;i<n;i++){S1+=(i+.5)*dr*dr*dt*dz*4*n*n;S0+=dr*dt*dz*4*n*n}
+  $('wTot').innerHTML=`Cilindro de radio \\(a=3\\) y altura \\(h=2\\), con \\(${n}\\cdot${4*n}\\cdot${n}=${4*n**3}\\) cuñas:<br>\\(\\sum r\\,\\Delta r\\,\\Delta\\theta\\,\\Delta z=\\) <b class="num">${fmt(S1,4)}</b> \\(=18\\pi=\\pi a^2h\\) (para todo número de cortes).<br>
+  Sin el factor \\(r\\): \\(\\sum\\Delta r\\,\\Delta\\theta\\,\\Delta z=\\) <span class="num">${fmt(S0,4)}</span> \\(=12\\pi=2\\pi ah\\): el área del manto, no el volumen.`;
+  $('wNote').innerHTML='Con \\(r\\) en el centro de cada anillo la suma es exacta. Elegimos \\(a=3\\) para que no pase lo de la Sesión 25: con \\(a=2\\), \\(\\pi a^2h\\) y \\(2\\pi ah\\) coinciden por casualidad.';
+  [$('wTot'),$('wNote')].forEach(typeset)}
+ typeset($('wBox'));V2.draw()}
+['wr','wdr','wdt','wdz'].forEach(id=>{$(id).oninput=()=>{const w=wv();$('wrv').textContent=fmt(w.r,3);$('wdrv').textContent=fmt(w.dr,2);$('wdtv').textContent=$('wdt').value+'°';$('wdzv').textContent=fmt(w.dz,2);V2.draw()};$(id).onchange=()=>upd2(false)});
+$('wn').oninput=()=>{$('wnv').textContent=$('wn').value};$('wn').onchange=()=>upd2(true);
+const V2=Viewer('c2','vb2',V=>{const w=wv(),g=V.g;V.setBox([-WA,WA,-WA,WA,0,WH]);
+ g.strokeStyle='rgba(15,76,92,0.45)';g.lineWidth=1;[0,WH].forEach(z=>{g.beginPath();for(let k=0;k<=80;k++){const t=2*PI*k/80,s=V.S(WA*Math.cos(t),WA*Math.sin(t),z);k?g.lineTo(...s):g.moveTo(...s)}g.stroke()});
+ for(let k=0;k<12;k++){const t=2*PI*k/12;g.beginPath();g.moveTo(...V.S(WA*Math.cos(t),WA*Math.sin(t),0));g.lineTo(...V.S(WA*Math.cos(t),WA*Math.sin(t),WH));g.stroke()}
+ const M=16,arc=(r,z,rev)=>{const a=[];for(let k=0;k<=M;k++){const t=T0+w.dt*(rev?M-k:k)/M;a.push([r*Math.cos(t),r*Math.sin(t),z])}return a};
+ const r0=w.r,r1=w.r+w.dr,za=w.z0,zb=w.z0+w.dz;
+ g.beginPath();[...arc(r0,0),...arc(r1,0,true)].forEach((p,k)=>{const s=V.S(...p);k?g.lineTo(...s):g.moveTo(...s)});g.closePath();g.fillStyle='#f3dcb3';g.fill();g.strokeStyle='#8f5a0a';g.stroke();
+ const fl=[];for(let k=0;k<M;k++){const t=T0+w.dt*k/M,u=T0+w.dt*(k+1)/M,P=(r,t,z)=>[r*Math.cos(t),r*Math.sin(t),z];
+  V.face(fl,[P(r1,t,za),P(r1,u,za),P(r1,u,zb),P(r1,t,zb)],'#5f8f9b',0.85);V.face(fl,[P(r0,t,za),P(r0,u,za),P(r0,u,zb),P(r0,t,zb)],'#5f8f9b',0.85);
+  V.face(fl,[P(r0,t,zb),P(r1,t,zb),P(r1,u,zb),P(r0,u,zb)],'#3d7383',0.9);V.face(fl,[P(r0,t,za),P(r1,t,za),P(r1,u,za),P(r0,u,za)],'#3d7383',0.9)}
+ [T0,T0+w.dt].forEach(t=>{const P=(r,z)=>[r*Math.cos(t),r*Math.sin(t),z];V.face(fl,[P(r0,za),P(r1,za),P(r1,zb),P(r0,zb)],'#4a8292',0.9,'#0f4c5c',1)});
+ V.faces(fl);g.setLineDash([4,4]);g.strokeStyle='#8f5a0a';g.beginPath();g.moveTo(...V.S(0,0,0));g.lineTo(...V.S(r1*Math.cos(T0),r1*Math.sin(T0),0));g.moveTo(...V.S(0,0,0));g.lineTo(...V.S(r1*Math.cos(T0+w.dt),r1*Math.sin(T0+w.dt),0));g.stroke();g.setLineDash([]);
+ V.axes(1)});
+
+// ---------- Pestaña 3 ----------
+const SOLC=[
+ {nom:'M4 ciclo 2 · Explora: el cilindro',R:3,u1:()=>0,u2:()=>2,u1T:'0',u2T:'2',RT:'3',f:()=>1,fT:'1',valT:'18\\pi',VT:'18\\pi',note:'Con \\(a=3\\), \\(h=2\\): \\(\\pi a^2h=18\\pi\\). Si se olvida el \\(r\\), da \\(2\\pi ah=12\\pi\\), el área del manto.'},
+ {nom:'M4 ciclo 2 · Ejemplo 2: el aire del invernadero',R:2,u1:()=>0,u2:r=>4-r*r,u1T:'0',u2T:'4-r^2',RT:'2',f:r=>r*r,fT:'r^2',valT:'\\tfrac{32\\pi}{3}',VT:'8\\pi',note:'El integrando \\(x^2+y^2\\) es \\(r^2\\); con el factor \\(r\\) del \\(dV\\) queda \\(r^3\\). El volumen de aire es \\(8\\pi\\) m³ (M3).'},
+ {nom:'M4 ciclo 2 · Tu turno: entre cono y paraboloide',R:1,u1:r=>r,u2:r=>2-r*r,u1T:'r',u2T:'2-r^2',RT:'1',f:()=>1,fT:'1',valT:'\\tfrac{5\\pi}{6}',VT:'\\tfrac{5\\pi}{6}',note:'La sombra termina donde las superficies se cortan: \\(r=2-r^2\\Rightarrow r=1\\). En \\(r=1\\) el tramo de la recta mide cero.'},
+ {nom:'M5 · Ejercicio 3: el poste',R:0.2,u1:()=>0,u2:()=>4,u1T:'0',u2T:'4',RT:'0{,}2',f:r=>600*(1+5*r),fT:'600(1+5r)',valT:'160\\pi\\ \\text{kg}',VT:'0{,}16\\pi',note:'La densidad depende solo de \\(r\\): las capas de afuera pesan más. Gira la vista: es un poste muy delgado.'},
+ {nom:'M5 · Ejercicio 6: el estanque en bisel',R:2,u1:()=>0,u2:(r,t)=>6-r*Math.sin(t),u1T:'0',u2T:'6-r\\,\\mathrm{sen}\\,\\theta',RT:'2',f:()=>1,fT:'1',valT:'24\\pi',VT:'24\\pi',note:'El techo inclinado sube por un lado lo que baja por el otro: el término con \\(\\mathrm{sen}\\,\\theta\\) se anula y queda el cilindro de altura 6.'},
+ {nom:'M7 · R4: \\(\\sqrt{x^2+y^2}\\) en un cilindro',R:2,u1:()=>0,u2:()=>4,u1T:'0',u2T:'4',RT:'2',f:r=>r,fT:'r',valT:'\\tfrac{64\\pi}{3}',VT:'16\\pi',note:'\\(\\sqrt{x^2+y^2}=r\\), y con el factor del \\(dV\\) se integra \\(r^2\\).'},
+ {nom:'M7 · R5: cilindro bajo una esfera',R:1,u1:()=>0,u2:r=>Math.sqrt(4-r*r),u1T:'0',u2T:'\\sqrt{4-r^2}',RT:'1',f:()=>1,fT:'1',valT:'\\tfrac{2\\pi}{3}\\bigl(8-3\\sqrt3\\bigr)',VT:'\\tfrac{2\\pi}{3}\\bigl(8-3\\sqrt3\\bigr)',note:'El techo es la esfera \\(x^2+y^2+z^2=4\\): en cilíndricas, \\(z=\\sqrt{4-r^2}\\).'},
+ {nom:'M7 · R6: el cono con densidad \\(z\\)',R:2,u1:r=>r,u2:()=>2,u1T:'r',u2T:'2',RT:'2',f:(r,t,z)=>z,fT:'z',valT:'4\\pi',VT:'\\tfrac{8\\pi}{3}',note:'La recta vertical entra por el cono \\(z=r\\) y sale por la tapa \\(z=2\\).'}];
+let ci=0;
+const cur3=()=>{const S=SOLC[ci];return {S,r:S.R*(0.001+0.998*(+$('cr').value)/1000),t:2*PI*(+$('ct').value)/1000}};
+const val3=S=>simp(t=>simp(r=>simp(z=>S.f(r,t,z)*r,S.u1(r,t),S.u2(r,t),16),0,S.R,80),0,2*PI,48);
+const vol3=S=>simp(t=>simp(r=>(S.u2(r,t)-S.u1(r,t))*r,0,S.R,200),0,2*PI,48);
+function upd3(full){const {S,r,t}=cur3();$('crv').textContent=fmt(r,3);$('ctv').textContent=fmt(t,3)+' ('+fmt(t*180/PI,1)+'°)';const a=S.u1(r,t),b=S.u2(r,t);
+ $('cLine').innerHTML=`Punto de la sombra: \\(r=${fmt(r,3)},\\ \\theta=${fmt(t,3)}\\).<br>La recta vertical <b>entra</b> en \\(z=${S.u1T}=${fmt(a,3)}\\) y <b>sale</b> en \\(z=${S.u2T}=${fmt(b,3)}\\).`;
+ if(full){$('cInt').innerHTML=`En cilíndricas: \\(0\\le\\theta\\le2\\pi,\\ 0\\le r\\le${S.RT},\\ ${S.u1T}\\le z\\le${S.u2T}\\)<br>\\(\\displaystyle\\int_0^{2\\pi}\\!\\int_0^{${S.RT}}\\!\\int_{${S.u1T}}^{${S.u2T}}${S.fT=='1'?'':S.fT+'\\cdot'}\\,r\\,dz\\,dr\\,d\\theta\\)`;
+  $('cVal').innerHTML=`Valor de la integral: \\(${S.valT}\\approx\\) <span class="num">${fmt(val3(S),4)}</span> &nbsp; · &nbsp; volumen del sólido: \\(${S.VT}\\approx\\) <span class="num">${fmt(vol3(S),4)}</span>`;
+  $('cNote').innerHTML=S.note;[$('cInt'),$('cVal'),$('cNote')].forEach(typeset)}
+ typeset($('cLine'));V3.draw()}
+['cr','ct'].forEach(id=>{$(id).oninput=()=>{const {S,r,t}=cur3();$('crv').textContent=fmt(r,3);$('ctv').textContent=fmt(t*180/PI,1)+'°';$('cLine').innerHTML=`r = ${fmt(r,3)}, θ = ${fmt(t,3)}: entra en z = ${fmt(S.u1(r,t),3)}, sale en z = ${fmt(S.u2(r,t),3)}`;V3.draw()};$(id).onchange=()=>upd3(false)});
+const V3=Viewer('c3','vb3',V=>{const {S,r,t}=cur3(),g=V.g,nr=12,nt=48;let zmin=0,zmax=0;
+ for(let i=0;i<=nr;i++)for(let j=0;j<nt;j++){const rr=S.R*i/nr,tt=2*PI*j/nt;zmin=Math.min(zmin,S.u1(rr,tt));zmax=Math.max(zmax,S.u2(rr,tt))}
+ V.setBox([-S.R,S.R,-S.R,S.R,zmin,zmax]);const P=(rr,tt,z)=>[rr*Math.cos(tt),rr*Math.sin(tt),z];
+ g.beginPath();for(let k=0;k<=60;k++){const s=V.S(...P(S.R,2*PI*k/60,zmin));k?g.lineTo(...s):g.moveTo(...s)}g.closePath();g.fillStyle='#f3dcb3';g.globalAlpha=0.8;g.fill();g.globalAlpha=1;g.strokeStyle='#8f5a0a';g.stroke();
+ const fl=[];for(let i=0;i<nr;i++)for(let j=0;j<nt;j++){const r0=S.R*i/nr,r1=S.R*(i+1)/nr,t0=2*PI*j/nt,t1=2*PI*(j+1)/nt;
+  [[S.u2,'#5f8f9b'],[S.u1,'#9fbfc7']].forEach(([u,c])=>V.face(fl,[P(r0,t0,u(r0,t0)),P(r1,t0,u(r1,t0)),P(r1,t1,u(r1,t1)),P(r0,t1,u(r0,t1))],c,0.3,'rgba(15,76,92,0.3)',0.4))}
+ for(let j=0;j<nt;j++){const t0=2*PI*j/nt,t1=2*PI*(j+1)/nt,R=S.R;if(S.u2(R,t0)-S.u1(R,t0)>1e-6)V.face(fl,[P(R,t0,S.u1(R,t0)),P(R,t1,S.u1(R,t1)),P(R,t1,S.u2(R,t1)),P(R,t0,S.u2(R,t0))],'#5f8f9b',0.22,'rgba(15,76,92,0.3)',0.4)}
+ V.faces(fl);
+ const A0=V.S(...P(r,t,zmin)),A=V.S(...P(r,t,S.u1(r,t))),B=V.S(...P(r,t,S.u2(r,t))),Z=V.S(...P(r,t,zmax+0.3*(zmax-zmin)));
+ g.setLineDash([6,5]);g.strokeStyle='#4a5568';g.lineWidth=1.5;g.beginPath();g.moveTo(...A0);g.lineTo(...Z);g.stroke();g.setLineDash([]);
+ g.fillStyle='#8f5a0a';g.beginPath();g.arc(...A0,5,0,7);g.fill();g.strokeStyle='#e09f3e';g.lineWidth=7;g.beginPath();g.moveTo(...A);g.lineTo(...B);g.stroke();
+ [A,B].forEach(p=>{g.fillStyle='#8f5a0a';g.beginPath();g.arc(...p,6,0,7);g.fill()});
+ const len=Math.hypot(B[0]-A[0],B[1]-A[1]);if(len>28){const ux=(B[0]-A[0])/len,uy=(B[1]-A[1])/len,an=Math.atan2(uy,ux),m=[A[0]+ux*len*0.55,A[1]+uy*len*0.55],L=18;
+  g.fillStyle='#10191c';g.beginPath();g.moveTo(...m);g.lineTo(m[0]-L*Math.cos(an-0.42),m[1]-L*Math.sin(an-0.42));g.lineTo(m[0]-L*Math.cos(an+0.42),m[1]-L*Math.sin(an+0.42));g.closePath();g.fill()}
+ g.font="bold 16px "+FONT;g.fillStyle='#8f5a0a';g.fillText('entra',A[0]+12,A[1]+18);g.fillText('sale',B[0]+12,B[1]-8);
+ V.axes()});
+
+// ---------- Pestaña 4 ----------
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuffle=A=>{for(let i=A.length-1;i>0;i--){const j=rnd(0,i);[A[i],A[j]]=[A[j],A[i]]}return A};
+const sq=k=>{for(let s=Math.floor(Math.sqrt(k));s>=1;s--)if(k%(s*s)==0)return [s,k/(s*s)];return [1,k]};
+const radT=(c,k)=>{const [s,m]=sq(k);const C=c*s;return m==1?String(C):`${C==1?'':C}\\sqrt{${m}}`};
+function genPlane(){const a=rnd(1,3),b=rnd(1,3),p=rnd(1,3),q=rnd(1,4),c=rnd(1,5),k=1+a*a+b*b;
+ return {kind:'num',tex:`Calcula el área de la parte del plano \\(z=${a==1?'':a}x+${b==1?'':b}y+${c}\\) que está sobre el rectángulo \\([0,${p}]\\times[0,${q}]\\).`,val:Math.sqrt(k)*p*q,ansT:radT(p*q,k)}}
+function genParVol(){const c=rnd(1,6);return {kind:'num',tex:`Calcula el volumen del sólido bajo el paraboloide \\(z=${c}-x^2-y^2\\) y sobre el plano \\(XY\\).`,val:PI*c*c/2,ansT:piT(PI*c*c/2)}}
+function genCylInt(){const a=rnd(1,3),h=rnd(1,4);return {kind:'num',tex:`Calcula \\(\\displaystyle\\iiint_E(x^2+y^2)\\,dV\\), donde \\(E\\) es el cilindro sólido \\(x^2+y^2\\le${a*a}\\), \\(0\\le z\\le${h}\\).`,val:PI*h*a**4/2,ansT:piT(PI*h*a**4/2)}}
+function genAreaPar(){const R=rnd(1,3),k=1+4*R*R;return {kind:'num',tex:`Calcula el área de la parte del paraboloide \\(z=x^2+y^2\\) que está bajo el plano \\(z=${R*R}\\).`,val:PI/6*(k**1.5-1),ansT:`\\tfrac{\\pi}{6}\\bigl(${k}\\sqrt{${k}}-1\\bigr)`}}
+function genDesc(){const c=rnd(1,4);if(rnd(0,1)){
+  const ans=`0\\le r\\le${c},\\ \\ r\\le z\\le${c}`;return {kind:'opt',tex:`¿Cuál describe en cilíndricas (con \\(0\\le\\theta\\le2\\pi\\)) el sólido sobre el cono \\(z=\\sqrt{x^2+y^2}\\) y bajo el plano \\(z=${c}\\)?`,ans,
+   opts:shuffle([ans,`0\\le r\\le${c},\\ \\ 0\\le z\\le${c}`,`0\\le r\\le${c},\\ \\ ${c}\\le z\\le r`,`0\\le r\\le${c*c+1},\\ \\ r\\le z\\le${c}`])}}
+ const c2=c+1,C=c2*c2,ans=`0\\le r\\le${c2},\\ \\ 0\\le z\\le${C}-r^2`;return {kind:'opt',tex:`¿Cuál describe en cilíndricas (con \\(0\\le\\theta\\le2\\pi\\)) el sólido bajo el paraboloide \\(z=${C}-x^2-y^2\\) y sobre el plano \\(XY\\)?`,ans,
+  opts:shuffle([ans,`0\\le r\\le${C},\\ \\ 0\\le z\\le${C}-r^2`,`0\\le r\\le${c2},\\ \\ 0\\le z\\le${C}-r`,`0\\le r\\le${c2},\\ \\ ${C}-r^2\\le z\\le${C}`])}}
+function genErr(){if(rnd(0,1)){const ans='\\int_0^{2\\pi}\\!\\int_0^a\\!\\int_0^h r\\,dz\\,dr\\,d\\theta';
+  return {kind:'opt',tex:'¿Cuál integral da el volumen del cilindro sólido de radio \\(a\\) y altura \\(h\\)?',ans,opts:shuffle([ans,'\\int_0^{2\\pi}\\!\\int_0^a\\!\\int_0^h dz\\,dr\\,d\\theta','\\int_0^{2\\pi}\\!\\int_0^a\\!\\int_0^h r^2\\,dz\\,dr\\,d\\theta','\\int_0^{a}\\!\\int_0^{2\\pi}\\!\\int_0^h r\\,dz\\,dr\\,d\\theta'])}}
+ const ans='\\iint_D\\sqrt{1+f_x^2+f_y^2}\\,dA';return {kind:'opt',tex:'¿Cuál es el área de la gráfica de \\(z=f(x,y)\\) sobre la región \\(D\\)?',ans,
+  opts:shuffle([ans,'\\iint_Df\\,dA','\\iint_D\\bigl(1+f_x^2+f_y^2\\bigr)\\,dA','\\iint_D\\sqrt{f_x^2+f_y^2}\\,dA'])}}
+let qs=[],nOk=0,nTot=0;
+function newQ(){qs=shuffle([genPlane(),genParVol(),genCylInt(),genAreaPar(),genDesc(),genErr()]);const Q=$('quiz');Q.innerHTML='';
+ qs.forEach((q,i)=>{const d=document.createElement('div');d.className='q';d.id='q'+i;
+  if(q.kind=='num')d.innerHTML=`<b>${i+1}.</b> ${q.tex} <input type="text" id="in${i}"> <button class="btn" onclick="check(${i})">Revisar</button> <button class="btn acc" onclick="show(${i})">Ver respuesta</button> <span id="fb${i}"></span>`;
+  else d.innerHTML=`<b>${i+1}.</b> ${q.tex}`+q.opts.map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}"> \\(\\displaystyle ${o}\\)</label>`).join('')+`<button class="btn" onclick="check(${i})">Revisar</button> <button class="btn acc" onclick="show(${i})">Ver respuesta</button> <span id="fb${i}"></span>`;
+  Q.appendChild(d)});typeset(Q)}
+function parseNum(s){s=s.trim().toLowerCase().replace(/\s/g,'').replace(/,/g,'.').replace(/π|pi/g,'P').replace(/sqrt|√/g,'S');
+ s=s.replace(/(\d|\))(P|S|\()/g,'$1*$2').replace(/P(\d|P|S|\()/g,'P*$1');
+ if(!/^[0-9.+\-*/()PS]+$/.test(s))return NaN;try{return Function('P','S','return ('+s+')')(PI,Math.sqrt)}catch(e){return NaN}}
+function check(i){const q=qs[i],fb=$('fb'+i);let ok;
+ if(q.kind=='num'){const v=parseNum($('in'+i).value);ok=isFinite(v)&&Math.abs(v-q.val)<=2e-3*Math.max(1,Math.abs(q.val))}
+ else{const s=document.querySelector(`input[name="q${i}"]:checked`);ok=s&&q.opts[+s.value]===q.ans}
+ if(q.st!=='ok'){nTot++;if(ok)nOk++}q.st=ok?'ok':'no';$('q'+i).className='q '+q.st;
+ fb.innerHTML=ok?'<b style="color:#2f6b3a">¡Correcto!</b>':'<b style="color:#9e2a2b">Revisa: ¿pusiste la raíz o el factor \\(r\\)? ¿Dibujaste la sombra?</b>';typeset(fb);$('score').textContent=`Correctas: ${nOk} de ${nTot}`}
+function show(i){const q=qs[i],fb=$('fb'+i);fb.innerHTML=q.kind=='num'?`Respuesta: \\(${q.ansT}\\approx${fmt(q.val,4)}\\)`:`Respuesta: \\(\\displaystyle ${q.ans}\\)`;typeset(fb)}
+$('newQ').onclick=newQ;
+
+function boot(){btnRow('aBtns',SURF,S=>S.nom,i=>{ai=i;upd1(true)});btnRow('cBtns',SOLC,S=>S.nom,i=>{ci=i;upd3(true)});
+ upd1(true);upd2(true);upd3(true);newQ()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+window.addEventListener('load',()=>{if(window.MathJax&&MathJax.startup)MathJax.startup.promise.then(()=>{typeset(document.body)})});
+</script>
+</body>
+</html>
