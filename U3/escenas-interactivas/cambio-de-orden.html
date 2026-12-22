@@ -196,7 +196,7 @@ const SOL=[
   desc:'Techo \\(z=\\sqrt{1-\\max(x,y)^2}\\): el más bajo de los dos tubos.'},
  {nom:'M5 · Ejercicio 2: entre planos',a:0,b:1,lo:x=>0,hi:x=>2*x,f:(x,y)=>2*x+y+1,g:(x,y)=>x,V:7/3,VT:'\\tfrac73',
   desc:'Techo \\(z=2x+y+1\\), piso \\(z=x\\), sobre el triángulo \\((0,0),(1,0),(1,2)\\).'}];
-let si=0,dir='x',rotA=-0.8,rotE=0.5,zoom=1;
+let si=0,dir='x',rotA=2.35,rotE=0.5,zoom=1;
 SOL.forEach((S,i)=>{const b=document.createElement('button');b.className='btn'+(i?'':' on');b.textContent=S.nom;
  b.onclick=()=>{si=i;document.querySelectorAll('#sBtns .btn').forEach(x=>x.classList.toggle('on',x===b));upd3(true)};$('sBtns').appendChild(b)});
 ['dX','dY','dN'].forEach((id,k)=>$(id).onclick=()=>{dir=['x','y','n'][k];['dX','dY','dN'].forEach(j=>$(j).classList.toggle('on',j==id));upd3(true)});
@@ -221,7 +221,7 @@ $('tS').onchange=()=>upd3(false);
 function draw3(){const cv=$('c3'),g=cv.getContext('2d'),W=cv.width,H=cv.height,S=SOL[si];g.clearRect(0,0,W,H);
  const [ya,yb]=yrange(S),[za,zb]=zrange(S),L=Math.max(S.b-S.a,yb-ya,zb-za);
  const cx=(S.a+S.b)/2,cy=(ya+yb)/2,cz=(za+zb)/2;
- const P=(x,y,z)=>{const u=(x-cx)/L,v=(y-cy)/L,w=(z-cz)/L;const ca=Math.cos(rotA),sa=Math.sin(rotA),ce=Math.cos(rotE),se=Math.sin(rotE);
+ const P=(x,y,z)=>{const u=(x-cx)/L,v=-(y-cy)/L,w=(z-cz)/L;const ca=Math.cos(rotA),sa=Math.sin(rotA),ce=Math.cos(rotE),se=Math.sin(rotE);
   const X=u*ca-v*sa,Y=u*sa+v*ca;return {x:X,y:-(w*ce)+Y*se,d:Y*ce+w*se}};
  const sc=Math.min(W,H)*0.72*zoom,T=q=>[W/2+q.x*sc,H*0.52+q.y*sc];
  const nu=22,nv=16,faces=[];
@@ -261,7 +261,7 @@ c3.onpointermove=e=>{if(!ptrs.has(e.pointerId))return;const old=ptrs.get(e.point
  rotA+=(e.clientX-old[0])*0.01;rotE=Math.max(-0.2,Math.min(1.5,rotE+(e.clientY-old[1])*0.01));draw3()};
 c3.addEventListener('wheel',e=>{e.preventDefault();setZoom(zoom*(e.deltaY<0?1.1:1/1.1))},{passive:false});
 $('zIn').onclick=()=>setZoom(zoom*1.2);$('zOut').onclick=()=>setZoom(zoom/1.2);
-$('v0').onclick=()=>{rotA=-0.8;rotE=0.5;zoom=1;draw3()};$('v1').onclick=()=>{rotA=0;rotE=1.5;draw3()};$('v2').onclick=()=>{rotA=0;rotE=0.05;draw3()};
+$('v0').onclick=()=>{rotA=2.35;rotE=0.5;zoom=1;draw3()};$('v1').onclick=()=>{rotA=0;rotE=1.5;draw3()};$('v2').onclick=()=>{rotA=0;rotE=0.05;draw3()};
 
 // ---------- Pestaña 3: ponte a prueba ----------
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=A=>A[rnd(0,A.length-1)];
