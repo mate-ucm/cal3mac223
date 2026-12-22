@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Los 7 pecados capitales del álgebra · MAC223</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<script>
+MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre'] } };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+<style>
+:root{
+  --blue:#0F4C5C; --gold:#E09F3E; --dark:#0a3540; --light:#E6F0F2;
+  --green:#2F6B3A; --green-l:#E3F1E5; --red:#9E2A2B; --red-l:#FBEAEA;
+  --warn:#8F5A0A; --warn-l:#FDF4E3; --text:#1a1a2e; --muted:#4a5568;
+  --bg:#f7f9fc; --card:#fff; --border:#d1dbe8;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;font-family:'Source Sans 3',sans-serif;font-size:18px;line-height:1.55;color:var(--text);background:var(--bg)}
+h1,h2,h3{font-family:'Source Sans 3',sans-serif;font-weight:700;line-height:1.2}
+
+/* Barra de navegación */
+.bar{position:sticky;top:0;z-index:50;background:var(--dark);display:flex;align-items:center;gap:.4rem;padding:.45rem 1rem;overflow-x:auto;scrollbar-width:thin}
+.bar .brand{color:var(--gold);font-weight:700;white-space:nowrap;margin-right:.6rem;font-size:.95rem}
+.bar a{color:#fff;text-decoration:none;font-size:.92rem;font-weight:600;padding:.32rem .65rem;border-radius:7px;white-space:nowrap}
+.bar a:hover{background:rgba(224,159,62,.25);color:var(--gold)}
+.bar a.pc{background:rgba(255,255,255,.08)}
+
+/* Banner */
+.banner{background:linear-gradient(120deg,var(--blue),#083039);color:#fff;padding:2rem 2rem 1.8rem;display:flex;align-items:center;justify-content:space-between;gap:2rem}
+.banner .tag{color:var(--gold);font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+.banner h1{font-size:2.4rem;margin:.35rem 0 .4rem}
+.banner p{margin:0;opacity:.9;max-width:44rem}
+.banner svg{flex:0 0 auto}
+.eq-txt{font-family:'Source Sans 3';font-size:30px;fill:#fff}
+.tachado{stroke:#ff7b7b;stroke-width:4;stroke-linecap:round;stroke-dasharray:60;stroke-dashoffset:60;animation:tacha 1s .9s ease-out forwards}
+.neq{opacity:0;animation:apar .6s 1.9s forwards;fill:#ff9b9b}
+.ok-eq{opacity:0;animation:apar .8s 2.6s forwards}
+@keyframes tacha{to{stroke-dashoffset:0}}
+@keyframes apar{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.tachado,.neq,.ok-eq{animation:none;stroke-dashoffset:0;opacity:1}}
+
+main{max-width:1000px;margin:0 auto;padding:1.5rem 1.2rem 3rem}
+section{margin-bottom:2.2rem}
+section>h2{color:var(--blue);font-size:1.75rem;margin:0 0 .8rem;padding-bottom:.35rem;border-bottom:3px solid var(--gold)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.2rem 1.4rem;margin-bottom:1rem;box-shadow:0 1px 3px rgba(13,31,48,.06)}
+.guia{background:var(--dark);color:#fff;border:none}
+.guia h3{color:var(--gold);margin:.1rem 0 .6rem;font-size:1.3rem}
+.guia p{margin:.4rem 0}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.6rem;margin-top:.9rem}
+.mini a{display:block;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:.55rem .75rem;color:#fff;text-decoration:none}
+.mini a b{color:var(--gold);display:block;font-size:.92rem}
+.mini a span{font-size:.88rem;opacity:.85}
+.mini a:hover{background:rgba(224,159,62,.18)}
+
+/* Bloque de cada pecado */
+.pecado{border-left:6px solid var(--red)}
+.pc-head{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;margin-bottom:.6rem}
+.pc-num{background:var(--red);color:#fff;font-weight:700;border-radius:10px;padding:.2rem .7rem;font-size:1.1rem}
+.pc-head h2{margin:0;font-size:1.55rem;color:var(--blue);border:none;padding:0}
+.chip{font-size:.8rem;font-weight:700;background:var(--light);color:var(--blue);padding:.15rem .6rem;border-radius:999px}
+.lead{color:var(--muted);margin:.2rem 0 .8rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+.grid2>*{min-width:0}
+.box mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden}
+.box{border-radius:10px;padding:.75rem 1rem;margin:.5rem 0;overflow-x:auto}
+.box h4{margin:0 0 .35rem;font-size:1rem;letter-spacing:.02em}
+.mal{background:var(--red-l);border-left:5px solid var(--red)}
+.mal h4{color:var(--red)}
+.bien{background:var(--green-l);border-left:5px solid var(--green)}
+.bien h4{color:var(--green)}
+.porque{background:var(--light);border-left:5px solid var(--blue)}
+.porque h4{color:var(--blue)}
+.tip{background:var(--warn-l);border-left:5px solid var(--gold)}
+.tip h4{color:var(--warn)}
+.carrera{background:#F1ECF6;border-left:5px solid #5B3A7A}
+.carrera h4{color:#5B3A7A}
+.box ul{margin:.2rem 0;padding-left:1.2rem}
+.box li{margin:.15rem 0}
+
+/* V/F */
+.vf{border:1px dashed var(--border);border-radius:10px;padding:.7rem 1rem;margin-top:.7rem;background:#fbfcfe}
+.vf .q{font-weight:600;margin-bottom:.45rem}
+.vf .q small{font-weight:400;color:var(--muted)}
+.vf button{font:600 .95rem 'Source Sans 3';border:2px solid var(--blue);background:#fff;color:var(--blue);border-radius:8px;padding:.35rem 1rem;cursor:pointer;margin-right:.4rem}
+.vf button:hover{background:var(--light)}
+.vf button:disabled{opacity:.55;cursor:default}
+.vf .fb{margin-top:.5rem;display:none;border-radius:8px;padding:.5rem .8rem}
+.vf .fb.si{display:block;background:var(--green-l);color:#14532d}
+.vf .fb.no{display:block;background:var(--red-l);color:#7f1d1d}
+
+/* Tablas */
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{border:1px solid var(--border);padding:.5rem .65rem;text-align:left;vertical-align:top}
+th{background:var(--light);color:var(--blue)}
+.tw{overflow-x:auto}
+.pts-ok{color:var(--green);font-weight:700}
+.pts-no{color:var(--red);font-weight:700}
+
+/* Autoevaluación */
+#test .item{padding:.6rem 0;border-bottom:1px solid var(--border)}
+#test .item:last-child{border-bottom:none}
+#score{font-size:1.15rem;font-weight:700;color:var(--blue);margin-top:.8rem}
+.btn{font:700 1rem 'Source Sans 3';background:var(--blue);color:#fff;border:none;border-radius:9px;padding:.55rem 1.2rem;cursor:pointer}
+.btn:hover{background:var(--dark)}
+
+/* Referencias */
+.refs li{margin-bottom:.55rem}
+.refs a{color:var(--blue)}
+.nota-ref{font-size:.92rem;color:var(--muted)}
+
+.lnkpdf{display:inline-block;background:var(--gold);color:var(--dark);font-weight:700;text-decoration:none;padding:.45rem .9rem;border-radius:9px}
+.lnkpdf:hover{background:#f0b862}
+.arriba{display:inline-block;margin-top:.4rem;font-size:.9rem;color:var(--blue)}
+footer{background:var(--dark);color:rgba(255,255,255,.8);text-align:center;padding:1.1rem;font-size:.9rem}
+
+@media (max-width:760px){
+  .banner{flex-direction:column;align-items:flex-start;padding:1.4rem 1.1rem}
+  .banner h1{font-size:1.75rem}
+  .banner svg{width:100%;height:auto;max-width:360px}
+  .grid2{grid-template-columns:1fr}
+  main{padding:1rem .7rem 2rem}
+  .card{padding:1rem .9rem}
+  .pc-head h2{font-size:1.3rem}
+  body{font-size:17px}
+}
+@media print{
+  .bar,.vf button,#test,.btn,.arriba,.lnkpdf{display:none}
+  .banner{background:none;color:var(--text);padding:0}
+  .banner .tag,.banner h1{color:var(--blue)}
+  .card{break-inside:avoid;box-shadow:none}
+}
+</style>
+</head>
+<body>
+
+<nav class="bar" aria-label="Secciones">
+  <span class="brand">7 pecados</span>
+  <a href="#inicio">Inicio</a>
+  <a class="pc" href="#pc1">PC1</a><a class="pc" href="#pc2">PC2</a><a class="pc" href="#pc3">PC3</a>
+  <a class="pc" href="#pc4">PC4</a><a class="pc" href="#pc5">PC5</a><a class="pc" href="#pc6">PC6</a><a class="pc" href="#pc7">PC7</a>
+  <a href="#autoevaluacion">Autoevaluación</a>
+  <a href="#evaluacion">¿Cómo se evalúa?</a>
+  <a href="#referencias">Referencias</a>
+</nav>
+
+<header class="banner" id="inicio">
+  <div>
+    <div class="tag">Cálculo en Varias Variables · MAC223 · Material de consulta</div>
+    <h1>Los 7 pecados capitales del álgebra</h1>
+    <p>Siete errores de álgebra que siguen apareciendo en el cálculo de varias variables, a veces con consecuencias mayores: un punto crítico perdido, un límite mal calculado, un plano tangente equivocado. En este curso no se pueden cometer, y como futuro profesor tendrás que saber explicarlos.</p>
+  </div>
+  <svg width="380" height="150" viewBox="0 0 380 150" role="img" aria-label="la raíz de x al cuadrado más y al cuadrado no es x más y">
+    <text class="eq-txt" x="10" y="60">√(x² + y²)</text>
+    <text class="eq-txt" x="152" y="60">=</text>
+    <text class="eq-txt" x="186" y="60">x + y</text>
+    <line class="tachado" x1="154" y1="66" x2="172" y2="34"/>
+    <text class="neq" x="10" y="98" style="font-size:20px;font-weight:600">¡No es igual!</text>
+    <g class="ok-eq"><text class="eq-txt" x="10" y="138" style="font-size:22px;fill:#E09F3E">con (3, 4): √25 = 5, pero 3 + 4 = 7</text></g>
+  </svg>
+</header>
+
+<main>
+
+<section>
+  <div class="card guia">
+    <h3>¿Qué es esta página y cómo usarla?</h3>
+    <p>Un <b>pecado capital</b> es un error algebraico básico que cambia el resultado de un problema completo. Los siete de esta lista se repiten en estudios con estudiantes universitarios de varios países, también en cursos de cálculo (ver <a href="#referencias" style="color:var(--gold)">Referencias</a>). Aquí aparecen con ejemplos de nuestro curso: vectores, límites, derivadas parciales, extremos y Lagrange.</p>
+    <p>En cada pecado vas a encontrar: <b>el error</b>, <b>por qué está mal</b> (con números), <b>lo correcto</b>, un consejo para no caer, una idea <b>para el aula</b> (cómo se lo explicarías a un alumno) y una pregunta de verdadero o falso. Al final hay una <b>autoevaluación</b> y la explicación de <b>cómo se evalúan</b> estos errores en el curso. Léela completa: rige desde la primera clase.</p>
+    <p><a class="lnkpdf" href="MAC223_7_pecados_resumen.pdf" target="_blank">📄 Resumen imprimible (PDF de 1 página)</a></p>
+    <p><b>La herramienta clave:</b> si una igualdad te parece dudosa, <b>pruébala con números</b>. Si falla con un solo caso, es falsa.</p>
+    <div class="mini">
+      <a href="#pc1"><b>PC1 · Falsa linealidad</b><span>Repartir raíces, potencias, normas o logaritmos sobre una suma</span></a>
+      <a href="#pc2"><b>PC2 · El signo menos</b><span>El menos delante de un paréntesis o de un cuadrado</span></a>
+      <a href="#pc3"><b>PC3 · Cancelar sumandos</b><span>Simplificar lo que no es factor</span></a>
+      <a href="#pc4"><b>PC4 · Paréntesis y distributiva</b><span>Multiplicar solo una parte, también en vectores</span></a>
+      <a href="#pc5"><b>PC5 · Operar fracciones</b><span>Sumar numeradores y denominadores</span></a>
+      <a href="#pc6"><b>PC6 · Exponentes y raíces</b><span>Exponentes negativos o fraccionarios y \(\sqrt{x^2}=|x|\)</span></a>
+      <a href="#pc7"><b>PC7 · Ecuaciones mal resueltas</b><span>Dividir por la incógnita y perder puntos críticos</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ PC1 ═══════════════ -->
+<section id="pc1" class="card pecado">
+  <div class="pc-head"><span class="pc-num">PC1</span><h2>Falsa linealidad</h2><span class="chip">U1: normas · U2: límites</span></div>
+  <p class="lead">Creer que una raíz, una potencia, una norma o un logaritmo se “reparte” sobre una suma, como si todo funcionara igual que la multiplicación.</p>
+  <div class="grid2">
+    <div class="box mal"><h4>✗ EL PECADO</h4>
+      <ul>
+        <li>\(\sqrt{x^2+y^2}=x+y\)</li>
+        <li>\(\|\vec u+\vec v\|=\|\vec u\|+\|\vec v\|\)</li>
+        <li>\((x+y)^2=x^2+y^2\)</li>
+        <li>\(\ln(x^2+y^2)=\ln x^2+\ln y^2\)</li>
+      </ul>
+    </div>
+    <div class="box bien"><h4>✓ LO CORRECTO</h4>
+      <ul>
+        <li>\(\sqrt{x^2+y^2}\) no se separa: es la distancia al origen.</li>
+        <li>\(\|\vec u+\vec v\|\le\|\vec u\|+\|\vec v\|\) (desigualdad triangular). Sí vale \(\|k\vec u\|=|k|\,\|\vec u\|\).</li>
+        <li>\((x+y)^2=x^2+2xy+y^2\)</li>
+        <li>\(\ln(x^2y^2)=\ln x^2+\ln y^2\): el logaritmo transforma <b>productos</b> en sumas.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="box porque"><h4>¿POR QUÉ ESTÁ MAL? PRUÉBALO CON NÚMEROS</h4>
+    Con \((x,y)=(3,4)\): \(\sqrt{9+16}=5\), pero \(3+4=7\). &nbsp;Con \(\vec u=\langle3,4\rangle\), \(\vec v=\langle1,0\rangle\): \(\|\langle4,4\rangle\|=4\sqrt2\approx5{,}66\), pero \(5+1=6\).
+  </div>
+  <div class="box tip"><h4>💡 PARA NO CAER</h4>Raíces, potencias y logaritmos se reparten sobre <b>productos y cocientes</b>, nunca sobre <b>sumas ni restas</b>. En un límite, \(\sqrt{x^2+y^2}\) se trata entera (por ejemplo, con coordenadas polares: es \(r\)).</div>
+  <div class="box carrera"><h4>🍎 EN EL AULA</h4>Un dibujo convence más que la regla: \(\sqrt{x^2+y^2}\) es la hipotenusa de un triángulo rectángulo de catetos \(x\) e \(y\), y \(x+y\) es el camino por los catetos. ¿Puede la hipotenusa medir lo mismo que los dos catetos juntos?</div>
+  <div class="vf" data-v="F" data-e="\(\langle3,4\rangle+\langle1,0\rangle=\langle4,4\rangle\) y \(\|\langle4,4\rangle\|=4\sqrt2\approx5{,}66\neq6\). La norma no se reparte sobre la suma.">
+    <div class="q">V o F: \(\|\langle3,4\rangle+\langle1,0\rangle\|=\|\langle3,4\rangle\|+\|\langle1,0\rangle\|=6\).</div>
+    <button data-r="V">Verdadero</button><button data-r="F">Falso</button><div class="fb"></div>
+  </div>
+  <a class="arriba" href="#inicio">↑ Volver al inicio</a>
+</section>
+
+<!-- ═══════════════ PC2 ═══════════════ -->
+<section id="pc2" class="card pecado">
+  <div class="pc-head"><span class="pc-num">PC2</span><h2>El signo menos</h2><span class="chip">U2: derivadas y extremos</span></div>
+  <p class="lead">Equivocarse con el signo menos delante de un paréntesis, de un cuadrado o de una derivada negativa.</p>
+  <div class="grid2">
+    <div class="box mal"><h4>✗ EL PECADO</h4>
+      <ul>
+        <li>\(-(x+y)^2=-x^2+2xy-y^2\)</li>
+        <li>Con \(f_{xy}=-3\): \(f_{xy}^2=-9\)</li>
+        <li>\(\dfrac{\partial}{\partial x}\bigl(5-(x-y)\bigr)=1\)</li>
+      </ul>
+    </div>
+    <div class="box bien"><h4>✓ LO CORRECTO</h4>
+      <ul>
+        <li>\(-(x+y)^2=-(x^2+2xy+y^2)\)<br>\(=-x^2-2xy-y^2\)</li>
+        <li>\(f_{xy}^2=(-3)^2=9\), así que \(D=f_{xx}f_{yy}-9\)</li>
+        <li>\(5-(x-y)=5-x+y\), y su derivada respecto de \(x\) es \(-1\)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="box porque"><h4>¿POR QUÉ ESTÁ MAL?</h4>
+    El exponente afecta <b>solo a lo que tiene inmediatamente a su izquierda</b>, y un menos delante de un paréntesis cambia el signo de <b>todos</b> los términos de adentro. Con \(x=y=1\): \(-(1+1)^2=-4\), pero \(-1+2-1=0\). En el criterio de la segunda derivada, un signo mal puesto en \(D\) convierte un punto silla en un mínimo.
+  </div>
+  <div class="box tip"><h4>💡 PARA NO CAER</h4>Primero desarrolla <b>dentro del paréntesis</b> y después aplica el menos. Si vas a elevar un número negativo, <b>escríbelo entre paréntesis</b>, también en la calculadora: \((-3)^2\).</div>
+  <div class="box carrera"><h4>🍎 EN EL AULA</h4>Pregunta clave para un alumno: «¿a quién afecta el exponente?». Pídele que calcule \(-3^2\) en la calculadora con y sin paréntesis y que explique por qué salen resultados distintos.</div>
+  <div class="vf" data-v="F" data-e="\(-(x-y)^2=-(x^2-2xy+y^2)=-x^2+2xy-y^2\). Con \(x=2,\ y=1\): \(-1\), pero \(-4-4-1=-9\).">
+    <div class="q">V o F: \(-(x-y)^2=-x^2-2xy-y^2\).</div>
+    <button data-r="V">Verdadero</button><button data-r="F">Falso</button><div class="fb"></div>
+  </div>
+  <a class="arriba" href="#inicio">↑ Volver al inicio</a>
+</section>
+
+<!-- ═══════════════ PC3 ═══════════════ -->
+<section id="pc3" class="card pecado">
+  <div class="pc-head"><span class="pc-num">PC3</span><h2>Cancelar sumandos</h2><span class="chip">U2: límites</span></div>
+  <p class="lead">“Simplificar” un término que no es factor de todo el numerador y de todo el denominador. En los límites es tentador, porque «hace desaparecer» la indeterminación.</p>
+  <div class="grid2">
+    <div class="box mal"><h4>✗ EL PECADO</h4>
+      <ul>
+        <li>\(\dfrac{x^2+y^2}{x^2}=y^2\)</li>
+        <li>\(\dfrac{x+y^2}{x+y}=y\)</li>
+        <li>\(\displaystyle\lim_{(x,y)\to(0,0)}\frac{x^2+xy}{x^2+y}=\lim\frac{xy}{y}=0\)</li>
+      </ul>
+    </div>
+    <div class="box bien"><h4>✓ LO CORRECTO</h4>
+      <ul>
+        <li>\(\dfrac{x^2+y^2}{x^2}=1+\dfrac{y^2}{x^2}\)</li>
+        <li>\(\dfrac{x+y^2}{x+y}\) no se simplifica.</li>
+        <li>Solo se cancelan <b>factores</b>: \(\dfrac{x^2-y^2}{x-y}=\dfrac{(x-y)(x+y)}{x-y}=x+y\)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="box porque"><h4>¿POR QUÉ ESTÁ MAL?</h4>
+    Cancelar es dividir numerador y denominador por <b>lo mismo</b>; eso solo funciona si ese algo multiplica a todo. Con \(x=1,\ y=2\): \(\frac{1+4}{1+2}=\frac53\), pero \(y=2\).
+  </div>
+  <div class="box tip"><h4>💡 PARA NO CAER</h4>Antes de cancelar, <b>escribe el numerador y el denominador como productos</b> (factoriza). Si no puedes factorizar, no canceles.</div>
+  <div class="box carrera"><h4>🍎 EN EL AULA</h4>Pide al alumno que marque con un círculo lo que quiere cancelar y que responda: «¿esto multiplica a todo el numerador?». Si duda, que pruebe con dos números.</div>
+  <div class="vf" data-v="F" data-e="Con \(x=1,\ y=2\): \(\frac{1+4}{1+2}=\frac53\neq2\). La \(x\) no es factor: no se cancela.">
+    <div class="q">V o F: \(\dfrac{x+y^2}{x+y}=y\) siempre que \(x+y\neq0\).</div>
+    <button data-r="V">Verdadero</button><button data-r="F">Falso</button><div class="fb"></div>
+  </div>
+  <a class="arriba" href="#inicio">↑ Volver al inicio</a>
+</section>
+
+<!-- ═══════════════ PC4 ═══════════════ -->
+<section id="pc4" class="card pecado">
+  <div class="pc-head"><span class="pc-num">PC4</span><h2>Paréntesis y distributiva</h2><span class="chip">U1: vectores · U2: plano tangente</span></div>
+  <p class="lead">Distribuir solo una parte de un paréntesis, o “distribuir” un número sobre un producto. También ocurre con vectores.</p>
+  <div class="grid2">
+    <div class="box mal"><h4>✗ EL PECADO</h4>
+      <ul>
+        <li>\(2\langle1,-3,4\rangle=\langle2,-3,4\rangle\)</li>
+        <li>\(2(\vec u\cdot\vec v)=(2\vec u)\cdot(2\vec v)\)</li>
+        <li>\(z=4+5(x-1)+3(y-1)\)<br>\(=5x-1+3y-1+4\)</li>
+      </ul>
+    </div>
+    <div class="box bien"><h4>✓ LO CORRECTO</h4>
+      <ul>
+        <li>\(2\langle1,-3,4\rangle=\langle2,-6,8\rangle\): el número multiplica a <b>cada</b> componente.</li>
+        <li>\(2(\vec u\cdot\vec v)=(2\vec u)\cdot\vec v=\vec u\cdot(2\vec v)\)</li>
+        <li>\(z=4+5x-5+3y-3=5x+3y-4\)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="box porque"><h4>¿POR QUÉ ESTÁ MAL?</h4>
+    Con \(\vec u=\langle1,2\rangle\), \(\vec v=\langle3,4\rangle\): \(2(\vec u\cdot\vec v)=22\), pero \(\langle2,4\rangle\cdot\langle6,8\rangle=44\). Si multiplicas los dos factores por 2, el producto queda multiplicado por 4. Y en el plano tangente, el plano equivocado ni siquiera pasa por el punto \((1,1,4)\).
+  </div>
+  <div class="box tip"><h4>💡 PARA NO CAER</h4>El factor multiplica a <b>cada término</b> de una suma (o a cada componente de un vector), pero <b>a un solo factor</b> de un producto. Después de escribir un plano tangente, <b>comprueba que pase por el punto</b>.</div>
+  <div class="box carrera"><h4>🍎 EN EL AULA</h4>Con vectores, la geometría ayuda: dibuja \(\vec u\) y \(2\vec u\). Si solo se duplicara la primera componente, ¿la flecha seguiría teniendo la misma dirección?</div>
+  <div class="vf" data-v="F" data-e="\(2(\langle1,2\rangle\cdot\langle3,4\rangle)=2\cdot11=22\), pero \(\langle2,4\rangle\cdot\langle6,8\rangle=12+32=44\).">
+    <div class="q">V o F: \(2(\langle1,2\rangle\cdot\langle3,4\rangle)=(2\langle1,2\rangle)\cdot(2\langle3,4\rangle)\).</div>
+    <button data-r="V">Verdadero</button><button data-r="F">Falso</button><div class="fb"></div>
+  </div>
+  <a class="arriba" href="#inicio">↑ Volver al inicio</a>
+</section>
+
+<!-- ═══════════════ PC5 ═══════════════ -->
+<section id="pc5" class="card pecado">
+  <div class="pc-head"><span class="pc-num">PC5</span><h2>Operar fracciones</h2><span class="chip">U2: derivadas y Lagrange</span></div>
+  <p class="lead">Sumar numeradores con numeradores y denominadores con denominadores, o dividir fracciones sin multiplicar por el inverso. Aparece al simplificar derivadas parciales y al despejar en los sistemas de Lagrange.</p>
+  <div class="grid2">
+    <div class="box mal"><h4>✗ EL PECADO</h4>
+      <ul>
+        <li>\(\dfrac1x+\dfrac1y=\dfrac{2}{x+y}\)</li>
+        <li>\(\dfrac{x/y}{y/x}=1\)</li>
+        <li>\(\dfrac{x}{y}=\dfrac{y}{x}\ \Rightarrow\ x=y\)</li>
+      </ul>
+    </div>
+    <div class="box bien"><h4>✓ LO CORRECTO</h4>
+      <ul>
+        <li>\(\dfrac1x+\dfrac1y=\dfrac{y+x}{xy}\)</li>
+        <li>\(\dfrac{x/y}{y/x}=\dfrac xy\cdot\dfrac xy=\dfrac{x^2}{y^2}\)</li>
+        <li>\(\dfrac xy=\dfrac yx\ \Rightarrow\ x^2=y^2\ \Rightarrow\ x=y\) o \(x=-y\)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="box porque"><h4>¿POR QUÉ ESTÁ MAL?</h4>
+    Con \(x=y=1\): \(\frac11+\frac11=2\), pero \(\frac{2}{2}=1\). Y con \(x=1,\ y=-1\) también se cumple \(\frac xy=\frac yx\): la solución \(x=-y\) se pierde (en un problema de Lagrange, eso es perder un punto candidato).
+  </div>
+  <div class="box tip"><h4>💡 PARA NO CAER</h4>Para sumar: <b>denominador común</b>. Para dividir: <b>multiplicar por el inverso</b>. Para resolver una igualdad de fracciones: <b>multiplicar cruzado</b> y después factorizar.</div>
+  <div class="box carrera"><h4>🍎 EN EL AULA</h4>Un contraejemplo con números pequeños desarma el error en segundos: \(\frac12+\frac13\) no puede ser \(\frac25\), porque \(\frac25\) es menor que \(\frac12\), uno de los sumandos.</div>
+  <div class="vf" data-v="F" data-e="Con \(x=y=1\): \(\frac11+\frac11=2\), pero \(\frac1{1+1}=\frac12\). Lo correcto: \(\frac{x+y}{xy}\).">
+    <div class="q">V o F: \(\dfrac1x+\dfrac1y=\dfrac1{x+y}\).</div>
+    <button data-r="V">Verdadero</button><button data-r="F">Falso</button><div class="fb"></div>
+  </div>
+  <a class="arriba" href="#inicio">↑ Volver al inicio</a>
+</section>
+
+<!-- ═══════════════ PC6 ═══════════════ -->
+<section id="pc6" class="card pecado">
+  <div class="pc-head"><span class="pc-num">PC6</span><h2>Exponentes y raíces</h2><span class="chip">U2: límites · U3: polares</span></div>
+  <p class="lead">Confundir los exponentes negativos o fraccionarios, u olvidar que la raíz cuadrada nunca es negativa: \(\sqrt{x^2}=|x|\). Es clave para acotar límites y para usar coordenadas polares, donde \(r\ge0\).</p>
+  <div class="grid2">
+    <div class="box mal"><h4>✗ EL PECADO</h4>
+      <ul>
+        <li>\(\sqrt{x^2}=x\)</li>
+        <li>\(\sqrt{x^2y^2}=xy\)</li>
+        <li>\((x^2+y^2)^{-1/2}=-\sqrt{x^2+y^2}\)</li>
+        <li>\(\dfrac{x^2}{\sqrt{x^2+y^2}}\le x\)</li>
+      </ul>
+    </div>
+    <div class="box bien"><h4>✓ LO CORRECTO</h4>
+      <ul>
+        <li>\(\sqrt{x^2}=|x|\)</li>
+        <li>\(\sqrt{x^2y^2}=|xy|\)</li>
+        <li>\((x^2+y^2)^{-1/2}=\dfrac{1}{\sqrt{x^2+y^2}}\)</li>
+        <li>\(\dfrac{x^2}{\sqrt{x^2+y^2}}\le\dfrac{x^2}{|x|}=|x|\) (si \(x\neq0\))</li>
+      </ul>
+    </div>
+  </div>
+  <div class="box porque"><h4>¿POR QUÉ ESTÁ MAL?</h4>
+    Con \(x=-3\): \(\sqrt{(-3)^2}=\sqrt9=3\neq-3\). Un exponente negativo indica <b>inverso</b>, no signo. Y al acotar un límite con la desigualdad equivocada, la «demostración» falla justo cuando \(x\) es negativo.
+  </div>
+  <div class="box tip"><h4>💡 PARA NO CAER</h4>\(a^{-n}=\dfrac1{a^n}\), \(a^{m/n}=\sqrt[n]{a^m}\), y <b>\(\sqrt{a^2}=|a|\)</b>. Cuando acotes, usa valores absolutos.</div>
+  <div class="box carrera"><h4>🍎 EN EL AULA</h4>Pregunta: «¿la raíz cuadrada de un número puede dar negativa?». Después, que pruebe \(\sqrt{x^2}\) con \(x=-3\). Muchos alumnos nunca lo han comprobado con un número negativo.</div>
+  <div class="vf" data-v="F" data-e="Con \(x=-2,\ y=3\): \(\sqrt{36}=6\), pero \(xy=-6\). Lo correcto: \(\sqrt{x^2y^2}=|xy|\).">
+    <div class="q">V o F: \(\sqrt{x^2y^2}=xy\) para todo \(x\) e \(y\).</div>
+    <button data-r="V">Verdadero</button><button data-r="F">Falso</button><div class="fb"></div>
+  </div>
+  <a class="arriba" href="#inicio">↑ Volver al inicio</a>
+</section>
+
+<!-- ═══════════════ PC7 ═══════════════ -->
+<section id="pc7" class="card pecado">
+  <div class="pc-head"><span class="pc-num">PC7</span><h2>Ecuaciones mal resueltas</h2><span class="chip">U2: extremos y Lagrange</span></div>
+  <p class="lead">Perder soluciones al resolver los sistemas de los puntos críticos y de Lagrange: dividir por una variable que puede ser cero, olvidar el \(\pm\) o no revisar todos los casos.</p>
+  <div class="grid2">
+    <div class="box mal"><h4>✗ EL PECADO</h4>
+      <ul>
+        <li>\(2x=2\lambda x\ \Rightarrow\ \lambda=1\) &nbsp;(se dividió por \(x\))</li>
+        <li>\(x^3=x\ \Rightarrow\ x^2=1\ \Rightarrow\ x=\pm1\)</li>
+        <li>\(3x^2-3=0\ \Rightarrow\ x=1\)</li>
+        <li>\(2xy=2x\ \Rightarrow\ y=1\)</li>
+      </ul>
+    </div>
+    <div class="box bien"><h4>✓ LO CORRECTO</h4>
+      <ul>
+        <li>\(2x(1-\lambda)=0\Rightarrow x=0\ \text{o}\ \lambda=1\): hay que seguir <b>los dos casos</b>.</li>
+        <li>\(x^3-x=x(x-1)(x+1)=0\)<br>\(\Rightarrow x=0,\ 1\ \text{o}\ -1\)</li>
+        <li>\(x^2=1\Rightarrow x=1\ \text{o}\ x=-1\)</li>
+        <li>\(2x(y-1)=0\Rightarrow x=0\ \text{o}\ y=1\)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="box porque"><h4>¿POR QUÉ ESTÁ MAL?</h4>
+    Dividir por \(x\) supone que \(x\neq0\): por eso se pierden las soluciones con \(x=0\). En un problema de extremos, cada solución perdida es un <b>punto crítico perdido</b>, y puede ser justo el máximo o el mínimo que se buscaba.
+  </div>
+  <div class="box tip"><h4>💡 PARA NO CAER</h4>Tres reglas: (1) <b>no dividas</b> por algo que puede ser cero; (2) <b>pasa todo a un lado, factoriza</b> y sigue cada factor como un caso; (3) al final, <b>verifica</b> cada punto en todas las ecuaciones del sistema.</div>
+  <div class="box carrera"><h4>🍎 EN EL AULA</h4>Grafica los dos lados: \(y=x^3\) e \(y=x\) se cortan en <b>tres</b> puntos. Ver los tres cortes convence más que repetir «no dividas por \(x\)».</div>
+  <div class="vf" data-v="F" data-e="\(x^3-x=x(x^2-1)=0\): las soluciones son \(x=0\), \(x=1\) y \(x=-1\). Al dividir por \(x\) se pierde \(x=0\).">
+    <div class="q">V o F: si \(x^3=x\), entonces \(x=1\) y \(x=-1\) son todas las soluciones.</div>
+    <button data-r="V">Verdadero</button><button data-r="F">Falso</button><div class="fb"></div>
+  </div>
+  <a class="arriba" href="#inicio">↑ Volver al inicio</a>
+</section>
+
+<!-- ═══════════════ AUTOEVALUACIÓN ═══════════════ -->
+<section id="autoevaluacion">
+  <h2>Autoevaluación: ¿cometerías algún pecado?</h2>
+  <div class="card">
+    <p>Catorce afirmaciones, dos por pecado, en orden aleatorio. Decide si cada una es verdadera o falsa <b>antes</b> de mirar la explicación. Si fallas una, vuelve a leer el pecado que se indica.</p>
+    <div id="test"></div>
+    <div id="score"></div>
+    <p style="margin-top:.8rem"><button class="btn" id="otra">↺ Nueva ronda (otro orden)</button></p>
+  </div>
+</section>
+
+<!-- ═══════════════ EVALUACIÓN ═══════════════ -->
+<section id="evaluacion">
+  <h2>¿Qué pasa si cometo un pecado capital en una evaluación?</h2>
+  <div class="card">
+    <p>Estos siete errores <b>no son detalles</b>: cambian el resultado de un problema completo y, en el aula, son los mismos que tendrás que corregir en tus alumnos. Por eso tienen una regla de evaluación propia, que se informa desde la primera clase.</p>
+    <p>En este curso, cada pregunta de una prueba o de un taller se evalúa con tres niveles: <b>Bien (100 %)</b>, <b>Regular (50 %)</b> y <b>Mal (0 %)</b>. La regla de los pecados capitales dice qué nivel puede alcanzar una pregunta.</p>
+
+    <div class="tw"><table>
+      <tr><th>Situación en la pregunta</th><th>Nivel</th></tr>
+      <tr><td>Sin pecados capitales y bien resuelta</td><td class="pts-ok">Bien (100 %)</td></tr>
+      <tr><td>Un pecado capital, pero el planteamiento y el resto del desarrollo son correctos</td><td><b>Regular (50 %)</b> como máximo</td></tr>
+      <tr><td>El pecado <b>cambia la naturaleza del problema</b>: por ejemplo, al dividir por \(x\) se pierden puntos críticos, o al cancelar sumandos un límite se vuelve trivial</td><td class="pts-no">Mal (0 %)</td></tr>
+    </table></div>
+
+    <h3 style="color:var(--blue);margin-top:1.2rem">¿En qué actividades se aplica?</h3>
+    <div class="tw"><table>
+      <tr><th>Actividad</th><th>¿Qué ocurre si cometes un pecado?</th></tr>
+      <tr><td>Guías de ejercicios, ejercicios de las sesiones, tickets de salida y escenas</td><td><b>Aviso sin efecto en la nota:</b> la corrección marca el error con su código (por ejemplo, <b>PC7</b>) para que lo reconozcas y lo corrijas.</td></tr>
+      <tr><td>Pruebas y talleres grupales</td><td><b>Se aplica la regla:</b> la pregunta queda a lo más en Regular, o en Mal si el pecado cambia la naturaleza del problema.</td></tr>
+    </table></div>
+
+    <h3 style="color:var(--blue);margin-top:1.2rem">Dos ejemplos de corrección</h3>
+    <p><b>1.</b> <i>«Escribe la ecuación del plano tangente a \(z=x^2+3xy\) en \((1,1,4)\).»</i></p>
+    <div class="tw"><table>
+      <tr><th>Desarrollo del estudiante</th><th>Corrección</th></tr>
+      <tr><td>\(f_x=2x+3y=5\), \(f_y=3x=3\); \(z=4+5(x-1)+3(y-1)\)</td><td class="pts-ok">Correcto</td></tr>
+      <tr><td>\(z=5x-1+3y-1+4=5x+3y+2\) <b>(PC4)</b></td><td>El plano final no pasa por el punto</td></tr>
+      <tr><td colspan="2"><b>Nivel: Regular (50 %).</b> El planteamiento es correcto; lo correcto era \(z=5x+3y-4\).</td></tr>
+    </table></div>
+    <p style="margin-top:.8rem"><b>2.</b> <i>«Encuentra y clasifica los puntos críticos de \(f(x,y)=x^3-3x+y^2-2y\).»</i></p>
+    <div class="tw"><table>
+      <tr><th>Desarrollo del estudiante</th><th>Corrección</th></tr>
+      <tr><td>\(f_x=3x^2-3=0\Rightarrow x=1\) <b>(PC7: se perdió \(x=-1\))</b>; \(f_y=2y-2=0\Rightarrow y=1\)</td><td>Se pierde un punto crítico</td></tr>
+      <tr><td>En \((1,1)\): \(D=12>0\), \(f_{xx}>0\): mínimo local</td><td>Bien calculado, pero incompleto</td></tr>
+      <tr><td colspan="2"><b>Nivel: Mal (0 %).</b> El pecado cambió el problema: faltó el punto silla \((-1,1)\), que era parte de lo pedido.</td></tr>
+    </table></div>
+
+    <h3 style="color:var(--blue);margin-top:1.2rem">¿Qué no es un pecado capital?</h3>
+    <p>Un error aislado de cálculo o de copia (por ejemplo, escribir \(7\cdot8=54\) o copiar mal un dato) <b>no</b> es un pecado capital: se evalúa con la rúbrica habitual de la pregunta. Solo cuentan los siete errores de esta página.</p>
+
+    <div class="box bien"><h4>APRENDER DEL ERROR: RECUPERACIÓN EN LA REVISIÓN</h4>
+      En la revisión de la prueba o del taller, si <b>identificas por escrito</b> el pecado que cometiste, <b>explicas por qué está mal</b> (con un contraejemplo numérico) y <b>lo corriges</b>, la pregunta que quedó en <b>Mal</b> por ese pecado sube a <b>Regular</b>. Es justo lo que hará un buen profesor con sus alumnos: convertir el error en una oportunidad de aprender.
+    </div>
+    <p><a class="lnkpdf" href="MAC223_7_pecados_resumen.pdf" target="_blank">📄 Descarga el resumen de una página para tenerlo a mano</a></p>
+    <p class="nota-ref">Esta regla forma parte de las normas de evaluación del curso y se aplica dentro del reglamento de evaluación vigente de la universidad.</p>
+  </div>
+</section>
+
+<!-- ═══════════════ REFERENCIAS ═══════════════ -->
+<section id="referencias">
+  <h2>Referencias</h2>
+  <div class="card">
+    <p class="nota-ref">Ningún estudio entrega exactamente esta lista de siete: es una síntesis de los errores que se repiten en varios estudios con estudiantes universitarios (Argentina, Colombia, Costa Rica, México y cursos de cálculo en Estados Unidos) y en enseñanza media. Los ejemplos de varias variables son propios del curso. Haz clic en el título para abrir cada trabajo.</p>
+    <h3 style="color:var(--blue);font-size:1.15rem">Estudios con estudiantes universitarios</h3>
+    <ol class="refs">
+      <li>Altamirano, N., Di Domenicantonio, R., García, M., Langoni, L. y Trípoli, M. M. (2016). <a href="https://funes.uniandes.edu.co/wp-content/uploads/tainacan-items/32454/1175273/Altamirano2016Errores.pdf" target="_blank" rel="noopener"><i>Errores algebraicos en estudiantes de primer año de carreras de ingeniería</i></a>. Universidad Nacional de La Plata. <span class="nota-ref">(PC2, PC3, PC4, PC6.)</span></li>
+      <li>García Suárez, J., Segovia, I. y Lupiáñez, J. L. (2011). <a href="https://funes.uniandes.edu.co/wp-content/uploads/tainacan-items/32454/1172689/GarciaSegoviaLupianez2011.pdf" target="_blank" rel="noopener"><i>Errores y dificultades de estudiantes mexicanos de primer curso universitario en la resolución de tareas algebraicas</i></a>. En J. L. Lupiáñez, M. C. Cañadas, M. Molina, M. Palarea y A. Maz (Eds.), <i>Investigaciones en Pensamiento Numérico y Algebraico e Historia de la Matemática y Educación Matemática – 2011</i> (pp. 145–155). Universidad de Granada. <span class="nota-ref">(PC1, PC3, PC4.)</span></li>
+      <li>García-Suárez, J. y Bolaños-González, H. (2022). <a href="https://funes.uniandes.edu.co/wp-content/uploads/tainacan-items/32454/1203092/erroresMEXCOSTARICA.pdf" target="_blank" rel="noopener">Errores algebraicos en las producciones de estudiantes universitarios de Costa Rica y México</a>. <i>Matemáticas, Educación y Sociedad, 5</i>(2), 31–45. <span class="nota-ref">(PC1 con radicales.)</span></li>
+      <li>Mata, L. E., Ramírez Arballo, M. G., Porcel, E. A. y Siwert, P. (2009). <a href="https://core.ac.uk/download/15773797.pdf" target="_blank" rel="noopener"><i>Deficiencias en la transición de la aritmética al álgebra</i></a>. <i>II Jornadas de Enseñanza e Investigación Educativa en el campo de las Ciencias Exactas y Naturales</i> (pp. 74–80). Universidad Nacional del Nordeste. <span class="nota-ref">(PC1, PC5, PC6.)</span></li>
+      <li>Rojas Ortigoza, A. B. y Loaiza Dueñas, W. M. (2013). <a href="https://funes.uniandes.edu.co/wp-content/uploads/tainacan-items/32454/1143299/Rojas2013Diagnostico.pdf" target="_blank" rel="noopener"><i>Diagnóstico sobre errores algebraicos en estudiantes que ingresan a la universidad</i></a>. II Encuentro Internacional de Matemáticas, Estadística y Educación Matemática, Colombia. <span class="nota-ref">(PC3, PC4.)</span></li>
+      <li>Scofield, T. L. (2003). <a href="https://sites.calvin.edu/scofield/courses/materials/tae/tae.pdf" target="_blank" rel="noopener"><i>Top algebra errors made by calculus students</i></a>. Calvin College. <span class="nota-ref">(Errores en cursos universitarios de Cálculo. PC1, PC3, PC4, PC6, PC7.)</span></li>
+    </ol>
+    <h3 style="color:var(--blue);font-size:1.15rem">Referencias fundamentales sobre errores en álgebra</h3>
+    <ol class="refs" start="7">
+      <li>Booth, J. L., Barbieri, C., Eyer, F. y Paré-Blagoev, E. J. (2014). <a href="https://docs.lib.purdue.edu/jps/vol7/iss1/3" target="_blank" rel="noopener">Persistent and pernicious errors in algebraic problem solving</a>. <i>The Journal of Problem Solving, 7</i>(1), artículo 3. https://doi.org/10.7771/1932-6246.1161 <span class="nota-ref">(PC2, PC7.)</span></li>
+      <li>Booth, J. L. y Newton, K. J. (2012). Fractions: Could they really be the gatekeeper's doorman? <i>Contemporary Educational Psychology, 37</i>(4), 247–253. <span class="nota-ref">(PC5.)</span></li>
+      <li>Kirshner, D. y Awtry, T. (2004). <a href="https://repository.lsu.edu/education_pubs/159" target="_blank" rel="noopener">Visual salience of algebraic transformations</a>. <i>Journal for Research in Mathematics Education, 35</i>(4), 224–257. <span class="nota-ref">(Por qué \((a+b)^2=a^2+b^2\) «se ve» correcto. PC1, PC3.)</span></li>
+      <li>Matz, M. (1982). Towards a process model for high school algebra errors. En D. Sleeman y J. S. Brown (Eds.), <i>Intelligent Tutoring Systems</i> (pp. 25–50). Academic Press. <span class="nota-ref">(Extender una regla conocida a donde no corresponde. PC1.)</span></li>
+    </ol>
+    <h3 style="color:var(--blue);font-size:1.15rem">Para practicar más</h3>
+    <ul class="refs">
+      <li>Dawkins, P. <a href="https://tutorial.math.lamar.edu/Extras/CommonErrors/AlgebraErrors.aspx" target="_blank" rel="noopener"><i>Common Math Errors: Algebra Errors</i></a>. Paul's Online Notes, Lamar University (en inglés).</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer>Cálculo en Varias Variables · MAC223 · Universidad Católica del Maule · Depto. de Matemática, Física y Estadística<br><small>Elaborado con asistencia de Claude (Anthropic)</small></footer>
+
+<script>
+function typeset(el){ if(window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise(el?[el]:undefined); }
+
+/* V/F de cada pecado */
+document.querySelectorAll('#pc1 .vf, #pc2 .vf, #pc3 .vf, #pc4 .vf, #pc5 .vf, #pc6 .vf, #pc7 .vf').forEach(function(box){ conectar(box); });
+function conectar(box){
+  box.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click', function(){
+      var ok = b.dataset.r === box.dataset.v, fb = box.querySelector('.fb');
+      box.querySelectorAll('button').forEach(function(x){ x.disabled = true; });
+      fb.className = 'fb ' + (ok ? 'si' : 'no');
+      fb.innerHTML = (ok ? '<b>✓ ¡Correcto!</b> ' : '<b>✗ No.</b> Es <b>' + (box.dataset.v === 'V' ? 'verdadera' : 'falsa') + '</b>. ') + box.dataset.e;
+      typeset(fb);
+      if (box.dataset.t !== undefined) puntaje();
+    });
+  });
+}
+
+/* Autoevaluación: 14 afirmaciones, dos por pecado */
+var ITEMS = [
+  {p:1, s:'\\(\\sqrt{x^2+y^2}=|x|+|y|\\)', v:'F', e:'Con \\((3,4)\\): \\(\\sqrt{25}=5\\neq7\\). La raíz no se reparte sobre una suma.'},
+  {p:1, s:'\\(\\ln(xy)=\\ln x+\\ln y\\) (con \\(x,y\\gt 0\\))', v:'V', e:'El logaritmo de un <b>producto</b> sí se separa.'},
+  {p:2, s:'\\(-(x-y)^2=-x^2+2xy-y^2\\)', v:'V', e:'\\(-(x^2-2xy+y^2)=-x^2+2xy-y^2\\).'},
+  {p:2, s:'Si \\(f_{xy}=-3\\), entonces \\(f_{xy}^2=-9\\).', v:'F', e:'\\((-3)^2=9\\). El cuadrado de un número negativo es positivo.'},
+  {p:3, s:'\\(\\dfrac{x^2+y}{x^2}=y\\) (con \\(x\\neq0\\))', v:'F', e:'Con \\(x=y=2\\): \\(\\tfrac{6}{4}\\neq2\\). Lo correcto: \\(1+\\tfrac{y}{x^2}\\).'},
+  {p:3, s:'\\(\\dfrac{x^2y+xy^2}{xy}=x+y\\) (con \\(xy\\neq0\\))', v:'V', e:'\\(xy\\) es factor de todo el numerador: \\(\\tfrac{xy(x+y)}{xy}=x+y\\).'},
+  {p:4, s:'\\(3\\langle1,-2,4\\rangle=\\langle3,-6,12\\rangle\\)', v:'V', e:'El número multiplica a cada componente.'},
+  {p:4, s:'\\(-2(x-1)=-2x-2\\)', v:'F', e:'\\(-2\\cdot(-1)=+2\\): \\(-2(x-1)=-2x+2\\).'},
+  {p:5, s:'\\(\\dfrac1x+\\dfrac1y=\\dfrac{x+y}{xy}\\)', v:'V', e:'Denominador común \\(xy\\): \\(\\tfrac{y}{xy}+\\tfrac{x}{xy}\\).'},
+  {p:5, s:'\\(\\dfrac{x/y}{y/x}=1\\)', v:'F', e:'Dividir es multiplicar por el inverso: \\(\\tfrac xy\\cdot\\tfrac xy=\\tfrac{x^2}{y^2}\\).'},
+  {p:6, s:'\\(\\sqrt{x^2}=x\\) para todo \\(x\\) real.', v:'F', e:'Con \\(x=-3\\): \\(\\sqrt9=3\\neq-3\\). Lo correcto: \\(\\sqrt{x^2}=|x|\\).'},
+  {p:6, s:'\\((x^2+y^2)^{-1/2}=\\dfrac1{\\sqrt{x^2+y^2}}\\)', v:'V', e:'El exponente negativo indica inverso y el \\(\\tfrac12\\), raíz cuadrada.'},
+  {p:7, s:'Si \\(2x=2\\lambda x\\), entonces \\(\\lambda=1\\).', v:'F', e:'\\(2x(1-\\lambda)=0\\): también puede ser \\(x=0\\). Al dividir por \\(x\\) se pierde ese caso.'},
+  {p:7, s:'La ecuación \\(x^3-x=0\\) tiene tres soluciones reales.', v:'V', e:'\\(x(x-1)(x+1)=0\\): \\(x=0\\), \\(x=1\\) y \\(x=-1\\).'}
+];
+function barajar(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function armar(){
+  var cont = document.getElementById('test'); cont.innerHTML = '';
+  barajar(ITEMS.slice()).forEach(function(it, k){
+    var d = document.createElement('div'); d.className = 'item vf'; d.dataset.v = it.v; d.dataset.t = '1';
+    d.dataset.e = it.e + ' <i>(Revisa PC' + it.p + '.)</i>';
+    d.innerHTML = '<div class="q">' + (k+1) + '. ' + it.s + '</div><button data-r="V">Verdadero</button><button data-r="F">Falso</button><div class="fb"></div>';
+    cont.appendChild(d); conectar(d);
+  });
+  document.getElementById('score').textContent = '';
+  typeset(cont);
+}
+function puntaje(){
+  var items = document.querySelectorAll('#test .item'), resp = 0, ok = 0;
+  items.forEach(function(it){ var fb = it.querySelector('.fb'); if (fb.classList.contains('si') || fb.classList.contains('no')) { resp++; if (fb.classList.contains('si')) ok++; } });
+  var t = 'Respondidas ' + resp + ' de ' + items.length + ' · Correctas: ' + ok;
+  if (resp === items.length) t += ok >= 13 ? ' · ¡Sin pecados a la vista!' : ok >= 10 ? ' · Bien: repasa los pecados que fallaste.' : ' · Vuelve a leer los pecados y haz una nueva ronda.';
+  document.getElementById('score').textContent = t;
+}
+document.getElementById('otra').addEventListener('click', armar);
+armar();
+</script>
+</body>
+</html>
