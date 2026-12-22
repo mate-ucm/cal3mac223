@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Integrales triples: cubitos, sombras y rectas · MAC223</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--p:#0f4c5c;--pl:#e6f0f2;--a:#e09f3e;--ao:#8f5a0a;--al:#fdf4e3;--ok:#2f6b3a;--okl:#e3f1e5;--er:#9e2a2b;--erl:#fbeaea;--ink:#10191c;--mute:#4a5568;--line:#c9d6d9;--bg:#f6f9fa}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Source Sans 3',system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:18px;line-height:1.45}
+header{background:linear-gradient(120deg,var(--p),#0a333e);color:#fff;padding:18px 28px}
+header .k{color:var(--a);font-size:14px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+header h1{margin:4px 0 2px;font-size:30px}header p{margin:0;opacity:.85}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px 28px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{font:600 16px 'Source Sans 3',sans-serif;border:2px solid var(--p);background:#fff;color:var(--p);padding:7px 14px;border-radius:999px;cursor:pointer}
+nav button.on{background:var(--p);color:#fff}
+nav button .n{display:inline-block;background:var(--a);color:#0a333e;border-radius:50%;width:22px;height:22px;line-height:22px;text-align:center;font-size:13px;margin-right:6px}
+main{display:grid;grid-template-columns:minmax(340px,1fr) minmax(360px,1.1fr);gap:20px;padding:20px 28px;max-width:1400px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.step{display:none}.step.on{display:grid}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+.card h2{margin:0 0 8px;color:var(--p);font-size:22px}.card h3{margin:12px 0 6px;color:var(--p);font-size:18px}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.btn{font:600 15px 'Source Sans 3',sans-serif;border:1px solid var(--p);background:var(--pl);color:var(--p);padding:5px 12px;border-radius:8px;cursor:pointer}
+.btn:hover,.btn.on{background:var(--p);color:#fff}
+.btn.acc{border-color:var(--ao);background:var(--al);color:var(--ao)}.btn.acc:hover{background:var(--ao);color:#fff}
+.calc{font-size:17px;background:var(--bg);border-radius:8px;padding:10px 12px;margin:6px 0;line-height:1.75;overflow-x:auto}
+.box{border-left:5px solid var(--p);background:var(--pl);padding:10px 14px;border-radius:8px;margin:10px 0}
+.box.o{border-color:var(--ao);background:var(--al)}.box.g{border-color:var(--ok);background:var(--okl)}.box.r{border-color:var(--er);background:var(--erl)}
+.slider{display:flex;align-items:center;gap:10px;margin:8px 0}.slider input{flex:1}
+.num{font-family:'JetBrains Mono',monospace;font-weight:500}
+canvas{width:100%;background:#fff;border:1px solid var(--line);border-radius:10px;touch-action:none;display:block}
+select{font:600 15px 'Source Sans 3',sans-serif;padding:4px 8px;border-radius:8px;border:1px solid var(--p);color:var(--p)}
+table.t{border-collapse:collapse;width:100%;font-size:16px}table.t td,table.t th{border:1px solid var(--line);padding:4px 8px;text-align:right}table.t th{background:var(--pl);color:var(--p)}
+.q{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0;background:#fff}
+.q.ok{border-color:var(--ok);background:var(--okl)}.q.no{border-color:var(--er);background:var(--erl)}
+.q input[type=text]{font:500 16px 'JetBrains Mono',monospace;width:140px;padding:4px 6px;border:1px solid var(--line);border-radius:6px}
+.q label{display:block;margin:4px 0;cursor:pointer}
+.small{font-size:15px;color:var(--mute)}
+</style>
+<script>
+MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre']},chtml:{scale:1.0}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" id="MathJax-script" async></script>
+</head>
+<body>
+<header><div class="k">MAC223 · Unidad 3 · Sesión 26</div><h1>Integrales triples: cubitos, sombras y rectas</h1>
+<p>Suma cubitos hasta llegar a la integral, describe sólidos con su sombra y una recta que los atraviesa, lee qué sólido describe una integral y ponte a prueba.</p></header>
+<nav id="tabs"><button class="on" data-t="0"><span class="n">1</span>Sumar cubitos</button><button data-t="1"><span class="n">2</span>Sombra y recta</button><button data-t="2"><span class="n">3</span>¿Qué describe esta integral?</button><button data-t="3"><span class="n">4</span>Ponte a prueba</button></nav>
+
+<!-- ===== PESTAÑA 1 ===== -->
+<main class="step on" id="s0">
+<div>
+ <div class="card"><h2>De la suma a la integral</h2>
+  <p>La caja se divide en \(n\times n\times n\) cubitos. En cada uno se usa el valor de \(f\) en su centro y se suma \(f(\text{centro})\,\Delta V\). Cada botón es una integral del apunte de la <b>Sesión 26</b>, con el momento en que aparece.</p>
+  <div class="btns" id="fBtns"></div>
+  <div class="slider"><span><i>n</i> =</span><input type="range" id="n1" min="1" max="10" step="1" value="2"><span class="num" id="n1v"></span></div>
+  <div class="slider"><span>capas visibles:</span><input type="range" id="cap" min="1" max="2" step="1" value="2"><span class="num" id="capv"></span></div>
+  <div class="calc" id="fBox"></div>
+  <div class="calc" id="sumBox"></div>
+ </div>
+ <div class="box o" id="fNote"></div>
+</div>
+<div><div class="card"><canvas id="c1" width="760" height="600"></canvas>
+ <div class="btns" id="vb1"></div>
+ <p class="small">Cada cubito se pinta según el valor de \(f\) en su centro: más oscuro, mayor valor; en rojo, los valores negativos. Baja las «capas visibles» para ver el interior. Arrastra para girar; rueda, botones o dos dedos para acercar.</p></div></div>
+</main>
+
+<!-- ===== PESTAÑA 2 ===== -->
+<main class="step" id="s1">
+<div>
+ <div class="card"><h2>La sombra y la recta</h2>
+  <p>Cada botón es un sólido del apunte de la <b>Sesión 26</b>, con el momento en que aparece. Elige un punto de la <b>sombra</b> con los dos deslizadores: la recta que pasa por él <b>entra</b> al sólido por una superficie y <b>sale</b> por otra. Esos son los límites de la integral de adentro.</p>
+  <div class="btns" id="sBtns"></div>
+  <div class="btns" id="pBtns"></div>
+  <div class="slider"><span id="l1"><i>x</i> =</span><input type="range" id="u1" min="0" max="1000" value="350"><span class="num" id="u1v"></span></div>
+  <div class="slider"><span id="l2"><i>y</i> =</span><input type="range" id="u2" min="0" max="1000" value="350"><span class="num" id="u2v"></span></div>
+  <div class="calc" id="lineBox"></div>
+  <div class="calc" id="intBox"></div>
+  <div class="box g" id="volBox"></div>
+ </div>
+ <div class="box o" id="sNote"></div>
+</div>
+<div><div class="card"><canvas id="c2" width="760" height="600"></canvas>
+ <div class="btns" id="vb2"></div>
+ <p class="small">Sólido en petróleo transparente; su sombra en ámbar claro. La parte de la recta dentro del sólido, en ámbar oscuro, con una flecha de «entra» a «sale».</p></div></div>
+</main>
+
+<!-- ===== PESTAÑA 3 ===== -->
+<main class="step" id="s2">
+<div>
+ <div class="card"><h2>Leer los límites</h2>
+  <p>Unos límites de integración son una <b>descripción de un sólido</b>. Elige una integral: la escena dibuja el sólido que describe, o explica por qué no describe ninguno.</p>
+  <div class="btns" id="iBtns"></div>
+  <div class="calc" id="iBox"></div>
+  <div class="box" id="iRes"></div>
+ </div>
+ <div class="box o" id="iNote"></div>
+</div>
+<div><div class="card"><canvas id="c3" width="760" height="600"></canvas>
+ <div class="btns" id="vb3"></div>
+ <p class="small">El sólido que describe la integral, en petróleo. En la integral del compañero, el tetraedro correcto aparece en ámbar dentro del cubo.</p></div></div>
+</main>
+
+<!-- ===== PESTAÑA 4 ===== -->
+<main class="step" id="s3" style="grid-template-columns:1fr">
+<div class="card"><h2>Ponte a prueba</h2>
+ <p>Ejercicios al azar: integrales sobre cajas, sumas de cubitos, volúmenes de tetraedros y descripciones de sólidos. Puedes escribir decimales con coma o punto y fracciones: por ejemplo <span class="num">27/4</span> o <span class="num">6,75</span>.</p>
+ <div class="btns"><button class="btn acc" id="newQ">Nuevos ejercicios</button><span class="num" id="score" style="align-self:center;margin-left:10px"></span></div>
+ <div id="quiz"></div>
+</div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const fmt=(v,d=4)=>{const s=(Math.round(v*10**d)/10**d).toString();return s.replace('.',',')};
+let mjQ=Promise.resolve();
+const typeset=el=>{if(window.MathJax&&MathJax.typesetPromise){mjQ=mjQ.then(()=>{MathJax.typesetClear&&MathJax.typesetClear([el]);return MathJax.typesetPromise([el])}).catch(()=>{})}};
+function simp(f,a,b,n=200){if(b<=a)return 0;const h=(b-a)/n;let s=f(a)+f(b);for(let i=1;i<n;i++)s+=(i%2?4:2)*f(a+i*h);return s*h/3}
+const FONT="'Source Sans 3', sans-serif";
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('#tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+ document.querySelectorAll('.step').forEach((s,i)=>s.classList.toggle('on',i==b.dataset.t));
+ [V1,V2,V3][b.dataset.t]&&[V1,V2,V3][b.dataset.t].draw()});
+function btnRow(id,list,label,onPick,start=0){const box=$(id);box.innerHTML='';list.forEach((it,i)=>{const b=document.createElement('button');b.className='btn'+(i==start?' on':'');b.innerHTML=label(it,i);
+ b.onclick=()=>{box.querySelectorAll('.btn').forEach(x=>x.classList.toggle('on',x===b));onPick(i)};box.appendChild(b)});typeset(box)}
+
+// ---------- Visor 3D (x al frente, y a la derecha, z arriba) ----------
+function Viewer(cid,vbid,scene){const cv=$(cid),g=cv.getContext('2d'),st={rotA:2.4,rotE:0.42,zoom:1};
+ const V={st,g,cv,box:[0,1,0,1,0,1],
+  setBox(b){this.box=b},
+  P(x,y,z){const [x0,x1,y0,y1,z0,z1]=this.box,L=Math.max(x1-x0,y1-y0,z1-z0)||1,u=(x-(x0+x1)/2)/L,v=-(y-(y0+y1)/2)/L,w=(z-(z0+z1)/2)/L,
+   ca=Math.cos(st.rotA),sa=Math.sin(st.rotA),ce=Math.cos(st.rotE),se=Math.sin(st.rotE),X=u*ca-v*sa,Y=u*sa+v*ca;return {x:X,y:-(w*ce)+Y*se,d:Y*ce+w*se}},
+  T(q){const sc=Math.min(cv.width,cv.height)*0.68*st.zoom;return [cv.width/2+q.x*sc,cv.height*0.53+q.y*sc]},
+  S(x,y,z){return this.T(this.P(x,y,z))},
+  draw(){g.clearRect(0,0,cv.width,cv.height);scene(V)},
+  faces(list){list.sort((A,B)=>A.d-B.d);list.forEach(f=>{g.beginPath();f.q.forEach((t,k)=>{const s=V.T(t);k?g.lineTo(...s):g.moveTo(...s)});g.closePath();
+   g.globalAlpha=f.al;g.fillStyle=f.col;g.fill();g.globalAlpha=f.la??1;if(f.lc){g.strokeStyle=f.lc;g.lineWidth=f.lw||0.7;g.stroke()}g.globalAlpha=1})},
+  face(list,pts,col,al,lc,lw){const q=pts.map(p=>V.P(...p));list.push({q,d:q.reduce((s,t)=>s+t.d,0)/q.length,col,al,lc,lw})},
+  axes(e){const [x0,x1,y0,y1,z0,z1]=this.box,ex=e??0.18*Math.max(x1-x0,y1-y0,z1-z0);
+   const ax=(p0,p1,lab)=>{const A=V.S(...p0),B=V.S(...p1);[['rgba(255,255,255,0.9)',4],['#10191c',1.6]].forEach(([c,w])=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(...A);g.lineTo(...B);g.stroke()});
+    const an=Math.atan2(B[1]-A[1],B[0]-A[0]);g.fillStyle='#10191c';g.beginPath();g.moveTo(...B);g.lineTo(B[0]-11*Math.cos(an-0.35),B[1]-11*Math.sin(an-0.35));g.lineTo(B[0]-11*Math.cos(an+0.35),B[1]-11*Math.sin(an+0.35));g.closePath();g.fill();
+    g.font="bold 20px "+FONT;g.fillText(lab,B[0]+10*Math.cos(an)-5,B[1]+10*Math.sin(an)+6)};
+   ax([Math.min(0,x0),0,0],[x1+ex,0,0],'x');ax([0,Math.min(0,y0),0],[0,y1+ex,0],'y');ax([0,0,Math.min(0,z0)],[0,0,z1+ex],'z')}};
+ const ptrs=new Map();let pinch0=null;const setZoom=z=>{st.zoom=Math.max(0.4,Math.min(3,z));V.draw()};
+ cv.onpointerdown=e=>{ptrs.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId);if(ptrs.size==2){const [a,b]=[...ptrs.values()];pinch0={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:st.zoom}}};
+ const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=null};cv.onpointerup=up;cv.onpointercancel=up;
+ cv.onpointermove=e=>{if(!ptrs.has(e.pointerId))return;const old=ptrs.get(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+  if(ptrs.size==2&&pinch0){const [a,b]=[...ptrs.values()];setZoom(pinch0.z*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch0.d);return}
+  st.rotA+=(e.clientX-old[0])*0.01;st.rotE=Math.max(-0.2,Math.min(1.5,st.rotE+(e.clientY-old[1])*0.01));V.draw()};
+ cv.addEventListener('wheel',e=>{e.preventDefault();setZoom(st.zoom*(e.deltaY<0?1.1:1/1.1))},{passive:false});
+ const vb=$(vbid);[['Vista inicial',()=>{st.rotA=2.4;st.rotE=0.42;st.zoom=1}],['Desde arriba',()=>{st.rotA=0;st.rotE=1.5}],['De frente',()=>{st.rotA=0;st.rotE=0.05}],['De lado',()=>{st.rotA=Math.PI/2;st.rotE=0.05}],['＋ Acercar',()=>{st.zoom=Math.min(3,st.zoom*1.2)}],['− Alejar',()=>{st.zoom=Math.max(0.4,st.zoom/1.2)}]]
+  .forEach(([t,f],i)=>{const b=document.createElement('button');b.className='btn'+(i>3?' acc':'');b.textContent=t;b.onclick=()=>{f();V.draw()};vb.appendChild(b)});
+ return V}
+
+// ---------- Pestaña 1 ----------
+const FUN=[
+ {nom:'M3 · La muestra de suelo',B:[0,2,0,2,0,2],f:(x,y,z)=>1+(2-z)**2/4,exT:'\\tfrac{32}{3}',ex:32/3,fT:'\\rho=1+\\dfrac{p^2}{4},\\quad p=2-z\\ \\text{(profundidad)}',
+  note:'La densidad crece hacia el fondo (\\(z=0\\)). Con \\(n=2\\) se obtiene el \\(10{,}5\\) del Explora del ciclo 1 y con \\(n=4\\), el \\(10{,}625\\). Las sumas se acercan a \\(\\tfrac{32}{3}\\approx10{,}667\\) t.'},
+ {nom:'M4 ciclo 1 · Ejemplo 1: \\(xyz^2\\)',B:[0,1,-1,2,0,3],f:(x,y,z)=>x*y*z*z,exT:'\\tfrac{27}{4}',ex:27/4,fT:'f=x\\,y\\,z^2',
+  note:'Los cubitos con \\(y<0\\) aportan valores negativos (en rojo): la integral triple no siempre es una masa o un volumen.'},
+ {nom:'M4 ciclo 1 · Tu turno: \\(x+y+z\\)',B:[0,1,0,2,0,3],f:(x,y,z)=>x+y+z,exT:'18',ex:18,fT:'f=x+y+z',
+  note:'¡La suma da exactamente \\(18\\) para todo \\(n\\)! Para pensar: ¿por qué el punto medio es exacto cuando \\(f\\) es lineal? (Mira el promedio en el apunte.)'},
+ {nom:'Propiedad 3 · Volumen: \\(f=1\\)',B:[0,1,0,2,0,3],f:()=>1,exT:'6',ex:6,fT:'f=1',
+  note:'Con \\(f=1\\) cada cubito aporta su volumen \\(\\Delta V\\) y la suma es el volumen de la caja: \\(V(E)=\\iiint_E1\\,dV\\).'}];
+let fi=0;
+function midSum(F,n){const [x0,x1,y0,y1,z0,z1]=F.B,hx=(x1-x0)/n,hy=(y1-y0)/n,hz=(z1-z0)/n;let s=0;
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++)for(let k=0;k<n;k++)s+=F.f(x0+(i+.5)*hx,y0+(j+.5)*hy,z0+(k+.5)*hz);return s*hx*hy*hz}
+function upd1(full){const F=FUN[fi],n=+$('n1').value;$('cap').max=n;if(+$('cap').value>n||full==='n')$('cap').value=n;
+ $('n1v').textContent=n+' (×'+n+'×'+n+' = '+n**3+' cubitos)';$('capv').textContent=$('cap').value+' de '+n;
+ const [x0,x1,y0,y1,z0,z1]=F.B,dV=(x1-x0)*(y1-y0)*(z1-z0)/n**3,S=midSum(F,n);
+ if(full){$('fBox').innerHTML=`\\(${F.fT}\\) sobre la caja \\([${x0},${x1}]\\times[${y0},${y1}]\\times[${z0},${z1}]\\)`;
+  const rows=[1,2,4,8,16,32].map(m=>{const s=midSum(F,m);return `<tr${m==n?' style="background:#fdf4e3"':''}><td>${m}</td><td>${m**3}</td><td class="num">${fmt(s,5)}</td><td class="num">${fmt(Math.abs(s-F.ex),5)}</td></tr>`}).join('');
+  $('sumBox').innerHTML=`Con \\(n=${n}\\): \\(\\Delta V=${fmt(dV,5)}\\) y \\(\\sum f(\\text{centro})\\,\\Delta V=\\) <b class="num">${fmt(S,5)}</b><br>Valor exacto: \\(\\displaystyle\\iiint_Bf\\,dV=${F.exT}\\approx${fmt(F.ex,5)}\\)
+  <table class="t" style="margin-top:8px;font-size:15px"><tr><th>\\(n\\)</th><th>cubitos</th><th>suma</th><th>error</th></tr>${rows}</table>`;
+  $('fNote').innerHTML=F.note;[$('fBox'),$('sumBox'),$('fNote')].forEach(typeset)}
+ else $('sumBox').innerHTML=`Con n = ${n}: suma = ${fmt(S,5)} (exacto ${fmt(F.ex,5)})`;
+ V1.draw()}
+$('n1').oninput=()=>upd1(false);$('n1').onchange=()=>upd1('n');$('cap').oninput=()=>{$('capv').textContent=$('cap').value+' de '+$('n1').value;V1.draw()};
+const V1=Viewer('c1','vb1',V=>{const F=FUN[fi],n=+$('n1').value,cap=+$('cap').value,[x0,x1,y0,y1,z0,z1]=F.B;V.setBox(F.B);
+ const hx=(x1-x0)/n,hy=(y1-y0)/n,hz=(z1-z0)/n,gap=0.08;let vmax=0,vmn=1e9,vmx=-1e9;const cells=[];
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++)for(let k=0;k<n;k++){const v=F.f(x0+(i+.5)*hx,y0+(j+.5)*hy,z0+(k+.5)*hz);vmax=Math.max(vmax,Math.abs(v));vmn=Math.min(vmn,v);vmx=Math.max(vmx,v);if(k<cap)cells.push([i,j,k,v])}
+ const neg=vmn<0,tt=v=>neg?Math.abs(v)/(vmax||1):(vmx-vmn<1e-12?0.45:0.12+0.88*(v-vmn)/(vmx-vmn));
+ const fl=[];
+ // caja completa en alambre
+ const c=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]];
+ cells.forEach(([i,j,k,v])=>{const a=[x0+(i+gap/2)*hx,y0+(j+gap/2)*hy,z0+(k+gap/2)*hz],b=[x0+(i+1-gap/2)*hx,y0+(j+1-gap/2)*hy,z0+(k+1-gap/2)*hz],t=tt(v);
+  const col=v>=0?`rgb(${Math.round(230-215*t)},${Math.round(240-164*t)},${Math.round(242-150*t)})`:`rgb(${Math.round(251-93*t)},${Math.round(234-192*t)},${Math.round(234-191*t)})`;
+  const P=[[a[0],a[1],a[2]],[b[0],a[1],a[2]],[b[0],b[1],a[2]],[a[0],b[1],a[2]],[a[0],a[1],b[2]],[b[0],a[1],b[2]],[b[0],b[1],b[2]],[a[0],b[1],b[2]]];
+  [[0,1,2,3],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]].forEach(q=>V.face(fl,q.map(m=>P[m]),col,0.95,'rgba(15,76,92,0.55)',0.6))});
+ V.faces(fl);
+ V.g.setLineDash([5,5]);V.g.strokeStyle='rgba(15,76,92,0.6)';V.g.lineWidth=1.2;[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]].forEach(([p,q])=>{V.g.beginPath();V.g.moveTo(...V.S(...c[p]));V.g.lineTo(...V.S(...c[q]));V.g.stroke()});V.g.setLineDash([]);
+ V.axes()});
+
+// ---------- Pestaña 2 ----------
+const r3=Math.sqrt;
+// Cada sólido: descripción tipo I para dibujar (x en [a,b], y en [lo,hi], z en [u1,u2]) y descripciones por proyección.
+// Proyección: o,m,w = variables de afuera, del medio y de adentro.
+const SOLS=[
+ {nom:'M4 ciclo 2 · Explora y ejemplo 2: tetraedro',V:1/6,VT:'\\tfrac16',
+  I:{a:0,b:1,lo:x=>0,hi:x=>1-x,u1:(x,y)=>0,u2:(x,y)=>1-x-y},
+  P:[{t:'I',o:'x',m:'y',w:'z',a:0,b:1,aT:'0',bT:'1',lo:o=>0,hi:o=>1-o,loT:'0',hiT:'1-x',wl:(o,m)=>0,wh:(o,m)=>1-o-m,wlT:'0',whT:'1-x-y'},
+     {t:'II',o:'z',m:'y',w:'x',a:0,b:1,aT:'0',bT:'1',lo:o=>0,hi:o=>1-o,loT:'0',hiT:'1-z',wl:(o,m)=>0,wh:(o,m)=>1-o-m,wlT:'0',whT:'1-y-z'},
+     {t:'III',o:'x',m:'z',w:'y',a:0,b:1,aT:'0',bT:'1',lo:o=>0,hi:o=>1-o,loT:'0',hiT:'1-x',wl:(o,m)=>0,wh:(o,m)=>1-o-m,wlT:'0',whT:'1-x-z'}],
+  note:'Las tres descripciones dan el mismo volumen \\(\\tfrac16\\): es el tu turno del ciclo 2 (tipo II).'},
+ {nom:'M5 · Ejercicio 1: el prisma',V:1,VT:'1',
+  I:{a:0,b:1,lo:x=>0,hi:x=>1-x,u1:()=>0,u2:()=>2},
+  P:[{t:'I',o:'x',m:'y',w:'z',a:0,b:1,aT:'0',bT:'1',lo:o=>0,hi:o=>1-o,loT:'0',hiT:'1-x',wl:()=>0,wh:()=>2,wlT:'0',whT:'2'},
+     {t:'II',o:'z',m:'y',w:'x',a:0,b:2,aT:'0',bT:'2',lo:o=>0,hi:o=>1,loT:'0',hiT:'1',wl:()=>0,wh:(o,m)=>1-m,wlT:'0',whT:'1-y'},
+     {t:'III',o:'z',m:'x',w:'y',a:0,b:2,aT:'0',bT:'2',lo:o=>0,hi:o=>1,loT:'0',hiT:'1',wl:()=>0,wh:(o,m)=>1-m,wlT:'0',whT:'1-x'}],
+  note:'En la proyección tipo I la recta vertical siempre mide 2: el volumen es área de la base por altura.'},
+ {nom:'M5 · Ejercicio 2: la cuña',V:3,VT:'3',
+  I:{a:0,b:2,lo:x=>0,hi:x=>3,u1:()=>0,u2:(x,y)=>1-x/2},
+  P:[{t:'I',o:'x',m:'y',w:'z',a:0,b:2,aT:'0',bT:'2',lo:()=>0,hi:()=>3,loT:'0',hiT:'3',wl:()=>0,wh:(o,m)=>1-o/2,wlT:'0',whT:'1-\\tfrac{x}{2}'},
+     {t:'II',o:'y',m:'z',w:'x',a:0,b:3,aT:'0',bT:'3',lo:()=>0,hi:()=>1,loT:'0',hiT:'1',wl:()=>0,wh:(o,m)=>2-2*m,wlT:'0',whT:'2-2z'},
+     {t:'III',o:'x',m:'z',w:'y',a:0,b:2,aT:'0',bT:'2',lo:()=>0,hi:o=>1-o/2,loT:'0',hiT:'1-\\tfrac{x}{2}',wl:()=>0,wh:()=>3,wlT:'0',whT:'3'}],
+  note:'En la proyección tipo III (sombra en el plano \\(XZ\\)) la recta siempre mide 3: la cuña es un prisma acostado.'},
+ {nom:'M5 · Ejercicio 3: la canaleta',V:8/3,VT:'\\tfrac83',
+  I:{a:0,b:2,lo:()=>-1,hi:()=>1,u1:()=>0,u2:(x,y)=>1-y*y},
+  P:[{t:'I',o:'x',m:'y',w:'z',a:0,b:2,aT:'0',bT:'2',lo:()=>-1,hi:()=>1,loT:'-1',hiT:'1',wl:()=>0,wh:(o,m)=>1-m*m,wlT:'0',whT:'1-y^2'},
+     {t:'II',o:'y',m:'z',w:'x',a:-1,b:1,aT:'-1',bT:'1',lo:()=>0,hi:o=>1-o*o,loT:'0',hiT:'1-y^2',wl:()=>0,wh:()=>2,wlT:'0',whT:'2'},
+     {t:'III',o:'z',m:'x',w:'y',a:0,b:1,aT:'0',bT:'1',lo:()=>0,hi:()=>2,loT:'0',hiT:'2',wl:(o,m)=>-r3(1-o),wh:(o,m)=>r3(1-o),wlT:'-\\sqrt{1-z}',whT:'\\sqrt{1-z}'}],
+  note:'En la proyección tipo III la recta entra por la mitad izquierda del cilindro (\\(y=-\\sqrt{1-z}\\)) y sale por la derecha.'},
+ {nom:'M5 · Ejercicio 4: bajo \\(z=xy\\)',V:16/3,VT:'\\tfrac{16}{3}',
+  I:{a:0,b:2,lo:x=>x,hi:x=>4-x,u1:()=>0,u2:(x,y)=>x*y},
+  P:[{t:'I',o:'x',m:'y',w:'z',a:0,b:2,aT:'0',bT:'2',lo:o=>o,hi:o=>4-o,loT:'x',hiT:'4-x',wl:()=>0,wh:(o,m)=>o*m,wlT:'0',whT:'xy'}],
+  note:'La sombra es el triángulo entre \\(y=x\\), \\(x+y=4\\) y \\(x=0\\) (tu ejercicio 2b, con la frontera que faltaba).'},
+ {nom:'M5 · Ejercicio 6: la rampa',V:1.8,VT:'1{,}8',
+  I:{a:0,b:6,lo:()=>0,hi:()=>1.2,u1:()=>0,u2:(x,y)=>x/12},
+  P:[{t:'I',o:'x',m:'y',w:'z',a:0,b:6,aT:'0',bT:'6',lo:()=>0,hi:()=>1.2,loT:'0',hiT:'1{,}2',wl:()=>0,wh:(o,m)=>o/12,wlT:'0',whT:'\\tfrac{x}{12}'},
+     {t:'II',o:'y',m:'z',w:'x',a:0,b:1.2,aT:'0',bT:'1{,}2',lo:()=>0,hi:()=>0.5,loT:'0',hiT:'\\tfrac12',wl:(o,m)=>12*m,wh:()=>6,wlT:'12z',whT:'6'}],
+  note:'En la proyección tipo II la recta horizontal entra por la superficie inclinada (\\(x=12z\\)), no por un plano coordenado.'},
+ {nom:'M7 · R3: tetraedro \\(x+2y+z=2\\)',V:2/3,VT:'\\tfrac23',
+  I:{a:0,b:2,lo:()=>0,hi:x=>(2-x)/2,u1:()=>0,u2:(x,y)=>2-x-2*y},
+  P:[{t:'I',o:'x',m:'y',w:'z',a:0,b:2,aT:'0',bT:'2',lo:()=>0,hi:o=>(2-o)/2,loT:'0',hiT:'\\tfrac{2-x}{2}',wl:()=>0,wh:(o,m)=>2-o-2*m,wlT:'0',whT:'2-x-2y'},
+     {t:'II',o:'z',m:'y',w:'x',a:0,b:2,aT:'0',bT:'2',lo:()=>0,hi:o=>(2-o)/2,loT:'0',hiT:'\\tfrac{2-z}{2}',wl:()=>0,wh:(o,m)=>2-2*m-o,wlT:'0',whT:'2-2y-z'},
+     {t:'III',o:'x',m:'z',w:'y',a:0,b:2,aT:'0',bT:'2',lo:()=>0,hi:o=>2-o,loT:'0',hiT:'2-x',wl:()=>0,wh:(o,m)=>(2-o-m)/2,wlT:'0',whT:'\\tfrac{2-x-z}{2}'}],
+  note:'Comprueba con la fórmula del desafío: \\(\\tfrac{abc}{6}=\\tfrac{2\\cdot1\\cdot2}{6}=\\tfrac23\\).'},
+ {nom:'M7 · R4: bajo \\(z=4-y\\), entre \\(y=x^2\\)',V:256/15,VT:'\\tfrac{256}{15}',
+  I:{a:-2,b:2,lo:x=>x*x,hi:()=>4,u1:()=>0,u2:(x,y)=>4-y},
+  P:[{t:'I',o:'x',m:'y',w:'z',a:-2,b:2,aT:'-2',bT:'2',lo:o=>o*o,hi:()=>4,loT:'x^2',hiT:'4',wl:()=>0,wh:(o,m)=>4-m,wlT:'0',whT:'4-y'},
+     {t:'II',o:'y',m:'z',w:'x',a:0,b:4,aT:'0',bT:'4',lo:()=>0,hi:o=>4-o,loT:'0',hiT:'4-y',wl:(o,m)=>-r3(o),wh:(o,m)=>r3(o),wlT:'-\\sqrt{y}',whT:'\\sqrt{y}'},
+     {t:'III',o:'x',m:'z',w:'y',a:-2,b:2,aT:'-2',bT:'2',lo:()=>0,hi:o=>4-o*o,loT:'0',hiT:'4-x^2',wl:(o,m)=>o*o,wh:(o,m)=>4-m,wlT:'x^2',whT:'4-z'}],
+  note:'En el tipo II la recta paralela al eje \\(X\\) entra y sale por el cilindro parabólico \\(y=x^2\\), es decir, \\(x=\\pm\\sqrt{y}\\).'}];
+let si=0,pi=0;
+const PRJ=['I: sombra en \\(XY\\), recta paralela a \\(Z\\)','II: sombra en \\(YZ\\), recta paralela a \\(X\\)','III: sombra en \\(XZ\\), recta paralela a \\(Y\\)'];
+function setSol(i){si=i;pi=0;const S=SOLS[si];btnRow('pBtns',S.P,(p)=>'Tipo '+PRJ[['I','II','III'].indexOf(p.t)],j=>{pi=j;upd2(true)});upd2(true)}
+const cur2=()=>{const p=SOLS[si].P[pi],e=1e-3,o=p.a+e+(p.b-p.a-2*e)*(+$('u1').value)/1000,lo=p.lo(o),hi=p.hi(o),m=lo+e*(hi-lo)+(hi-lo)*(1-2*e)*(+$('u2').value)/1000;return {p,o,m,wl:p.wl(o,m),wh:p.wh(o,m)}};
+const vol2=p=>simp(o=>simp(m=>p.wh(o,m)-p.wl(o,m),p.lo(o),p.hi(o),60),p.a,p.b,3000);
+function upd2(full){const S=SOLS[si],c=cur2(),p=c.p;$('l1').innerHTML=`<i>${p.o}</i> =`;$('l2').innerHTML=`<i>${p.m}</i> =`;$('u1v').textContent=fmt(c.o,3);$('u2v').textContent=fmt(c.m,3);
+ $('lineBox').innerHTML=`Punto de la sombra: \\(${p.o}=${fmt(c.o,3)},\\ ${p.m}=${fmt(c.m,3)}\\).<br>La recta paralela al eje \\(${p.w.toUpperCase()}\\) <b>entra</b> en \\(${p.w}=${p.wlT}=${fmt(c.wl,3)}\\) y <b>sale</b> en \\(${p.w}=${p.whT}=${fmt(c.wh,3)}\\).<br>Largo del tramo: \\(${fmt(c.wh-c.wl,3)}\\) \\(=\\displaystyle\\int_{${p.wlT}}^{${p.whT}}d${p.w}\\), la integral de adentro.`;
+ if(full){$('intBox').innerHTML=`Sombra: \\(${p.aT}\\le ${p.o}\\le${p.bT},\\ \\ ${p.loT}\\le ${p.m}\\le ${p.hiT}\\)<br>\\(\\displaystyle V=\\int_{${p.aT}}^{${p.bT}}\\!\\int_{${p.loT}}^{${p.hiT}}\\!\\int_{${p.wlT}}^{${p.whT}}d${p.w}\\,d${p.m}\\,d${p.o}\\)`;
+  $('volBox').innerHTML=`Volumen calculado con esta descripción: <span class="num">${fmt(vol2(p),4)}</span>. Valor exacto: \\(V=${S.VT}\\).`;$('sNote').innerHTML=S.note;
+  [$('intBox'),$('volBox'),$('sNote')].forEach(typeset)}
+ typeset($('lineBox'));V2.draw()}
+['u1','u2'].forEach(id=>{$(id).oninput=()=>{const c=cur2(),p=c.p;$('u1v').textContent=fmt(c.o,3);$('u2v').textContent=fmt(c.m,3);
+ $('lineBox').innerHTML=`Punto (${p.o}, ${p.m}) = (${fmt(c.o,3)}; ${fmt(c.m,3)}): entra en ${p.w} = ${fmt(c.wl,3)}, sale en ${p.w} = ${fmt(c.wh,3)}`;V2.draw()};$(id).onchange=()=>upd2(false)});
+function solidFaces(V,I,fl,col,al,lc){const nx=16,ny=12,pt=(u,v,top)=>{const x=I.a+(I.b-I.a)*u,y=I.lo(x)+(I.hi(x)-I.lo(x))*v;return [x,y,top?I.u2(x,y):I.u1(x,y)]};
+ for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const u0=i/nx,u1=(i+1)/nx,v0=j/ny,v1=(j+1)/ny;[1,0].forEach(tp=>V.face(fl,[pt(u0,v0,tp),pt(u1,v0,tp),pt(u1,v1,tp),pt(u0,v1,tp)],col,al,lc,0.4))}
+ for(let i=0;i<nx;i++){const u0=i/nx,u1=(i+1)/nx;[0,1].forEach(v=>V.face(fl,[pt(u0,v,0),pt(u1,v,0),pt(u1,v,1),pt(u0,v,1)],col,al*0.8,lc,0.4))}
+ for(let j=0;j<ny;j++){const v0=j/ny,v1=(j+1)/ny;[0,1].forEach(u=>V.face(fl,[pt(u,v0,0),pt(u,v1,0),pt(u,v1,1),pt(u,v0,1)],col,al*0.8,lc,0.4))}}
+function bboxI(I){let b=[1e9,-1e9,1e9,-1e9,1e9,-1e9];for(let i=0;i<=30;i++)for(let j=0;j<=30;j++){const x=I.a+(I.b-I.a)*i/30,y=I.lo(x)+(I.hi(x)-I.lo(x))*j/30;[I.u1(x,y),I.u2(x,y)].forEach(z=>{b=[Math.min(b[0],x),Math.max(b[1],x),Math.min(b[2],y),Math.max(b[3],y),Math.min(b[4],z),Math.max(b[5],z)]})}return b}
+const toXYZ=(p,o,m,w)=>{const r={};r[p.o]=o;r[p.m]=m;r[p.w]=w;return [r.x,r.y,r.z]};
+const V2=Viewer('c2','vb2',V=>{const S=SOLS[si],c=cur2(),p=c.p,B=bboxI(S.I);V.setBox(B);const g=V.g,fl=[];
+ solidFaces(V,S.I,fl,'#5f8f9b',0.28,'rgba(15,76,92,0.35)');
+ // sombra en el plano coordenado de la proyección
+ const wi={x:0,y:1,z:2}[p.w],wmin=B[2*wi],plane=wmin<-1e-9?wmin-0.25*Math.max(B[1]-B[0],B[3]-B[2],B[5]-B[4]):Math.min(0,wmin);
+ const N=40,sh=[];for(let k=0;k<=N;k++){const o=p.a+(p.b-p.a)*k/N;sh.push(toXYZ(p,o,p.lo(o),plane))}for(let k=N;k>=0;k--){const o=p.a+(p.b-p.a)*k/N;sh.push(toXYZ(p,o,p.hi(o),plane))}
+ g.beginPath();sh.forEach((q,k)=>{const s=V.S(...q);k?g.lineTo(...s):g.moveTo(...s)});g.closePath();g.globalAlpha=0.85;g.fillStyle='#f3dcb3';g.fill();g.globalAlpha=1;g.strokeStyle='#8f5a0a';g.lineWidth=1.6;g.stroke();
+ V.faces(fl);
+ // recta
+ const ext=0.35*Math.max(B[1]-B[0],B[3]-B[2],B[5]-B[4]),A0=V.S(...toXYZ(p,c.o,c.m,plane)),A=V.S(...toXYZ(p,c.o,c.m,c.wl)),Bp=V.S(...toXYZ(p,c.o,c.m,c.wh)),Z=V.S(...toXYZ(p,c.o,c.m,c.wh+ext));
+ g.setLineDash([6,5]);g.strokeStyle='#4a5568';g.lineWidth=1.5;g.beginPath();g.moveTo(...A0);g.lineTo(...Z);g.stroke();g.setLineDash([]);
+ g.fillStyle='#8f5a0a';g.beginPath();g.arc(...A0,5,0,7);g.fill();
+ g.strokeStyle='#e09f3e';g.lineWidth=7;g.beginPath();g.moveTo(...A);g.lineTo(...Bp);g.stroke();
+ [A,Bp].forEach(P=>{g.fillStyle='#8f5a0a';g.beginPath();g.arc(...P,6,0,7);g.fill()});
+ const len=Math.hypot(Bp[0]-A[0],Bp[1]-A[1]);if(len>28){const ux=(Bp[0]-A[0])/len,uy=(Bp[1]-A[1])/len,an=Math.atan2(uy,ux),m=[A[0]+ux*len*0.55,A[1]+uy*len*0.55],L=18;
+  g.fillStyle='#10191c';g.beginPath();g.moveTo(...m);g.lineTo(m[0]-L*Math.cos(an-0.42),m[1]-L*Math.sin(an-0.42));g.lineTo(m[0]-L*Math.cos(an+0.42),m[1]-L*Math.sin(an+0.42));g.closePath();g.fill()}
+ g.font="bold 16px "+FONT;g.fillStyle='#8f5a0a';g.fillText('entra',A[0]+12,A[1]+18);g.fillText('sale',Bp[0]+12,Bp[1]-8);
+ V.axes()});
+
+// ---------- Pestaña 3 ----------
+const tetra={a:0,b:1,lo:()=>0,hi:x=>1-x,u1:()=>0,u2:(x,y)=>1-x-y};
+const INTS=[
+ {nom:'Lente docente: la integral del compañero',tex:'\\int_0^1\\!\\int_0^1\\!\\int_0^1 24x\\,dz\\,dy\\,dx',I:{a:0,b:1,lo:()=>0,hi:()=>1,u1:()=>0,u2:()=>1},ghost:tetra,f:(x)=>24*x,fT:'24x',val:'12',VT:'1',
+  res:'Describe el <b>cubo</b> \\([0,1]^3\\): volumen \\(1\\) e integral \\(12\\). El tetraedro (en ámbar) mide \\(\\tfrac16\\) y la integral correcta da \\(1\\).',
+  note:'El punto \\((0{,}9;\\,0{,}9;\\,0{,}9)\\) (marcado) está en el cubo, pero no en el tetraedro: \\(0{,}9+0{,}9+0{,}9>1\\). La integral del compañero lo cuenta.',mark:[0.9,0.9,0.9]},
+ {nom:'M4 ciclo 2 · Ejemplo 2: la correcta',tex:'\\int_0^1\\!\\int_0^{1-x}\\!\\int_0^{1-x-y} 24x\\,dz\\,dy\\,dx',I:tetra,f:(x)=>24*x,fT:'24x',val:'1',VT:'\\tfrac16',
+  res:'Describe el <b>tetraedro</b> \\(x+y+z\\le1\\) del primer octante: volumen \\(\\tfrac16\\) e integral \\(1\\).',note:'Los límites de afuera son números; los del medio dependen de \\(x\\); los de adentro, de \\(x\\) y de \\(y\\).'},
+ {nom:'M5 · Ejercicio 1: el prisma',tex:'\\int_0^1\\!\\int_0^{1-x}\\!\\int_0^{2} f\\,dz\\,dy\\,dx',I:{a:0,b:1,lo:()=>0,hi:x=>1-x,u1:()=>0,u2:()=>2},f:()=>1,fT:'1',val:'1',VT:'1',
+  res:'Describe el <b>prisma</b> de base triangular y altura \\(2\\): volumen \\(1\\).',note:'El límite de adentro es un número: el techo es plano y horizontal.'},
+ {nom:'M5 · Ejercicio 5',tex:'\\int_0^1\\!\\int_0^{x}\\!\\int_0^{x+y} z\\,dz\\,dy\\,dx',I:{a:0,b:1,lo:()=>0,hi:x=>x,u1:()=>0,u2:(x,y)=>x+y},f:(x,y,z)=>z,fT:'z',val:'\\tfrac{7}{24}',VT:'\\tfrac12',
+  res:'Describe el sólido bajo el plano \\(z=x+y\\) sobre el triángulo \\(0\\le y\\le x\\le1\\): volumen \\(\\tfrac12\\); la integral de \\(z\\) da \\(\\tfrac{7}{24}\\).',note:'La sombra es un triángulo con un lado en la recta \\(y=x\\).'},
+ {nom:'M7 · R2',tex:'\\int_0^3\\!\\int_0^{x}\\!\\int_{x-y}^{x+y} y\\,dz\\,dy\\,dx',I:{a:0,b:3,lo:()=>0,hi:x=>x,u1:(x,y)=>x-y,u2:(x,y)=>x+y},f:(x,y)=>y,fT:'y',val:'\\tfrac{27}{2}',VT:'9',
+  res:'Describe un sólido entre los planos \\(z=x-y\\) (piso) y \\(z=x+y\\) (techo): volumen \\(9\\); la integral de \\(y\\) da \\(\\tfrac{27}{2}\\).',note:'El piso no es el plano \\(XY\\): la recta vertical entra en \\(z=x-y\\).'},
+ {nom:'M6 · Ticket T3: ¿qué está mal?',tex:'\\int_0^{1-y}\\!\\int_0^1\\!\\int_0^1 f\\,dz\\,dy\\,dx',err:true,
+  res:'<b>No describe ningún sólido.</b> La integral de afuera es en \\(x\\), pero su límite superior depende de \\(y\\), que ya se integró: el resultado no sería un número, sino una expresión con una \\(y\\) «suelta».',
+  note:'Regla: los límites de la integral de afuera son números; los de cada integral solo pueden depender de las variables de las integrales que están <i>afuera</i> de ella.'},
+ {nom:'Anexo B: límites que no calzan',tex:'\\int_0^1\\!\\int_0^{1-x}\\!\\int_0^{1-x-y} f\\,dx\\,dy\\,dz',err:true,
+  res:'<b>No describe ningún sólido.</b> La integral de adentro es en \\(x\\), pero sus límites dependen de \\(x\\) y de \\(y\\); y la de afuera, en \\(z\\), tiene un límite con \\(x\\). El orden de los diferenciales no calza con los límites.',
+  note:'El diferencial de adentro va con los límites de adentro: para el tetraedro, \\(dz\\,dy\\,dx\\).'}];
+let ii=0;
+function upd3(){const C=INTS[ii];$('iBox').innerHTML=`\\(\\displaystyle ${C.tex}\\)`+(C.err?'':`<br>Valor de la integral: \\(${C.val}\\) &nbsp;·&nbsp; volumen del sólido: \\(${C.VT}\\)`);
+ $('iRes').className='box '+(C.err?'r':'g');$('iRes').innerHTML=C.res;$('iNote').innerHTML=C.note;[$('iBox'),$('iRes'),$('iNote')].forEach(typeset);V3.draw()}
+const V3=Viewer('c3','vb3',V=>{const C=INTS[ii],g=V.g;
+ if(C.err){V.setBox([0,1,0,1,0,1]);V.axes();g.font="bold 26px "+FONT;g.fillStyle='#9e2a2b';g.textAlign='center';g.fillText('Esta integral no describe un sólido',V.cv.width/2,70);g.textAlign='start';return}
+ const B=bboxI(C.I);V.setBox(B);const fl=[];solidFaces(V,C.I,fl,'#5f8f9b',C.ghost?0.15:0.4,'rgba(15,76,92,0.4)');if(C.ghost)solidFaces(V,C.ghost,fl,'#e09f3e',0.55,'rgba(143,90,10,0.6)');V.faces(fl);
+ if(C.mark){const s=V.S(...C.mark);g.fillStyle='#9e2a2b';g.beginPath();g.arc(...s,7,0,7);g.fill();g.font="bold 15px "+FONT;g.fillText('(0,9; 0,9; 0,9)',s[0]+10,s[1]-8)}
+ V.axes()});
+
+// ---------- Pestaña 4 ----------
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuffle=A=>{for(let i=A.length-1;i>0;i--){const j=rnd(0,i);[A[i],A[j]]=[A[j],A[i]]}return A};
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const fr=(p,q)=>{const d=gcd(p,q);p/=d;q/=d;return q==1?String(p):`\\tfrac{${p}}{${q}}`};
+function genBox(){const a=rnd(1,3),b=rnd(1,3),c=rnd(1,3),t=rnd(0,2);
+ if(t==0){const k=rnd(1,4);return {kind:'num',tex:`Calcula \\(\\displaystyle\\iiint_B${k==1?'':k}\\,xyz\\,dV\\), con \\(B=[0,${a}]\\times[0,${b}]\\times[0,${c}]\\).`,val:k*a*a*b*b*c*c/8,ansT:fr(k*a*a*b*b*c*c,8)}}
+ if(t==1)return {kind:'num',tex:`Calcula \\(\\displaystyle\\iiint_B(x+y+z)\\,dV\\), con \\(B=[0,${a}]\\times[0,${b}]\\times[0,${c}]\\).`,val:a*b*c*(a+b+c)/2,ansT:fr(a*b*c*(a+b+c),2)};
+ return {kind:'num',tex:`Calcula \\(\\displaystyle\\iiint_Bz^2\\,dV\\), con \\(B=[0,${a}]\\times[0,${b}]\\times[0,${c}]\\).`,val:a*b*c**3/3,ansT:fr(a*b*c**3,3)}}
+function genMid(){const L=2*rnd(1,2),t=rnd(0,1),h=L/2,c=[h/2,3*h/2];
+ const f=t?(z=>z*z):(z=>z),fT=t?'z^2':'z';const val=4*h*h*h*(f(c[0])+f(c[1]));
+ return {kind:'num',tex:`Divide la caja \\([0,${L}]^3\\) en \\(8\\) cubitos iguales y aproxima \\(\\displaystyle\\iiint_B${fT}\\,dV\\) con la suma de los valores en los centros por \\(\\Delta V\\).`,val,ansT:fmt(val,4)}}
+function genTet(){const a=rnd(1,4),b=rnd(1,4),c=rnd(1,4),p=b*c,q=a*c,r=a*b,d=gcd(gcd(p,q),gcd(r,a*b*c)),P=p/d,Q=q/d,R=r/d,S=a*b*c/d;
+ const co=k=>k==1?'':k;return {kind:'num',tex:`Calcula el volumen del tetraedro limitado por los planos coordenados y el plano \\(${co(P)}x+${co(Q)}y+${co(R)}z=${S}\\).`,val:a*b*c/6,ansT:fr(a*b*c,6)}}
+const cl=s=>s.replace(/\\tfrac\{(.)\}\{1\}/g,'$1').replace(/(^|[^0-9])1\\bigl\(/g,'$1\\bigl(');
+function genDesc(){const a=rnd(1,3),b=rnd(1,3),c=rnd(1,3),co=k=>k==1?'':k;
+ const pl=`\\tfrac{x}{${a}}+\\tfrac{y}{${b}}+\\tfrac{z}{${c}}=1`.replace(/\\tfrac\{(.)\}\{1\}/g,'$1');
+ const yh=cl(`${b}\\bigl(1-\\tfrac{x}{${a}}\\bigr)`),zh=cl(`${c}\\bigl(1-\\tfrac{x}{${a}}-\\tfrac{y}{${b}}\\bigr)`);
+ const ans=`0\\le x\\le${a},\\ 0\\le y\\le ${yh},\\ 0\\le z\\le ${zh}`;
+ const opts=shuffle([ans,`0\\le x\\le${a},\\ 0\\le y\\le${b},\\ 0\\le z\\le${c}`,`0\\le x\\le${a},\\ 0\\le y\\le ${zh},\\ 0\\le z\\le ${yh}`,`0\\le x\\le ${yh},\\ 0\\le y\\le${b},\\ 0\\le z\\le ${zh}`]);
+ return {kind:'opt',tex:`¿Cuál describe como región tipo I el tetraedro limitado por los planos coordenados y el plano \\(${pl}\\)?`,opts,ans}}
+function genOK(){const good=['\\int_0^1\\!\\int_0^{1-x}\\!\\int_0^{1-x-y}f\\,dz\\,dy\\,dx','\\int_0^2\\!\\int_0^{z}\\!\\int_0^{y}f\\,dx\\,dy\\,dz','\\int_0^1\\!\\int_0^{x^2}\\!\\int_0^{x+y}f\\,dz\\,dy\\,dx','\\int_0^3\\!\\int_0^{2}\\!\\int_{y}^{4}f\\,dz\\,dx\\,dy'];
+ const bad=['\\int_0^{1-y}\\!\\int_0^1\\!\\int_0^1f\\,dz\\,dy\\,dx','\\int_0^1\\!\\int_0^{1-x}\\!\\int_0^{1-x-y}f\\,dx\\,dy\\,dz','\\int_0^1\\!\\int_0^{z}\\!\\int_0^{1}f\\,dz\\,dy\\,dx','\\int_0^{x}\\!\\int_0^{1}\\!\\int_0^{y}f\\,dz\\,dy\\,dx','\\int_0^2\\!\\int_0^{y}\\!\\int_0^{x}f\\,dy\\,dx\\,dz'];
+ const ans=good[rnd(0,good.length-1)],opts=shuffle([ans,...shuffle(bad.slice()).slice(0,3)]);
+ return {kind:'opt',tex:'Solo una de estas integrales está bien planteada (sus límites describen un sólido). ¿Cuál?',opts,ans}}
+let qs=[],nOk=0,nTot=0;
+function newQ(){qs=shuffle([genBox(),genMid(),genTet(),genDesc(),genOK(),genBox()]);const Q=$('quiz');Q.innerHTML='';
+ qs.forEach((q,i)=>{const d=document.createElement('div');d.className='q';d.id='q'+i;
+  if(q.kind=='num')d.innerHTML=`<b>${i+1}.</b> ${q.tex} <input type="text" id="in${i}"> <button class="btn" onclick="check(${i})">Revisar</button> <button class="btn acc" onclick="show(${i})">Ver respuesta</button> <span id="fb${i}"></span>`;
+  else d.innerHTML=`<b>${i+1}.</b> ${q.tex}`+q.opts.map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}"> \\(\\displaystyle ${o}\\)</label>`).join('')+`<button class="btn" onclick="check(${i})">Revisar</button> <button class="btn acc" onclick="show(${i})">Ver respuesta</button> <span id="fb${i}"></span>`;
+  Q.appendChild(d)});typeset(Q)}
+function parseNum(s){s=s.trim().replace(/\s/g,'').replace(/,/g,'.');if(!/^[0-9.+\-*/()]+$/.test(s))return NaN;try{return Function('return ('+s+')')()}catch(e){return NaN}}
+function check(i){const q=qs[i],fb=$('fb'+i);let ok;
+ if(q.kind=='num'){const v=parseNum($('in'+i).value);ok=isFinite(v)&&Math.abs(v-q.val)<=2e-3*Math.max(1,Math.abs(q.val))}
+ else{const s=document.querySelector(`input[name="q${i}"]:checked`);ok=s&&q.opts[+s.value]===q.ans}
+ if(q.st!=='ok'){nTot++;if(ok)nOk++}q.st=ok?'ok':'no';$('q'+i).className='q '+q.st;
+ fb.innerHTML=ok?'<b style="color:#2f6b3a">¡Correcto!</b>':'<b style="color:#9e2a2b">Revisa: ¿dibujaste el sólido? ¿Los límites de afuera son números?</b>';$('score').textContent=`Correctas: ${nOk} de ${nTot}`}
+function show(i){const q=qs[i],fb=$('fb'+i);fb.innerHTML=q.kind=='num'?`Respuesta: \\(${q.ansT}\\)${/frac/.test(q.ansT)?` \\(\\approx${fmt(q.val,4)}\\)`:''}`:`Respuesta: \\(\\displaystyle ${q.ans}\\)`;typeset(fb)}
+$('newQ').onclick=newQ;
+
+function boot(){btnRow('fBtns',FUN,F=>F.nom,i=>{fi=i;upd1(true)});btnRow('sBtns',SOLS,S=>S.nom,setSol);btnRow('iBtns',INTS,C=>C.nom,i=>{ii=i;upd3()});
+ upd1('n');setSol(0);upd3();newQ()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+window.addEventListener('load',()=>{if(window.MathJax&&MathJax.startup)MathJax.startup.promise.then(()=>{typeset(document.body)})});
+</script>
+</body>
+</html>
