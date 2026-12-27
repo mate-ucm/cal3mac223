@@ -224,7 +224,7 @@
       "titulo": "Recopilación de ejercicios resueltos de pruebas y talleres anteriores",
       "archivo": "U2/MAC223_U2_ejercicios_resueltos_pruebas_anteriores.pdf",
       "sec": "u2",
-      "grupo": "Ejercicios resueltos de pruebas anteriores"
+      "grupo": "Ejercicios resueltos de pruebas y talleres"
     },
     {
       "tipo": "guia",
@@ -988,6 +988,15 @@ main{max-width:1100px;margin:0 auto;padding:20px 28px 40px}
 .utab.on::after{content:'';position:absolute;left:50%;bottom:-14px;margin-left:-11px;border:11px solid transparent;border-top-color:var(--ucd);border-bottom:0}
 .uhint{text-align:center;color:var(--muted);padding:10px}
 @media(max-width:640px){.utabs{grid-template-columns:1fr}.utab.on::after{display:none}}
+.mapcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 0;padding:4px 0 10px}
+.mcolm{padding:0 22px}.mcolm:first-child{padding-left:0}.mcolm:last-child{padding-right:0}.mcolm+.mcolm{border-left:1px dashed #c9d8dc}
+.mcolm h3{margin:0 0 6px;font-size:.82rem;text-transform:uppercase;letter-spacing:.06em;color:var(--blue)}
+.mcolm ul{list-style:none;margin:0;padding:0}.mcolm li{display:flex;align-items:baseline;gap:8px;padding:5px 0;border-bottom:1px dotted #dbe5e8;font-size:.93rem}
+.mcolm li a{cursor:pointer;color:inherit;text-decoration:none;flex:1}.mcolm li a:hover{color:var(--blue);text-decoration:underline}
+.mcolm .mc{font-weight:600;color:var(--blue);min-width:1.6em;text-align:right}.mcolm .mu{font-size:.78rem;color:var(--muted)}
+.fila2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px;align-items:start}.fila2:has(details[open]){grid-template-columns:minmax(0,1fr)}.fila2>div:empty{display:none}@media(max-width:760px){.fila2{grid-template-columns:minmax(0,1fr)}}
+.mnota{font-size:.86rem;color:#555;margin:4px 0 8px}
+@media(max-width:900px){.mapcols{grid-template-columns:1fr}.mcolm{padding:0}.mcolm+.mcolm{border-left:none;margin-top:10px}}
 .gnota{font-size:.86rem;color:#555;margin:-2px 0 8px;line-height:1.35}
 .doc.pend{opacity:.65;border-left:4px solid #cbd5e1;cursor:default}.docs2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:8px 16px;align-items:start}.docs.col{flex-direction:column;align-items:flex-start}.docs.col.esc{border-left:1px dashed #c9d8dc;padding-left:14px}@media (max-width:760px){.docs2{grid-template-columns:1fr}.docs.col.esc{border-left:none;padding-left:0}}
 .doc{display:inline-flex;align-items:center;gap:7px;text-decoration:none;border:1px solid var(--border);border-radius:10px;padding:6px 11px;font-size:.88rem;background:#fff;transition:transform .12s,box-shadow .12s}
@@ -1050,7 +1059,10 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:18px;border-
 
 <main>
   <div id="next"></div>
+  <div class="fila2">
   <div id="general"></div>
+  <div id="mapa"></div>
+  </div>
   <div id="utabs" class="utabs"></div>
   <div id="units"></div>
 </main>
@@ -1122,10 +1134,42 @@ const CORTO={1:'Superficies y vectores',2:'FVV',3:'Integrales múltiples'};
 let usel=(()=>{try{const v=localStorage.getItem(C.codigo+'-unidad');return v===null?undefined:(v==='0'?0:+v)}catch(e){return undefined}})();
 function elegir(n){usel=(usel===n)?0:n;try{localStorage.setItem(C.codigo+'-unidad',String(usel))}catch(e){}render();
   if(usel){const el=document.getElementById('units');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}}
+
+const MAPA_SES={apunte:'Apuntes de las sesiones',escena:'Escenas interactivas',encuesta:'Diagnóstico y encuesta',evaluacion:'Evaluaciones',pauta:'Soluciones y pautas',presentacion:'Láminas para proyectar',docente:'Versiones docentes',latex:'Fuentes LaTeX'};
+let MAPA_OPEN=false;
+function mapaHTML(){
+  const G=visibles(D.general).filter(d=>!d.pendiente&&d.archivo);
+  const gen=G.filter(d=>(d.sec||'g')==='g'), uni=G.filter(d=>/^u\d/.test(d.sec||''));
+  const ses=D.unidades.flatMap(u=>u.sesiones.flatMap(s=>visibles(s.docs)));
+  const grupo=(arr,key)=>{const m=new Map();arr.forEach(d=>{const k=key(d);if(!m.has(k))m.set(k,[]);m.get(k).push(d)});return m;};
+  const li=(a,n,extra)=>`<li>${a}<span class="mc">${n}</span>${extra||''}</li>`;
+  const cGen=[...grupo(gen,d=>d.grupo||'Otros')].map(([g,a])=>li(`<a data-go="general">${esc(g)}</a>`,a.length)).join('');
+  const orden=Object.keys(MAPA_SES);
+  const cSes=[...grupo(ses,d=>d.tipo)].sort((a,b)=>(orden.indexOf(a[0])+99*(orden.indexOf(a[0])<0))-(orden.indexOf(b[0])+99*(orden.indexOf(b[0])<0)))
+    .map(([t,a])=>li(`<a data-tipo="${esc(t)}">${(TIPOS[t]||TIPOS.otro).i} ${esc(MAPA_SES[t]||(TIPOS[t]||{n:t}).n)}</a>`,a.length)).join('');
+  const cUni=[...grupo(uni,d=>d.grupo||'Otros')].map(([g,a])=>{const us=[...new Set(a.map(d=>+d.sec.slice(1)))].sort();
+    return li(`<a data-u="${us[0]}">${esc(g)}</a>`,a.length,`<span class="mu">${us.map(n=>'U'+n).join(', ')}</span>`)}).join('');
+  const total=G.length+ses.length;
+  return `<details class="unit mapa" ${MAPA_OPEN?'open':''}><summary><span class="u">🗺️</span><h2>Mapa del sitio</h2><span class="cnt">${total} recursos</span><span class="car">▶</span></summary>
+  <div class="list"><p class="mnota">Todo lo que hay en el sitio, agrupado. Haz clic en un nombre para ir a esa parte.</p><div class="mapcols">
+  <div class="mcolm"><h3>Material general</h3><ul>${cGen}</ul></div>
+  <div class="mcolm"><h3>En cada sesión</h3><ul>${cSes}</ul></div>
+  <div class="mcolm"><h3>En cada unidad</h3><ul>${cUni}</ul></div></div></div></details>`;
+}
+function enlazarMapa(){
+  const m=document.querySelector('#mapa details'); if(!m) return;
+  m.addEventListener('toggle',()=>{MAPA_OPEN=m.open;});
+  const ir=id=>{const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});};
+  const limpiar=()=>{texto='';filtro='todos';const q=document.getElementById('q');if(q)q.value='';chips();};
+  m.querySelectorAll('[data-tipo]').forEach(a=>a.onclick=()=>{filtro=a.dataset.tipo;texto='';const q=document.getElementById('q');if(q)q.value='';chips();render();ir('units');});
+  m.querySelectorAll('[data-go]').forEach(a=>a.onclick=()=>{if(texto||filtro!=='todos'){limpiar();render();}ir('general');});
+  m.querySelectorAll('[data-u]').forEach(a=>a.onclick=()=>{const n=+a.dataset.u;if(texto||filtro!=='todos'){limpiar();}if(usel!==n){elegir(n);}else{render();ir('units');}});
+}
 function render(){
   const nx=proxima();
   if(usel===undefined) usel=(nx&&nx.u&&nx.u.n)||C.abierta||1;
   const buscando=!!texto||filtro!=='todos';
+  document.getElementById('mapa').innerHTML=mapaHTML(); enlazarMapa();
   /* Próxima clase */
   document.getElementById('next').innerHTML = nx&&!texto&&filtro==='todos' ? `<div class="next">
     <div><div class="lab">${nx.f.getTime()===HOY.getTime()?'📍 Hoy':'⏭ Próxima clase'} · ${esc(nx.s.fecha)}</div>
@@ -1141,7 +1185,7 @@ function render(){
     if(!g.length) return '';
     const grupos=[...new Set(g.map(d=>d.grupo||''))];
     const real=g.filter(d=>!d.pendiente).length;
-    return `<details class="unit" open><summary><span class="u">${S.u}</span><h2>${S.t}</h2><span class="cnt">${real} documento${real!==1?'s':''}</span><span class="car">▶</span></summary>
+    return `<details class="unit" ${window.GEN_OPEN?"open":""} ontoggle="window.GEN_OPEN=this.open"><summary><span class="u">${S.u}</span><h2>${S.t}</h2><span class="cnt">${real} documento${real!==1?'s':''}</span><span class="car">▶</span></summary>
     <div class="list"><div class="gcols">${grupos.map(gr=>`<div class="gcol">${gr?`<h3>${esc(gr)}</h3>`:''}${GNOTA[gr]?`<p class="gnota">${GNOTA[gr]}</p>`:''}<div class="gdocs">${g.filter(d=>(d.grupo||'')===gr).map(docHTML).join('')}</div></div>`).join('')}</div></div></details>`;
   }).join('');
   /* Pestañas de unidades */
