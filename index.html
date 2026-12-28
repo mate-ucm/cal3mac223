@@ -1120,7 +1120,7 @@ const C = D.config, DOCENTE = C.vista !== 'estudiante';
 
 const TIPOS = {
   apunte:{i:'📖',n:'Apuntes'}, escena:{i:'🧭',n:'Escenas'}, juego:{i:'🎮',n:'Juegos'}, presentacion:{i:'🖥️',n:'Presentaciones'}, taller:{i:'👥',n:'Talleres'},
-  tgi:{i:'⚡',n:'TGI'}, guia:{i:'📝',n:'Guías'}, formulario:{i:'📐',n:'Formulario'}, evaluacion:{i:'🏁',n:'Evaluaciones'},
+  tgi:{i:'⚡',n:'TGI'}, guia:{i:'📝',n:'Guías'}, formulario:{i:'📐',n:'Formularios'}, evaluacion:{i:'🏁',n:'Evaluaciones'},
   esquema:{i:'🗺️',n:'Esquemas'}, glosario:{i:'🔤',n:'Glosario'}, fundamentos:{i:'🏛️',n:'Fundamentos'}, bibliografia:{i:'📚',n:'Bibliografía'},
   pauta:{i:'🔑',n:'Pautas'}, encuesta:{i:'📋',n:'Encuestas'}, plan:{i:'🗓️',n:'Planificación'}, programa:{i:'📘',n:'Programa'}, horario:{i:'🕒',n:'Horario'}, docente:{i:'🎓',n:'Docente'}, latex:{i:'📜',n:'LaTeX'}, otro:{i:'📎',n:'Otros'}
 };
@@ -1267,7 +1267,7 @@ function render(){
 function chips(){
   const usados=new Set();
   [...visibles(D.general),...D.unidades.flatMap(u=>u.sesiones.flatMap(s=>visibles(s.docs)))].forEach(d=>usados.add(d.tipo));
-  const lista=['todos',...Object.keys(TIPOS).filter(t=>usados.has(t))];
+  const lista=['todos',...Object.keys(TIPOS).filter(t=>usados.has(t)&&t!=='encuesta')];
   document.getElementById('chips').innerHTML=lista.map(t=>`<button class="chip ${t===filtro?'on':''}" data-t="${t}">${t==='todos'?'Todos':TIPOS[t].i+' '+TIPOS[t].n}</button>`).join('');
   document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{filtro=c.dataset.t;chips();render();});
 }
