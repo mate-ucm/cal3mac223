@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Galería de funciones de dos variables</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --p:#0f4c5c; --pl:#e6f0f2; --a:#e09f3e; --ao:#8f5a0a; --al:#fdf4e3;
+  --ok:#2f6b3a; --okl:#e3f1e5; --er:#9e2a2b; --erl:#fbeaea;
+  --ink:#10191c; --mute:#4a5568; --line:#c9d6d9; --bg:#f6f9fa;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Source Sans 3',system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:18px;line-height:1.45}
+header{background:linear-gradient(120deg,var(--p),#0a333e);color:#fff;padding:18px 28px}
+header .k{color:var(--a);font-size:14px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+header h1{margin:4px 0 2px;font-size:30px}
+header p{margin:0;opacity:.85}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px 28px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{font:600 16px 'Source Sans 3',sans-serif;border:2px solid var(--p);background:#fff;color:var(--p);padding:7px 14px;border-radius:999px;cursor:pointer}
+nav button.on{background:var(--p);color:#fff}
+nav button .n{display:inline-block;background:var(--a);color:#0a333e;border-radius:50%;width:22px;height:22px;line-height:22px;text-align:center;font-size:13px;margin-right:6px}
+main{display:grid;grid-template-columns:minmax(340px,1fr) minmax(360px,1.1fr);gap:20px;padding:20px 28px;max-width:1400px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+.card h2{margin:0 0 8px;color:var(--p);font-size:22px}
+.card h3{margin:12px 0 6px;color:var(--p);font-size:18px}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.btn{font:600 15px 'Source Sans 3',sans-serif;border:1px solid var(--p);background:var(--pl);color:var(--p);padding:5px 12px;border-radius:8px;cursor:pointer}
+.btn:hover{background:var(--p);color:#fff}
+.btn.acc{border-color:var(--ao);background:var(--al);color:var(--ao)}
+.btn.acc:hover{background:var(--ao);color:#fff}
+.calc{font-size:17px;background:var(--bg);border-radius:8px;padding:10px 12px;margin:6px 0;line-height:1.75;overflow-x:auto}
+.box{border-left:5px solid var(--p);background:var(--pl);padding:10px 14px;border-radius:8px;margin:10px 0}
+.box.o{border-color:var(--ao);background:var(--al)}
+.box.g{border-color:var(--ok);background:var(--okl)}
+.box.r{border-color:var(--er);background:var(--erl)}
+.step{display:none}.step.on{display:block}
+.slider{display:flex;align-items:center;gap:10px;margin:4px 0}
+.slider b{min-width:46px}
+.slider input[type=range]{flex:1}
+.slider .v{font:500 15px 'JetBrains Mono',monospace;min-width:48px;text-align:right}
+#cv{width:100%;height:auto;aspect-ratio:1/0.9;background:#fff;border:1px solid var(--line);border-radius:12px;cursor:grab;touch-action:none;display:block}
+#mapa{width:100%;max-width:340px;aspect-ratio:1;background:#fff;border:1px solid var(--line);border-radius:10px;display:block;margin:6px auto}
+.small{font-size:14px;color:var(--mute)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin:6px 0}
+.gal figure{margin:0;border:1px solid var(--line);border-radius:10px;padding:4px;cursor:pointer;background:#fff;text-align:center}
+.gal figure.sel{outline:3px solid var(--a)}
+.gal canvas{width:100%;aspect-ratio:1;display:block}
+.gal figcaption{font-size:14px;font-weight:600;color:var(--p);line-height:1.2;padding:2px 0 4px}
+dl.ficha{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:8px 0}
+dl.ficha dt{font-weight:700;color:var(--p)}
+dl.ficha dd{margin:0}
+.q{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0}
+.q .enun{font-weight:600}
+.q canvas{width:180px;aspect-ratio:1;border:1px solid var(--line);border-radius:8px;display:block;margin:8px 0;background:#fff}
+.q label{display:block;margin:3px 0;cursor:pointer}
+.fb{margin-top:6px;font-weight:600}.fb.ok{color:var(--ok)}.fb.no{color:var(--er)}
+.score{font-size:20px;font-weight:700;color:var(--p)}
+.toggle{font-size:15px}
+footer{text-align:center;font-size:13px;color:var(--mute);padding:10px 0 20px}
+</style>
+<script>
+MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre']},chtml:{scale:1.0}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" id="MathJax-script" async></script>
+</head>
+<body>
+<header>
+  <div class="k">Cálculo en Varias Variables · MAC223 · Unidad 2 · Sesión 11</div>
+  <h1>Galería de funciones de dos variables</h1>
+  <p>Las once funciones que más aparecen en el curso: su gráfica en el espacio, su mapa de curvas de nivel y en qué sesiones vuelven a aparecer. Cambia los parámetros, gira el gráfico y ponte a prueba.</p>
+</header>
+<nav id="tabs">
+  <button data-t="0" class="on"><span class="n">1</span>Galería</button>
+  <button data-t="1"><span class="n">2</span>Ponte a prueba</button>
+</nav>
+<main>
+<section>
+  <div class="card step on" id="s0">
+    <h2>Elige una función</h2>
+    <div class="gal" id="gal"></div>
+    <h3 id="fNom"></h3>
+    <div class="calc" id="fEq"></div>
+    <div id="pars"></div>
+    <dl class="ficha" id="ficha"></dl>
+    <div class="box o" id="mira"></div>
+    <h3>Mapa de curvas de nivel (vista desde arriba)</h3>
+    <canvas id="mapa" width="420" height="420"></canvas>
+    <p class="small">El color indica la altura: más oscuro, más bajo; más claro, más alto. Las líneas son curvas de nivel a alturas equiespaciadas. Donde las líneas se juntan, la superficie es más empinada.</p>
+  </div>
+
+  <div class="card step" id="s1">
+    <h2>Ponte a prueba</h2>
+    <p>Cinco preguntas al azar: reconoce la función por su gráfica o por su mapa de nivel, sus curvas de nivel y su recorrido.</p>
+    <div class="btns"><button class="btn acc" id="newQ">Nuevas preguntas</button><span class="score" id="score"></span></div>
+    <div id="quiz"></div>
+  </div>
+</section>
+
+<section>
+  <div class="card" style="position:sticky;top:64px">
+    <h2 id="gTit">Gráfico en el espacio</h2>
+    <canvas id="cv" width="760" height="684"></canvas>
+    <div class="btns">
+      <button class="btn" data-view="iso">Vista inicial</button>
+      <button class="btn" data-view="xy">Desde arriba</button>
+      <button class="btn" data-view="xz">De frente</button>
+      <button class="btn" id="spin">Girar solo</button>
+      <label class="toggle"><input type="checkbox" id="malla"> solo malla</label>
+    </div>
+    <p class="small" id="esc"></p>
+    <p class="small">Arrastra para girar; la rueda del mouse acerca o aleja.</p>
+  </div>
+</section>
+</main>
+<footer>Depto. de Matemática, Física y Estadística · UCM · MAC223 · Elaborado con asistencia de Claude (Anthropic)</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const r2=x=>Math.round(x*100)/100;
+const T=x=>{x=r2(x);x=Object.is(x,-0)?0:x;return x.toString().replace('.','{,}')};
+const H=x=>{x=r2(x);x=Object.is(x,-0)?0:x;return x.toString().replace('.',',')};
+const m=s=>'\\('+s+'\\)';
+function setTeX(el,html){el.innerHTML=html;if(window.MathJax&&MathJax.typesetPromise){MathJax.typesetClear&&MathJax.typesetClear([el]);MathJax.typesetPromise([el]).catch(()=>{})}}
+// coeficiente en TeX: 1 -> '', -1 -> '-'
+const cf=v=>{v=r2(v);return v===1?'':v===-1?'-':T(v)};
+
+// ---------- catálogo ----------
+// p: parámetros [nombre, min, max, paso, valor]; B: caja [a,b,c,d]; f(x,y,P)
+const F=[
+ {id:'plano',nom:'Plano',cap:'Plano',p:[['a',-2,2,0.5,0.5],['b',-2,2,0.5,1],['c',-2,2,0.5,1]],B:[-2,2,-2,2],
+  f:(x,y,P)=>P.a*x+P.b*y+P.c,
+  tex:P=>`f(x,y)=${lin(P)}`,
+  dom:()=>'\\mathbb{R}^2',rec:P=>(P.a===0&&P.b===0)?`\\{${T(P.c)}\\}`:'\\mathbb{R}',
+  niv:P=>(P.a===0&&P.b===0)?'no hay curvas: la función es constante':'rectas paralelas \\(ax+by=k-c\\)',
+  ses:'S4 (planos), S14 (diferencial), S17 (plano tangente)',
+  mira:'Es la función más simple después de una constante. Todas sus curvas de nivel son rectas paralelas y equiespaciadas: la pendiente es la misma en todas partes. El plano tangente de la sesión 17 es justamente una función de este tipo.'},
+ {id:'parab',nom:'Paraboloide elíptico',cap:'Paraboloide',p:[['a',0.25,2,0.25,1],['b',0.25,2,0.25,1]],B:[-2,2,-2,2],
+  f:(x,y,P)=>P.a*x*x+P.b*y*y,
+  tex:P=>`f(x,y)=${cf(P.a)}x^2+${cf(P.b)}y^2`,
+  dom:()=>'\\mathbb{R}^2',rec:()=>'[0,\\infty)',
+  niv:P=>P.a===P.b?'circunferencias centradas en el origen (y el punto \\((0,0)\\) para \\(k=0\\))':'elipses centradas en el origen (y el punto \\((0,0)\\) para \\(k=0\\))',
+  ses:'S6 (cuádricas), S11, S18 (mínimo), S25 y S27 (volúmenes)',
+  mira:'Tiene un mínimo en el origen. Si \\(a=b\\), es una superficie de revolución y sus curvas de nivel son circunferencias; si \\(a\\neq b\\), son elipses. Las curvas se juntan al alejarse del origen: la superficie se vuelve más empinada.'},
+ {id:'silla',nom:'Paraboloide hiperbólico (silla)',cap:'Silla',p:[['a',0.25,2,0.25,1],['b',0.25,2,0.25,1]],B:[-2,2,-2,2],
+  f:(x,y,P)=>P.a*x*x-P.b*y*y,
+  tex:P=>`f(x,y)=${cf(P.a)}x^2-${cf(P.b)}y^2`,
+  dom:()=>'\\mathbb{R}^2',rec:()=>'\\mathbb{R}',
+  niv:()=>'hipérbolas; para \\(k=0\\), dos rectas que se cortan en el origen',
+  ses:'S6 (cuádricas), S18 (punto silla), S19 (Lagrange)',
+  mira:'No es un hiperboloide: es un <b>paraboloide hiperbólico</b>, la «silla de montar». Sube en la dirección del eje \\(x\\) y baja en la del eje \\(y\\). El origen es un punto crítico que no es máximo ni mínimo: un punto silla.'},
+ {id:'cono',nom:'Cono',cap:'Cono',p:[['a',0.25,2,0.25,1]],B:[-2,2,-2,2],
+  f:(x,y,P)=>P.a*Math.sqrt(x*x+y*y),
+  tex:P=>`f(x,y)=${cf(P.a)}\\sqrt{x^2+y^2}`,
+  dom:()=>'\\mathbb{R}^2',rec:()=>'[0,\\infty)',
+  niv:()=>'circunferencias centradas en el origen, igualmente espaciadas',
+  ses:'S6 (cuádricas), S15 (no diferenciable en el origen), S27 y S28 (sólidos entre cono y esfera)',
+  mira:'Es la mitad superior del cono \\(z^2=a^2(x^2+y^2)\\). Sus curvas de nivel están igualmente espaciadas porque la pendiente es constante. En el vértice hay una punta: la función es continua, pero no diferenciable en el origen.'},
+ {id:'cobb',nom:'Cobb-Douglas',cap:'Cobb-Douglas',p:[['A',0.5,3,0.5,1],['α',0.1,0.9,0.1,0.5],['β',0.1,0.9,0.1,0.5]],B:[0,4,0,4],
+  f:(x,y,P)=>(x<0||y<0)?NaN:P.A*Math.pow(x,P['α'])*Math.pow(y,P['β']),
+  tex:P=>`P(x,y)=${cf(P.A)}\\,x^{${T(P['α'])}}\\,y^{${T(P['β'])}}`,
+  dom:()=>'x\\ge 0,\\ y\\ge 0',rec:()=>'[0,\\infty)',
+  niv:()=>'isocuantas \\(y=\\left(\\dfrac{k}{A\\,x^{\\alpha}}\\right)^{1/\\beta}\\), curvas que se acercan a los ejes',
+  ses:'S11 (modelos), S14 (diferencial), S16 (regla de la cadena), S19 (Lagrange: producción con presupuesto)',
+  mira:'Modela la producción \\(P\\) con capital \\(x\\) y trabajo \\(y\\). Cada curva de nivel, o <i>isocuanta</i>, reúne las combinaciones que producen lo mismo. Si \\(\\alpha+\\beta=1\\), duplicar ambos insumos duplica la producción.'},
+ {id:'r1',nom:'Racional con singularidad (1)',cap:'xy/(x²+y²)',p:[],B:[-2,2,-2,2],
+  f:(x,y)=>{const d=x*x+y*y;return d<1e-12?NaN:x*y/d},
+  tex:()=>'f(x,y)=\\dfrac{xy}{x^2+y^2}',
+  dom:()=>'\\mathbb{R}^2\\setminus\\{(0,0)\\}',rec:()=>'\\left[-\\tfrac12,\\tfrac12\\right]',
+  niv:()=>'rectas que pasan por el origen (sin el origen): sobre \\(y=mx\\) la función vale \\(\\frac{m}{1+m^2}\\)',
+  ses:'S12 (límite por caminos), S13 (continuidad y derivadas parciales), S15 (diferenciabilidad)',
+  mira:'Sobre cada recta \\(y=mx\\) la función es constante e igual a \\(\\frac{m}{1+m^2}\\). Como ese valor cambia con \\(m\\), el límite en el origen no existe: la superficie «se rasga» allí. Mira desde arriba: todas las curvas de nivel llegan al origen.'},
+ {id:'r2',nom:'Racional con singularidad (2)',cap:'x²y/(x⁴+y²)',p:[],B:[-2,2,-2,2],
+  f:(x,y)=>{const d=x*x*x*x+y*y;return d<1e-12?NaN:x*x*y/d},
+  tex:()=>'f(x,y)=\\dfrac{x^2y}{x^4+y^2}',
+  dom:()=>'\\mathbb{R}^2\\setminus\\{(0,0)\\}',rec:()=>'\\left[-\\tfrac12,\\tfrac12\\right]',
+  niv:()=>'parábolas \\(y=cx^2\\) (sin el origen), con \\(\\frac{c}{1+c^2}=k\\)',
+  ses:'S12 (límite por caminos: las rectas no bastan)',
+  mira:'Es el ejemplo clásico de que probar con rectas no basta: por toda recta \\(y=mx\\) el límite en el origen es 0, pero por la parábola \\(y=x^2\\) la función vale \\(\\frac12\\). Sus curvas de nivel son parábolas, no rectas.'},
+ {id:'esfera',nom:'Semiesfera',cap:'Semiesfera',p:[['r',1,2,0.25,2]],B:[-2,2,-2,2],polar:P=>P.r,
+  f:(x,y,P)=>{const s=P.r*P.r-x*x-y*y;return s<-1e-9?NaN:Math.sqrt(Math.max(s,0))},
+  tex:P=>`f(x,y)=\\sqrt{${T(P.r*P.r)}-x^2-y^2}`,
+  dom:P=>`x^2+y^2\\le ${T(P.r*P.r)}`,rec:P=>`[0,${T(P.r)}]`,
+  niv:()=>'circunferencias centradas en el origen, cada vez más juntas cerca del borde',
+  ses:'S2 (esfera), S11, S25 (polares), S28 (esféricas)',
+  mira:'Es la mitad superior de la esfera de radio \\(r\\). Su dominio es un disco cerrado: fuera de él la raíz no existe. Cerca del borde las curvas de nivel se juntan, porque la superficie cae casi vertical.'},
+ {id:'gauss',nom:'Campana gaussiana',cap:'Campana',p:[['a',0.25,2,0.25,0.5]],B:[-3,3,-3,3],zamp:2.5,zmark:1,
+  f:(x,y,P)=>Math.exp(-P.a*(x*x+y*y)),
+  tex:P=>`f(x,y)=e^{-${cf(P.a)}(x^2+y^2)}`,
+  dom:()=>'\\mathbb{R}^2',rec:()=>'(0,1]',
+  niv:()=>'circunferencias centradas en el origen',
+  ses:'S11, S18 (máximo absoluto), S25 (integral de Gauss en polares)',
+  mira:'Tiene un máximo igual a 1 en el origen y se acerca a 0 sin tocarlo. Es una superficie de revolución. Su integral sobre todo el plano se calcula con coordenadas polares en la sesión 25.'},
+ {id:'xy',nom:'Silla girada',cap:'z = xy',p:[['a',0.25,2,0.25,1]],B:[-2,2,-2,2],
+  f:(x,y,P)=>P.a*x*y,
+  tex:P=>`f(x,y)=${cf(P.a)}xy`,
+  dom:()=>'\\mathbb{R}^2',rec:()=>'\\mathbb{R}',
+  niv:()=>'hipérbolas \\(xy=\\frac{k}{a}\\); para \\(k=0\\), los dos ejes',
+  ses:'S6, S13 (derivadas parciales), S18 (punto silla)',
+  mira:'Es la misma silla que \\(x^2-y^2\\), girada 45°: con ejes girados \\(u,v\\), se cumple \\(xy=\\frac{u^2-v^2}{2}\\). Sube en los cuadrantes primero y tercero y baja en el segundo y el cuarto.'},
+ {id:'cil',nom:'Cilindro parabólico',cap:'z = x²',p:[['a',0.25,2,0.25,1]],B:[-2,2,-2,2],
+  f:(x,y,P)=>P.a*x*x,
+  tex:P=>`f(x,y)=${cf(P.a)}x^2`,
+  dom:()=>'\\mathbb{R}^2',rec:()=>'[0,\\infty)',
+  niv:()=>'pares de rectas verticales \\(x=\\pm\\sqrt{k/a}\\); para \\(k=0\\), el eje \\(y\\)',
+  ses:'S5 (superficies cilíndricas), S11',
+  mira:'La función no depende de \\(y\\): cada corte con un plano \\(y=\\text{constante}\\) es la misma parábola. Por eso en el espacio no es «una parábola», sino un cilindro parabólico.'}
+];
+function lin(P){let s='',t=[[P.a,'x'],[P.b,'y']];t.forEach(([v,l])=>{v=r2(v);if(v===0)return;const c=Math.abs(v)===1?'':T(Math.abs(v));s+=(s?(v<0?'-':'+'):(v<0?'-':''))+c+l});
+  const c=r2(P.c);if(c!==0||!s)s+=(s?(c<0?'-':'+'):(c<0?'-':''))+T(Math.abs(c));return s}
+function defP(G){const P={};G.p.forEach(q=>P[q[0]]=q[4]);return P}
+
+// ---------- muestreo ----------
+function grid(G,P,N){const [a,b,c,d]=G.B,Z=[];let lo=Infinity,hi=-Infinity;
+  for(let i=0;i<=N;i++){Z.push([]);for(let j=0;j<=N;j++){const x=a+(b-a)*i/N,y=c+(d-c)*j/N;
+    const z=G.f(x,y,P);Z[i].push(z);if(isFinite(z)){lo=Math.min(lo,z);hi=Math.max(hi,z)}}}
+  return {Z,lo,hi,N}}
+// escala para dibujar: x,y a [-3,3]; z a una altura cómoda
+function esc(G,S){const [a,b,c,d]=G.B,s=6/Math.max(b-a,d-c);const span=Math.max(Math.abs(S.lo),Math.abs(S.hi),1e-6);
+  let zs=Math.min(s,2.6/span);if(S.hi-S.lo<1e-9)zs=s;if(G.zamp)zs=s*G.zamp;return {X:x=>(x-(a+b)/2)*s,Y:y=>(y-(c+d)/2)*s,zs,s}}
+// color por altura (petróleo -> ámbar claro)
+function col(t,al){t=Math.max(0,Math.min(1,t));const A=[15,76,92],Bc=[120,170,175],C=[253,224,170];
+  const L=(u,v,s)=>Math.round(u+(v-u)*s);const k=t<0.5?[A,Bc,t*2]:[Bc,C,(t-0.5)*2];
+  return `rgba(${L(k[0][0],k[1][0],k[2])},${L(k[0][1],k[1][1],k[2])},${L(k[0][2],k[1][2],k[2])},${al})`}
+
+// ---------- proyección ----------
+function mk(c,yw,pt,zm){return p=>{const [x,y,z]=p,cy=Math.cos(yw),sy=Math.sin(yw),cp=Math.cos(pt),sp=Math.sin(pt);
+  const X=x*cy-y*sy,Y=x*sy+y*cy,k=c.width*0.36/3.4*zm;return [c.width/2+X*k,c.height*0.56-(z*cp+Y*sp)*k,Y*cp-z*sp]}}
+function line(cx,P,pts,colr,w){if(pts.length<2)return;cx.beginPath();pts.forEach((p,i)=>{const q=P(p);i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1])});cx.strokeStyle=colr;cx.lineWidth=w;cx.stroke()}
+function axes(cx,P,big){const L=3.4,fs=big?20:11;[[[L,0,0],'x'],[[0,L,0],'y'],[[0,0,L*0.9],'z']].forEach(([e,l])=>{line(cx,P,[e.map(v=>-v),e],'#9aa9ae',big?1.3:0.8);const q=P(e);cx.font=`italic 600 ${fs}px "Source Sans 3"`;cx.fillStyle='#4a5568';cx.fillText(l,q[0]+3,q[1]+4)})}
+function render(c,G,P,o){const cx=c.getContext('2d'),N=o.N||36,Pr=mk(c,o.yaw,o.pitch,o.zoom||1);
+  cx.clearRect(0,0,c.width,c.height);const [a,b,cc,d]=G.B;
+  // malla: rectangular en (x,y) o polar en (r,θ) para dominios circulares
+  let XY;if(G.polar){const R=G.polar(P);XY=(i,j)=>{const r=R*Math.sin(Math.PI/2*i/N),t=2*Math.PI*j/N;let x=r*Math.cos(t),y=r*Math.sin(t);return [x,y]}}
+  else XY=(i,j)=>[a+(b-a)*i/N,cc+(d-cc)*j/N];
+  const M=[];let lo=Infinity,hi=-Infinity;
+  for(let i=0;i<=N;i++){M.push([]);for(let j=0;j<=N;j++){const [x,y]=XY(i,j);let z=G.f(x,y,P);
+    if(G.polar&&i===N)z=0;   // el borde del disco queda exactamente a altura 0
+    M[i].push([x,y,z]);if(isFinite(z)){lo=Math.min(lo,z);hi=Math.max(hi,z)}}}
+  const S={lo,hi},E=esc(G,S);const span=hi-lo||1;const Q=[];
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++){const V=[M[i][j],M[i+1][j],M[i+1][j+1],M[i][j+1]],z=V.map(p=>p[2]);if(z.some(v=>!isFinite(v)))continue;
+    // en las singularidades se omiten los cuadritos con saltos muy grandes
+    if(Math.max(...z)-Math.min(...z)>0.45*span&&G.id[0]==='r')continue;
+    const pr=V.map(p=>Pr([E.X(p[0]),E.Y(p[1]),p[2]*E.zs]));Q.push({pr,dep:pr.reduce((s,p)=>s+p[2],0)/4,t:((z[0]+z[1]+z[2]+z[3])/4-lo)/span})}
+  Q.sort((u,v)=>v.dep-u.dep);
+  if(o.axes!==false)axes(cx,Pr,o.big);
+  Q.forEach(q=>{cx.beginPath();q.pr.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.closePath();
+    if(!o.malla){cx.fillStyle=col(q.t,0.92);cx.fill();cx.strokeStyle='rgba(10,51,62,.35)';cx.lineWidth=o.big?0.6:0.3;cx.stroke()}
+    else{cx.strokeStyle='rgba(15,76,92,.55)';cx.lineWidth=o.big?0.9:0.5;cx.stroke()}});
+  if(G.zmark&&o.big){const zz=G.zmark*E.zs,p=Pr([0,0,zz]),q=Pr([0.18,0,zz]),r=Pr([-0.18,0,zz]);
+    cx.beginPath();cx.moveTo(r[0],r[1]);cx.lineTo(q[0],q[1]);cx.strokeStyle='#10191c';cx.lineWidth=2;cx.stroke();
+    cx.font='600 22px "Source Sans 3"';cx.fillStyle='#10191c';cx.fillText(String(G.zmark),p[0]-30,p[1]+7)}
+  return E}
+
+// ---------- curvas de nivel ----------
+function contour(G,P,k,N){const [a,b,c,d]=G.B,hx=(b-a)/N,hy=(d-c)/N,V=[],segs=[];
+  for(let i=0;i<=N;i++){V.push([]);for(let j=0;j<=N;j++){const x=a+i*hx,y=c+j*hy;V[i].push(G.f(x,y,P)-k)}}
+  const ip=(p,q,vp,vq)=>{const t=vp/(vp-vq);return [p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1])]};
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++){const Pt=[[a+i*hx,c+j*hy],[a+(i+1)*hx,c+j*hy],[a+(i+1)*hx,c+(j+1)*hy],[a+i*hx,c+(j+1)*hy]];
+    const v=[V[i][j],V[i+1][j],V[i+1][j+1],V[i][j+1]];if(v.some(t=>!isFinite(t)))continue;
+    const pts=[];for(let e=0;e<4;e++){const p=e,q=(e+1)%4;if((v[p]<0)!==(v[q]<0))pts.push(ip(Pt[p],Pt[q],v[p],v[q]))}
+    if(pts.length===2)segs.push(pts);else if(pts.length===4){segs.push([pts[0],pts[1]]);segs.push([pts[2],pts[3]])}}
+  return segs}
+function mapa(c,G,P,o={}){const cx=c.getContext('2d'),W=c.width,[a,b,cc,d]=G.B,s=(W-20)/Math.max(b-a,d-cc);
+  const Q=p=>[10+(p[0]-a)*s,W-10-(p[1]-cc)*s];cx.clearRect(0,0,W,W);
+  const S=grid(G,P,60),span=S.hi-S.lo||1;
+  // fondo de color por altura
+  const n=o.big===false?40:70,px=(W-20)/n;
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x=a+(b-a)*(i+0.5)/n,y=cc+(d-cc)*(j+0.5)/n,z=G.f(x,y,P);if(!isFinite(z))continue;
+    cx.fillStyle=col((z-S.lo)/span,0.55);cx.fillRect(10+i*px,W-10-(j+1)*px,px+0.6,px+0.6)}
+  const o0=Q([0,0]);cx.strokeStyle='#8a9ba0';cx.lineWidth=1;cx.beginPath();
+  if(o0[1]>=10&&o0[1]<=W-10){cx.moveTo(10,o0[1]);cx.lineTo(W-10,o0[1])}
+  if(o0[0]>=10&&o0[0]<=W-10){cx.moveTo(o0[0],10);cx.lineTo(o0[0],W-10)}cx.stroke();
+  if(o.labels!==false){cx.font='italic 600 16px "Source Sans 3"';cx.fillStyle='#10191c';cx.fillText('x',W-22,Math.min(W-14,Math.max(20,o0[1]-6)));cx.fillText('y',Math.min(W-20,Math.max(14,o0[0]+6)),22)}
+  const L=[];for(let i=1;i<=11;i++)L.push(S.lo+span*i/12);
+  if(G.id==='plano'&&Math.abs(P.a)+Math.abs(P.b)===0)L.length=0;
+  L.forEach(k=>contour(G,P,k,o.big===false?70:130).forEach(sg=>{const p=Q(sg[0]),q=Q(sg[1]);cx.beginPath();cx.moveTo(p[0],p[1]);cx.lineTo(q[0],q[1]);cx.strokeStyle='#0a333e';cx.lineWidth=o.big===false?1:1.4;cx.stroke()}))}
+
+// ---------- estado ----------
+let cur=0,PP=F.map(defP),yaw=-0.75,pitch=0.42,zoom=1,spin=false,tab=0;
+const cv=$('cv');
+function draw(){const G=F[cur],E=render(cv,G,PP[cur],{yaw,pitch,zoom,big:true,malla:$('malla').checked,N:40});
+  const q=E.zs/E.s;$('esc').textContent=Math.abs(q-1)<1e-6?'Escala vertical igual a la horizontal.':q>1?'Escala vertical ampliada '+H(q)+' veces para que la forma se vea mejor.':'Escala vertical reducida para que la gráfica quepa: la altura real es '+H(1/q)+' veces la dibujada.'}
+function ficha(){const G=F[cur],P=PP[cur];$('fNom').textContent=G.nom;$('gTit').textContent=G.nom;
+  setTeX($('fEq'),'\\['+G.tex(P)+'\\]');
+  setTeX($('ficha'),`<dt>Dominio</dt><dd>${m(G.dom(P))}</dd><dt>Recorrido</dt><dd>${m(G.rec(P))}</dd><dt>Curvas de nivel</dt><dd>${G.niv(P)}</dd><dt>Aparece en</dt><dd>${G.ses}</dd>`);
+  setTeX($('mira'),'<b>Qué mirar.</b> '+G.mira)}
+function pars(){const G=F[cur],P=PP[cur];
+  $('pars').innerHTML=G.p.length?G.p.map(q=>`<div class="slider"><b>${q[0]} =</b><input type="range" min="${q[1]}" max="${q[2]}" step="${q[3]}" value="${P[q[0]]}" data-p="${q[0]}"><span class="v" id="v_${q[0]}">${H(P[q[0]])}</span></div>`).join(''):'<p class="small">Esta función no tiene parámetros.</p>';
+  document.querySelectorAll('[data-p]').forEach(s=>{s.addEventListener('input',()=>{P[s.dataset.p]=+s.value;$('v_'+s.dataset.p).textContent=H(+s.value);draw();mapa($('mapa'),G,P)});
+    s.addEventListener('change',()=>{ficha();thumb(cur)})})}
+function thumb(i){const c=document.querySelector(`#gal canvas[data-i="${i}"]`);if(c)render(c,F[i],PP[i],{yaw:-0.75,pitch:0.42,zoom:1.05,N:22,axes:false})}
+function sel(i){cur=i;document.querySelectorAll('#gal figure').forEach((f,j)=>f.classList.toggle('sel',j===i));pars();ficha();draw();mapa($('mapa'),F[i],PP[i])}
+$('gal').innerHTML=F.map((G,i)=>`<figure data-g="${i}"><canvas width="200" height="200" data-i="${i}"></canvas><figcaption>${G.cap}</figcaption></figure>`).join('');
+F.forEach((G,i)=>thumb(i));
+document.querySelectorAll('#gal figure').forEach(f=>f.onclick=()=>sel(+f.dataset.g));
+$('malla').onchange=draw;
+
+// ---------- interacción con el gráfico ----------
+let drag=null;
+cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'});
+cv.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*0.01;pitch=Math.max(-1.5,Math.min(1.5,pitch+(e.clientY-drag[1])*0.01));drag=[e.clientX,e.clientY];draw()});
+cv.addEventListener('pointerup',()=>{drag=null;cv.style.cursor='grab'});
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(0.5,Math.min(2.5,zoom*(e.deltaY<0?1.1:0.9)));draw()},{passive:false});
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{const v=b.dataset.view;if(v==='iso'){yaw=-0.75;pitch=0.42}else if(v==='xy'){yaw=0;pitch=1.5}else{yaw=0;pitch=0}zoom=1;draw()});
+$('spin').onclick=()=>{spin=!spin;$('spin').textContent=spin?'Detener':'Girar solo';if(spin)loop()};
+function loop(){if(!spin)return;yaw+=0.012;draw();requestAnimationFrame(loop)}
+
+// ---------- pestañas ----------
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=+b.dataset.t;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.step').forEach((s,i)=>s.classList.toggle('on',i===tab));if(tab===1&&!$('quiz').innerHTML)newQuiz()});
+
+// ---------- Ponte a prueba ----------
+const NIV={plano:'rectas paralelas',parab:'elipses o circunferencias con centro en el origen',silla:'hipérbolas',cono:'circunferencias igualmente espaciadas',
+  cobb:'isocuantas que se acercan a los ejes',r1:'rectas que pasan por el origen',r2:'parábolas que pasan por el origen',esfera:'circunferencias que se juntan cerca del borde',
+  gauss:'circunferencias con centro en el origen',xy:'hipérbolas cuyas asíntotas son los ejes',cil:'rectas paralelas al eje y'};
+let Qs=[],ok=0,done=0;
+function rndP(G){const P={};G.p.forEach(q=>{const n=Math.round((q[2]-q[1])/q[3]);let v=q[1]+q[3]*Math.floor(Math.random()*(n+1));P[q[0]]=r2(v)});
+  if(G.id==='plano'&&P.a===0&&P.b===0)P.a=1;return P}
+const FAM={parab:'c',cono:'c',esfera:'c',gauss:'c',silla:'h',xy:'h'};
+const parecidas=(i,j)=>FAM[F[i].id]&&FAM[F[i].id]===FAM[F[j].id];
+function opts(i,n=4){const o=[i];while(o.length<n){const j=Math.floor(Math.random()*F.length);if(!o.includes(j)&&!o.some(k=>parecidas(k,j)))o.push(j)}return shuffle(o)}
+function newQuiz(){ok=0;done=0;Qs=[];const tipos=shuffle(['sup','map','niv','rec','sup','map']).slice(0,5);
+  $('quiz').innerHTML='';tipos.forEach((t,k)=>{const i=Math.floor(Math.random()*F.length),G=F[i],P=rndP(G);let q={t,i,P};
+    if(t==='sup'||t==='map'){q.op=opts(i);q.ans=q.op.indexOf(i);q.lab=q.op.map(j=>m(F[j].tex(j===i?P:defP(F[j]))));
+      q.enun=t==='sup'?'¿Qué función tiene esta gráfica?':'¿Qué función tiene este mapa de curvas de nivel?'}
+    else if(t==='niv'){const ids=shuffle(Object.keys(NIV).filter(x=>{const j=F.findIndex(H=>H.id===x);return x!==G.id&&!parecidas(i,j)})).slice(0,3);q.lab=shuffle([NIV[G.id],...ids.map(x=>NIV[x])]).filter((v,j,a)=>a.indexOf(v)===j);q.ans=q.lab.indexOf(NIV[G.id]);
+      q.enun='¿Cómo son las curvas de nivel de '+m(G.tex(P))+'?'}
+    else{const R=G.rec(P),pool=['\\mathbb{R}','[0,\\infty)','(0,1]','\\left[-\\tfrac12,\\tfrac12\\right]','(0,\\infty)','[0,2]','[0,1)'];
+      const alt=shuffle(pool.filter(x=>x!==R)).slice(0,3);q.lab=shuffle([R,...alt]).map(x=>m(x));q.ans=q.lab.indexOf(m(R));q.enun='¿Cuál es el recorrido de '+m(G.tex(P))+'?'}
+    Qs.push(q);
+    const d=document.createElement('div');d.className='q';
+    d.innerHTML=`<div class="enun">${k+1}. ${q.enun}</div>${(t==='sup'||t==='map')?`<canvas width="300" height="300" id="qc${k}"></canvas>`:''}
+      ${q.lab.map((l,j)=>`<label><input type="radio" name="q${k}" value="${j}"> ${l}</label>`).join('')}
+      <div class="btns"><button class="btn" data-chk="${k}">Revisar</button><button class="btn acc" data-ver="${k}">Ver respuesta</button></div><div class="fb" id="fb${k}"></div>`;
+    $('quiz').appendChild(d);
+    if(t==='sup')render($('qc'+k),G,P,{yaw:-0.75,pitch:0.42,zoom:1.05,N:28});if(t==='map')mapa($('qc'+k),G,P,{big:false,labels:true})});
+  if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise([$('quiz')]).catch(()=>{});
+  document.querySelectorAll('[data-chk]').forEach(b=>b.onclick=()=>chk(+b.dataset.chk,false));
+  document.querySelectorAll('[data-ver]').forEach(b=>b.onclick=()=>chk(+b.dataset.ver,true));score()}
+function chk(k,ver){const q=Qs[k],r=document.querySelector(`input[name="q${k}"]:checked`),fb=$('fb'+k);const G=F[q.i];
+  const exp=` Corresponde a «${G.nom}»; sus curvas de nivel son ${G.niv(q.P)}.`;
+  if(ver){fb.className='fb ok';setTeX(fb,'Respuesta: '+q.lab[q.ans]+'.'+exp);if(!q.d){q.d=1;done++}score();return}
+  if(!r){fb.className='fb no';fb.textContent='Elige una opción.';return}
+  const bien=+r.value===q.ans;fb.className='fb '+(bien?'ok':'no');setTeX(fb,bien?'¡Correcto!'+exp:'No es esa. Mira otra vez la forma de las curvas o de la gráfica.');
+  if(!q.d){q.d=1;done++;if(bien)ok++}score()}
+function score(){$('score').textContent=done?`${ok} de ${done} correctas`:''}
+$('newQ').onclick=newQuiz;
+
+sel(0);
+</script>
+</body>
+</html>
