@@ -1023,6 +1023,21 @@ main{max-width:1100px;margin:0 auto;padding:20px 28px 40px}
 .empty{color:var(--muted);text-align:center;padding:30px}
 footer{text-align:center;color:var(--muted);font-size:.8rem;padding:18px;border-top:1px solid var(--border)}
 @media (max-width:640px){.bar{position:static}.unit>summary{padding:12px 14px;gap:8px}.unit>summary h2{font-size:1.12rem}.unit>summary .cnt{white-space:nowrap;font-size:.78rem}.ses{grid-template-columns:60px 1fr}.hero h1{font-size:1.5rem}main,.bar .in{padding-left:14px;padding-right:14px}}
+.empieza{border:1px solid #ecd9b4;border-left:5px solid #8f5a0a}
+.empieza>summary{background:#fdf4e3}
+.empieza>summary .ei{background:#8f5a0a;border-radius:8px;padding:2px 9px;font-size:1.15rem}
+.empieza>summary h2{color:#8f5a0a}
+.empieza>summary .car{margin-left:auto;color:#8f5a0a;transform:rotate(-90deg)}
+.empieza[open]>summary .car{transform:none}
+.emp-in{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px 40px;padding:16px 24px 18px}
+.emp-in h3{margin:0 0 10px;font-size:1rem;color:#8f5a0a}
+.emp-in ol{margin:0;padding-left:22px;line-height:1.55}
+.emp-in li{margin-bottom:6px}
+.emp-in a{color:var(--blue);font-weight:600}
+.emp-n{font-weight:700;margin:0 0 10px;line-height:1.5}
+.emp-n a{font-weight:400}
+.emp-s{color:var(--muted);font-size:.9rem;margin:0}
+@media(max-width:760px){.emp-in{grid-template-columns:1fr;padding:14px 16px}}
 </style>
 </head>
 <body>
@@ -1069,6 +1084,25 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:18px;border-
 </div></div>
 
 <main>
+<details class="unit empieza" open>
+  <summary><span class="ei">👋</span><h2>Empieza aquí</h2><span class="car">▼</span></summary>
+  <div class="emp-in">
+    <div class="emp-c1">
+      <h3>Cómo usar este sitio</h3>
+      <ol>
+        <li><b>Al comenzar el curso.</b> Mira <a href="MAC223_esquema_sesion.pdf" target="_blank" rel="noopener">¿Cómo se organiza cada sesión?</a>, <a href="MAC223_como_estudiar_este_curso.pdf" target="_blank" rel="noopener">¿Cómo estudiar este curso?</a> y la <a href="MAC223_planificacion_semanal_2027.pdf" target="_blank" rel="noopener">planificación semanal de clases</a>.</li>
+        <li><b>En cada clase.</b> Abre la unidad, busca la sesión y ten a mano su apunte.</li>
+        <li><b>Después de cada clase.</b> Completa el apunte, resuelve el refuerzo (M7), termina el «Construye y programa» y practica con la escena interactiva de la sesión.</li>
+        <li><b>Antes del taller evaluado y de la prueba.</b> Resuelve el pre-taller y los ejercicios resueltos de pruebas y talleres anteriores. Estudia con el formulario de la unidad: es el mismo que podrás usar en el taller y en la prueba.</li>
+      </ol>
+    </div>
+    <div class="emp-c2">
+      <h3>¿A quién preguntar?</h3>
+      <p class="emp-n">Claudio del Pino O.<br><a href="mailto:cdelpino@ucm.cl">cdelpino@ucm.cl</a></p>
+      <p class="emp-s">Al escribir, indica tu nombre, tu sección y el ejercicio.</p>
+    </div>
+  </div>
+</details>
   <div id="next"></div>
   <div class="fila2">
   <div id="general"></div>
