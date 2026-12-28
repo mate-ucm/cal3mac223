@@ -16,3 +16,14 @@ index_estudiantes.html
 Thumbs.db
 desktop.ini
 LEEME*
+
+# Material docente que no debe publicarse
+*.gs
+*.ods
+*.odt
+*.xlsx
+*_preguntas.html
+*_PROTOCOLO*
+*soluciones*
+# Excepción: las soluciones del diagnóstico sí se publican (después de la clase 1)
+!*diagnostico_soluciones*
