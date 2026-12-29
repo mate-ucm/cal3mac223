@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagrama de flujo para cuádricas · MAC223</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --p:#0f4c5c; --pl:#e6f0f2; --a:#e09f3e; --ao:#8f5a0a; --al:#fdf4e3;
+  --ok:#2f6b3a; --okl:#e3f1e5; --er:#9e2a2b; --erl:#fbeaea;
+  --ink:#10191c; --mute:#4a5568; --line:#c9d6d9; --bg:#f6f9fa;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Source Sans 3',system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:18px;line-height:1.45}
+header{background:linear-gradient(120deg,var(--p),#0a333e);color:#fff;padding:18px 28px}
+header .k{color:var(--a);font-size:14px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+header h1{margin:4px 0 2px;font-size:30px}
+header p{margin:0;opacity:.85}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px 28px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{font:600 16px 'Source Sans 3',sans-serif;border:2px solid var(--p);background:#fff;color:var(--p);padding:7px 14px;border-radius:999px;cursor:pointer}
+nav button.on{background:var(--p);color:#fff}
+nav button .n{display:inline-block;background:var(--a);color:#0a333e;border-radius:50%;width:22px;height:22px;line-height:22px;text-align:center;font-size:13px;margin-right:6px}
+main{display:grid;grid-template-columns:minmax(340px,1fr) minmax(360px,1.1fr);gap:20px;padding:20px 28px;max-width:1400px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+.card h2{margin:0 0 8px;color:var(--p);font-size:22px}
+.card h3{margin:12px 0 6px;color:var(--p);font-size:18px}
+.vin{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0}
+.vec{border-left:5px solid;padding:6px 10px;border-radius:6px;background:var(--bg)}
+.vec b{display:block;font-size:15px;margin-bottom:4px}
+.vec input{width:52px;font:500 16px 'JetBrains Mono',monospace;padding:4px;border:1px solid var(--line);border-radius:6px;text-align:center}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.btn{font:600 15px 'Source Sans 3',sans-serif;border:1px solid var(--p);background:var(--pl);color:var(--p);padding:5px 12px;border-radius:8px;cursor:pointer}
+.btn:hover{background:var(--p);color:#fff}
+.btn.acc{border-color:var(--ao);background:var(--al);color:var(--ao)}
+.btn.acc:hover{background:var(--ao);color:#fff}
+.calc{font-size:17px;background:var(--bg);border-radius:8px;padding:10px 12px;margin:6px 0;line-height:1.75;overflow-x:auto}
+.calc .r{color:var(--p);font-weight:700}
+.calc mjx-container{margin:0 !important}
+#tv{font-family:'JetBrains Mono',monospace}
+.box{border-left:5px solid var(--p);background:var(--pl);padding:10px 14px;border-radius:8px;margin:10px 0}
+.box.o{border-color:var(--ao);background:var(--al)}
+.box.g{border-color:var(--ok);background:var(--okl)}
+.box.r{border-color:var(--er);background:var(--erl)}
+.tag{display:inline-block;font-weight:700;font-size:15px;padding:3px 12px;border-radius:999px}
+.tag.ok{background:var(--okl);color:var(--ok)}.tag.no{background:var(--erl);color:var(--er)}.tag.pa{background:var(--pl);color:var(--p)}.tag.cr{background:var(--al);color:var(--ao)}
+.step{display:none}.step.on{display:block}
+.slider{display:flex;align-items:center;gap:10px;margin:6px 0}
+.slider input[type=range]{flex:1}
+#cv{width:100%;height:auto;aspect-ratio:1/0.9;background:#fff;border:1px solid var(--line);border-radius:12px;cursor:grab;touch-action:none;display:block}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:15px;margin-top:8px}
+.leg span::before{content:'';display:inline-block;width:16px;height:4px;border-radius:2px;background:currentColor;margin-right:6px;vertical-align:middle}
+.small{font-size:14px;color:var(--mute)}
+.q{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0}
+.q .enun{font-weight:600}
+.q input.ans{width:64px;font:500 16px 'JetBrains Mono',monospace;padding:4px;border:1px solid var(--line);border-radius:6px;text-align:center;margin:0 3px}
+.q select{font:16px 'Source Sans 3';padding:3px}
+.fb{margin-top:6px;font-weight:600}.fb.ok{color:var(--ok)}.fb.no{color:var(--er)}
+.score{font-size:20px;font-weight:700;color:var(--p)}
+footer{text-align:center;font-size:13px;color:var(--mute);padding:10px 0 20px}
+</style>
+<style>
+.ang{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.ang div{flex:1;min-width:150px;border-radius:10px;padding:8px 12px;text-align:center}
+.ang .lab{font-size:14px;color:var(--mute);display:block}
+.ang .v{font-size:24px;font-weight:700}
+.surf{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.surf .btn.on{background:var(--p);color:#fff}
+.slider b{min-width:150px}
+.planeSel .btn.on{background:var(--ao);color:#fff;border-color:var(--ao)}
+</style>
+
+<style>
+.surf{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.surf .btn.on{background:var(--p);color:#fff}
+#diag rect{transition:all .25s}
+#diag .act rect{stroke-width:5}
+#diag .act text{font-weight:700}
+#diag .dim{opacity:.35}
+.pasos li{margin:6px 0}
+.pasos li.nuevo{background:var(--al);border-radius:6px;padding:2px 6px}
+</style>
+
+<script>
+MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre']},chtml:{scale:1.0}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" id="MathJax-script" async></script>
+</head>
+<body>
+<header>
+  <div class="k">Cálculo en Varias Variables · MAC223 · Unidad 1 · Sesión 6</div>
+  <h1>Diagrama de flujo para cuádricas</h1>
+  <p>Una estrategia para reconocer una superficie a partir de su ecuación: elige un ejemplo y recorre el diagrama paso a paso.</p>
+</header>
+<nav id="tabs">
+  <button data-t="0" class="on"><span class="n">1</span>Recorre el diagrama</button>
+  <button data-t="1"><span class="n">2</span>Ponte a prueba</button>
+</nav>
+<main>
+<section>
+  <div class="card step on" id="s0">
+    <h2>Elige una superficie</h2>
+    <div class="surf" id="eSel"></div>
+    <div class="calc" id="lim"></div>
+    <div class="btns"><button class="btn acc" id="sig">Siguiente paso</button><button class="btn" id="rei">Empezar de nuevo</button></div>
+    <ol class="pasos" id="pasos"></ol>
+    <div class="card" style="background:var(--pl);margin-top:12px"><b>Recuerda.</b> Antes de contar signos, lleva la ecuación a su forma reducida (con la constante positiva a la derecha). Y una sola traza no basta para decidir: mira al menos dos direcciones de corte.</div>
+  </div>
+  <div class="card step" id="s1">
+    <h2>Ponte a prueba</h2>
+    <p>Para cada ecuación, ¿en qué salida del diagrama terminas?</p>
+    <div class="btns"><button class="btn acc" id="newQ">Nuevos ejercicios</button><span class="score" id="score"></span></div>
+    <div id="quiz"></div>
+  </div>
+</section>
+<section>
+  <div class="card" style="position:sticky;top:64px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><h2 style="margin:0">El diagrama</h2><a class="btn acc" href="MAC223_S06_diagrama_cuadricas.pdf" target="_blank" rel="noopener" style="text-decoration:none">📄 Ver el diagrama completo (PDF)</a></div>
+    <div id="diag"><svg viewBox="0 0 736 724" width="100%" font-family="Source Sans 3"><defs><marker id="fa" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#0f4c5c"/></marker></defs><line x1="200.0" y1="42" x2="200.0" y2="66.0" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/><line x1="200.0" y1="126.0" x2="200.0" y2="146.0" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/><line x1="380" y1="171.0" x2="438" y2="171.0" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/><text x="402" y="165.0" font-size="14" font-weight="700">sí</text><line x1="200.0" y1="194.0" x2="200.0" y2="220.0" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/><text x="206.0" y="216.0" font-size="14" font-weight="700">no</text><line x1="380" y1="245.0" x2="438" y2="245.0" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/><text x="402" y="239.0" font-size="14" font-weight="700">sí</text><line x1="200.0" y1="268.0" x2="200.0" y2="300.0" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/><text x="206.0" y="296.0" font-size="14" font-weight="700">no</text><line x1="380" y1="325.0" x2="438" y2="325.0" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/><text x="402" y="319.0" font-size="14" font-weight="700">sí</text><line x1="200.0" y1="348.0" x2="200.0" y2="374.0" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/><text x="206.0" y="370.0" font-size="14" font-weight="700">no</text><line x1="380" y1="399.0" x2="438" y2="399.0" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/><text x="402" y="393.0" font-size="14" font-weight="700">sí</text><line x1="200.0" y1="422.0" x2="200.0" y2="442.0" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/><text x="206.0" y="438.0" font-size="14" font-weight="700">no</text><line x1="380" y1="467.0" x2="438" y2="467.0" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/><text x="402" y="461.0" font-size="14" font-weight="700">sí</text><line x1="200.0" y1="490.0" x2="200.0" y2="510.0" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/><text x="206.0" y="506.0" font-size="14" font-weight="700">no</text><line x1="380" y1="535.0" x2="438" y2="535.0" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/><text x="402" y="529.0" font-size="14" font-weight="700">sí</text><line x1="200.0" y1="558.0" x2="200.0" y2="593.0" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/><text x="206.0" y="589.0" font-size="14" font-weight="700">no</text><path d="M700,171.0 H722 M700,245.0 H722 M700,325.0 H722 M700,399.0 H722 M700,467.0 H722 M700,535.0 H722 M722,171.0 V618.0 H702" fill="none" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/><line x1="570.0" y1="656.0" x2="570.0" y2="676" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/><path d="M200.0,641.0 V696.0 H498.0" fill="none" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/><g id="n_ini"><rect x="130.0" y="6" width="140" height="36" rx="18.0" fill="#0f4c5c" stroke="#0f4c5c" stroke-width="2"/><text x="200.0" y="29.0" text-anchor="middle" font-size="15" fill="#fff" letter-spacing="1.5" font-weight="700"><tspan x="200.0" dy="0">INICIO</tspan></text></g><g id="n_p0"><rect x="20" y="68.0" width="360" height="58" rx="7" fill="#e6f0f2" stroke="#0f4c5c" stroke-width="2"/><text x="200.0" y="93.0" text-anchor="middle" font-size="15"><tspan x="200.0" dy="0">Paso 0. Forma reducida: completa cuadrados</tspan><tspan x="200.0" dy="18">y deja la constante positiva a la derecha</tspan></text></g><g id="n_d0"><rect x="20" y="148.0" width="360" height="46" rx="7" fill="#fdf4e3" stroke="#8f5a0a" stroke-width="2"/><text x="200.0" y="176.0" text-anchor="middle" font-size="15" font-style="italic"><tspan x="200.0" dy="0">¿Falta una de las variables x, y, z?</tspan></text></g><g id="n_rC"><rect x="440" y="148.0" width="260" height="46" rx="7" fill="#e3f1e5" stroke="#2f6b3a" stroke-width="2"/><text x="570.0" y="176.0" text-anchor="middle" font-size="15" font-weight="700"><tspan x="570.0" dy="0">Superficie cilíndrica (sesión 5)</tspan></text></g><g id="n_d1"><rect x="20" y="222.0" width="360" height="46" rx="7" fill="#fdf4e3" stroke="#8f5a0a" stroke-width="2"/><text x="200.0" y="250.0" text-anchor="middle" font-size="15" font-style="italic"><tspan x="200.0" dy="0">¿Hay una variable lineal (sin cuadrado)?</tspan></text></g><g id="n_rP"><rect x="440" y="216.0" width="260" height="58" rx="7" fill="#e3f1e5" stroke="#2f6b3a" stroke-width="2"/><text x="570.0" y="241.0" text-anchor="middle" font-size="15" font-weight="700"><tspan x="570.0" dy="0">Paraboloide: elíptico (igual signo)</tspan><tspan x="570.0" dy="18">o hiperbólico (signos distintos)</tspan></text></g><g id="n_d2"><rect x="20" y="302.0" width="360" height="46" rx="7" fill="#fdf4e3" stroke="#8f5a0a" stroke-width="2"/><text x="200.0" y="330.0" text-anchor="middle" font-size="15" font-style="italic"><tspan x="200.0" dy="0">¿La ecuación queda igualada a 0?</tspan></text></g><g id="n_rK"><rect x="440" y="296.0" width="260" height="58" rx="7" fill="#e3f1e5" stroke="#2f6b3a" stroke-width="2"/><text x="570.0" y="321.0" text-anchor="middle" font-size="15" font-weight="700"><tspan x="570.0" dy="0">Cono (si todos los signos</tspan><tspan x="570.0" dy="18">son iguales: solo un punto)</tspan></text></g><g id="n_d3"><rect x="20" y="376.0" width="360" height="46" rx="7" fill="#fdf4e3" stroke="#8f5a0a" stroke-width="2"/><text x="200.0" y="404.0" text-anchor="middle" font-size="15" font-style="italic"><tspan x="200.0" dy="0">¿Todos los cuadrados tienen signo +?</tspan></text></g><g id="n_rE"><rect x="440" y="376.0" width="260" height="46" rx="7" fill="#e3f1e5" stroke="#2f6b3a" stroke-width="2"/><text x="570.0" y="404.0" text-anchor="middle" font-size="15" font-weight="700"><tspan x="570.0" dy="0">Elipsoide</tspan></text></g><g id="n_d4"><rect x="20" y="444.0" width="360" height="46" rx="7" fill="#fdf4e3" stroke="#8f5a0a" stroke-width="2"/><text x="200.0" y="472.0" text-anchor="middle" font-size="15" font-style="italic"><tspan x="200.0" dy="0">¿Un solo signo −?</tspan></text></g><g id="n_rH1"><rect x="440" y="444.0" width="260" height="46" rx="7" fill="#e3f1e5" stroke="#2f6b3a" stroke-width="2"/><text x="570.0" y="472.0" text-anchor="middle" font-size="15" font-weight="700"><tspan x="570.0" dy="0">Hiperboloide de una hoja</tspan></text></g><g id="n_d5"><rect x="20" y="512.0" width="360" height="46" rx="7" fill="#fdf4e3" stroke="#8f5a0a" stroke-width="2"/><text x="200.0" y="540.0" text-anchor="middle" font-size="15" font-style="italic"><tspan x="200.0" dy="0">¿Dos signos −?</tspan></text></g><g id="n_rH2"><rect x="440" y="512.0" width="260" height="46" rx="7" fill="#e3f1e5" stroke="#2f6b3a" stroke-width="2"/><text x="570.0" y="540.0" text-anchor="middle" font-size="15" font-weight="700"><tspan x="570.0" dy="0">Hiperboloide de dos hojas</tspan></text></g><g id="n_rV"><rect x="20" y="595.0" width="360" height="46" rx="7" fill="#fbeaea" stroke="#9e2a2b" stroke-width="2"/><text x="200.0" y="623.0" text-anchor="middle" font-size="15" font-weight="700"><tspan x="200.0" dy="0">Tres signos −: ningún punto</tspan></text></g><g id="n_pF"><rect x="440" y="580.0" width="260" height="76" rx="7" fill="#e6f0f2" stroke="#0f4c5c" stroke-width="2"/><text x="570.0" y="605.0" text-anchor="middle" font-size="15"><tspan x="570.0" dy="0">Paso final. Ubica el eje (la</tspan><tspan x="570.0" dy="18">variable «distinta») y comprueba</tspan><tspan x="570.0" dy="18">con dos trazas</tspan></text></g><g id="n_fin"><rect x="500.0" y="678" width="140" height="36" rx="18.0" fill="#0f4c5c" stroke="#0f4c5c" stroke-width="2"/><text x="570.0" y="701.0" text-anchor="middle" font-size="15" fill="#fff" letter-spacing="1.5" font-weight="700"><tspan x="570.0" dy="0">FIN</tspan></text></g></svg></div>
+  </div>
+</section>
+</main>
+<footer>Depto. de Matemática, Física y Estadística · UCM · MAC223 · Elaborado con asistencia de Claude (Anthropic)</footer>
+<script>
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const m=s=>'\\('+s+'\\)';
+function setTeX(el,html){el.innerHTML=html;if(window.MathJax&&MathJax.typesetPromise){MathJax.typesetClear&&MathJax.typesetClear([el]);MathJax.typesetPromise([el]).catch(()=>{})}}
+const IDS=["ini", "p0", "d0", "rC", "d1", "rP", "d2", "rK", "d3", "rE", "d4", "rH1", "d5", "rH2", "rV", "pF", "fin"];
+function marca(ids,act){IDS.forEach(n=>{const g=$('n_'+n);g.classList.toggle('dim',!ids.includes(n));g.classList.toggle('act',n===act)})}
+const E=[{"lim": "x^2+4y^2+9z^2=36", "pasos": [["p0", "<b>Paso 0.</b> Dividimos por 36: \\(\\dfrac{x^2}{36}+\\dfrac{y^2}{9}+\\dfrac{z^2}{4}=1\\)."], ["d0", "Están las tres variables."], ["d1", "Las tres aparecen al cuadrado: no hay variable lineal."], ["d2", "Queda igualada a 1, no a 0."], ["d3", "Los tres cuadrados tienen signo \\(+\\)."], ["rE", "<b>Elipsoide</b>, con semiejes 6, 3 y 2."], ["pF", "<b>Paso final.</b> No hay variable distinta. Con \\(z=0\\): la elipse \\(\\frac{x^2}{36}+\\frac{y^2}{9}=1\\); con \\(z=1\\): una elipse más chica."]]}, {"lim": "y=x^2-z^2", "pasos": [["p0", "<b>Paso 0.</b> Ya está en forma reducida."], ["d0", "Están las tres variables."], ["d1", "Sí: \\(y\\) aparece sin cuadrado."], ["rP", "<b>Paraboloide hiperbólico</b>: los cuadrados \\(x^2\\) y \\(-z^2\\) tienen signos distintos."], ["pF", "<b>Paso final.</b> El eje es \\(y\\) (la lineal). Con \\(y=k\\): hipérbolas; con \\(z=0\\): la parábola \\(y=x^2\\), hacia arriba; con \\(x=0\\): \\(y=-z^2\\), hacia abajo. Una silla de montar."]]}, {"lim": "9x^2+4y^2-36z^2=36", "pasos": [["p0", "<b>Paso 0.</b> Dividimos por 36: \\(\\dfrac{x^2}{4}+\\dfrac{y^2}{9}-z^2=1\\)."], ["d0", "Están las tres variables."], ["d1", "No hay variable lineal."], ["d2", "Queda igualada a 1."], ["d3", "Hay un signo \\(-\\)."], ["d4", "Sí: un solo signo \\(-\\), el de \\(z^2\\)."], ["rH1", "<b>Hiperboloide de una hoja.</b>"], ["pF", "<b>Paso final.</b> El eje es \\(z\\) (la del signo \\(-\\)). Con \\(z=0\\): la elipse \\(\\frac{x^2}{4}+\\frac{y^2}{9}=1\\); con \\(x=0\\): una hipérbola."]]}, {"lim": "4x^2-y^2+2z^2+4=0", "pasos": [["p0", "<b>Paso 0.</b> \\(4x^2-y^2+2z^2=-4\\). La constante es negativa: multiplicamos por \\(-1\\) y dividimos por 4: \\(-x^2+\\dfrac{y^2}{4}-\\dfrac{z^2}{2}=1\\)."], ["d0", "Están las tres variables."], ["d1", "No hay variable lineal."], ["d2", "Queda igualada a 1."], ["d3", "Hay signos \\(-\\)."], ["d4", "Hay dos, no uno."], ["d5", "Sí: dos signos \\(-\\)."], ["rH2", "<b>Hiperboloide de dos hojas.</b>"], ["pF", "<b>Paso final.</b> El eje es \\(y\\) (la del signo \\(+\\)). Con \\(y=0\\): \\(-x^2-\\frac{z^2}{2}=1\\), sin puntos: hay un hueco entre \\(y=-2\\) e \\(y=2\\)."]]}, {"lim": "x^2-2x+y^2-z^2+1=0", "pasos": [["p0", "<b>Paso 0.</b> Completamos el cuadrado: \\((x-1)^2+y^2-z^2=0\\)."], ["d0", "Están las tres variables (\\(x\\) está dentro de \\((x-1)^2\\))."], ["d1", "No hay variable lineal."], ["d2", "Sí: queda igualada a 0."], ["rK", "<b>Cono</b> con vértice en \\((1,0,0)\\) (los signos son distintos)."], ["pF", "<b>Paso final.</b> El eje es paralelo al eje \\(z\\) (la del signo distinto), por \\((1,0,0)\\). Con \\(z=0\\): solo el vértice; con \\(z=1\\): una circunferencia de radio 1."]]}, {"lim": "x^2+z^2=4", "pasos": [["p0", "<b>Paso 0.</b> Ya está en forma reducida."], ["d0", "Sí: falta la variable \\(y\\)."], ["rC", "<b>Superficie cilíndrica</b>: un cilindro circular de radio 2."], ["pF", "<b>Paso final.</b> Las rectas que lo forman son paralelas al eje \\(y\\) (la que falta). Todas las trazas \\(y=k\\) son la misma circunferencia."]]}];
+let ei=0,k=0;
+function setE(i){ei=i;k=0;document.querySelectorAll('#eSel .btn').forEach((b,j)=>b.classList.toggle('on',j===i));setTeX($('lim'),m('\\displaystyle '+E[i].lim));$('pasos').innerHTML='';marca([],null);$('sig').disabled=false}
+function sig(){const P=E[ei].pasos;if(k>=P.length)return;const [id,txt]=P[k];k++;
+  const ids=['ini',...P.slice(0,k).map(p=>p[0])];if(k>=P.length)ids.push('fin');marca(ids,k>=P.length?'fin':id);
+  document.querySelectorAll('#pasos li').forEach(l=>l.classList.remove('nuevo'));
+  const li=document.createElement('li');li.className='nuevo';$('pasos').appendChild(li);setTeX(li,txt);
+  if(k>=P.length)$('sig').disabled=true}
+$('eSel').innerHTML=E.map((e,i)=>`<button class="btn" data-e="${i}">Ejemplo ${i+1}</button>`).join('');
+document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>setE(+b.dataset.e));
+$('sig').onclick=sig;$('rei').onclick=()=>setE(ei);
+const SAL=["Elipsoide", "Hiperboloide de una hoja", "Hiperboloide de dos hojas", "Cono", "Paraboloide elíptico", "Paraboloide hiperbólico", "Superficie cilíndrica", "Ningún punto"];
+const POOL=[{"l": "x^2+y^2+z^2-4z=0", "a": "Elipsoide", "w": "\\(x^2+y^2+(z-2)^2=4\\): una esfera, un caso especial de elipsoide."}, {"l": "4x^2+9y^2+36z^2=36", "a": "Elipsoide", "w": "dividiendo por 36: tres cuadrados con signo \\(+\\) igualados a 1."}, {"l": "z=4x^2+y^2", "a": "Paraboloide elíptico", "w": "\\(z\\) es lineal y los cuadrados tienen igual signo."}, {"l": "2x^2+3y^2-z-6=0", "a": "Paraboloide elíptico", "w": "\\(z=2x^2+3y^2-6\\): \\(z\\) lineal, cuadrados de igual signo."}, {"l": "x=y^2-z^2", "a": "Paraboloide hiperbólico", "w": "\\(x\\) es lineal y los cuadrados tienen signos distintos."}, {"l": "x^2-y^2+z^2=1", "a": "Hiperboloide de una hoja", "w": "un solo signo \\(-\\): eje \\(y\\)."}, {"l": "x^2+y^2-2y-z^2=0", "a": "Hiperboloide de una hoja", "w": "\\(x^2+(y-1)^2-z^2=1\\): un signo \\(-\\)."}, {"l": "x^2-y^2-z^2=1", "a": "Hiperboloide de dos hojas", "w": "dos signos \\(-\\): eje \\(x\\)."}, {"l": "x^2+2y^2-z^2+4=0", "a": "Hiperboloide de dos hojas", "w": "\\(-\\frac{x^2}{4}-\\frac{y^2}{2}+\\frac{z^2}{4}=1\\): dos signos \\(-\\), eje \\(z\\)."}, {"l": "z^2=x^2+y^2", "a": "Cono", "w": "\\(x^2+y^2-z^2=0\\): igualada a 0 con signos distintos."}, {"l": "y^2+z^2=9", "a": "Superficie cilíndrica", "w": "falta \\(x\\): cilindro circular de eje \\(x\\)."}, {"l": "z=y^2", "a": "Superficie cilíndrica", "w": "falta \\(x\\): cilindro parabólico."}, {"l": "x^2+y^2+z^2+1=0", "a": "Ningún punto", "w": "\\(-x^2-y^2-z^2=1\\): tres signos \\(-\\), ningún punto la cumple."}];
+let qs=[];
+function newQuiz(){qs=shuffle(POOL).slice(0,5).map(p=>{const otras=shuffle(SAL.filter(s=>s!==p.a)).slice(0,3);return {t:`${m('\\displaystyle '+p.l)}`,ans:p.a,opts:shuffle([p.a,...otras]),why:p.w}});render()}
+function render(){
+  $('quiz').innerHTML=qs.map((q,i)=>`<div class="q"><div class="enun">${i+1}. ${q.t}</div><div class="opts" style="margin:6px 0">${q.opts.map((o,j)=>`<label style="display:block;margin:3px 0"><input type="radio" name="q${i}" value="${j}"> ${o}</label>`).join('')}</div><button class="btn" data-chk="${i}">Revisar</button> <button class="btn acc" data-ver="${i}">Ver respuesta</button><div class="fb" id="fb${i}"></div></div>`).join('');
+  qs.forEach(q=>q.st=null);score();setTeX($('quiz'),$('quiz').innerHTML);
+  document.querySelectorAll('[data-chk]').forEach(b=>b.onclick=()=>check(+b.dataset.chk));
+  document.querySelectorAll('[data-ver]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ver,q=qs[i];if(q.st!=='ok')q.st='visto';$('fb'+i).className='fb';setTeX($('fb'+i),'Respuesta: <b>'+q.ans+'</b>. '+q.why);score()});
+}
+function check(i){const q=qs[i],sel=document.querySelector(`input[name="q${i}"]:checked`),f=$('fb'+i);
+  if(!sel){f.className='fb no';f.textContent='Elige una alternativa.';return}
+  if(q.opts[+sel.value]===q.ans){f.className='fb ok';f.textContent='¡Correcto!';if(q.st!=='visto')q.st='ok'}else{f.className='fb no';f.textContent='No coincide. Recorre el diagrama e inténtalo de nuevo.'}score()}
+function score(){const n=qs.filter(q=>q.st==='ok').length;$('score').textContent=qs.length?`Correctas: ${n} de ${qs.length}`:''}
+$('newQ').onclick=newQuiz;
+$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{const t=+b.dataset.t;$('tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.step').forEach((s,i)=>s.classList.toggle('on',i===t));if(t===1&&!qs.length)newQuiz()});
+setE(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagrama de flujo para elegir coordenadas · MAC223</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --p:#0f4c5c; --pl:#e6f0f2; --a:#e09f3e; --ao:#8f5a0a; --al:#fdf4e3;
+  --ok:#2f6b3a; --okl:#e3f1e5; --er:#9e2a2b; --erl:#fbeaea;
+  --ink:#10191c; --mute:#4a5568; --line:#c9d6d9; --bg:#f6f9fa;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Source Sans 3',system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:18px;line-height:1.45}
+header{background:linear-gradient(120deg,var(--p),#0a333e);color:#fff;padding:18px 28px}
+header .k{color:var(--a);font-size:14px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+header h1{margin:4px 0 2px;font-size:30px}
+header p{margin:0;opacity:.85}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px 28px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{font:600 16px 'Source Sans 3',sans-serif;border:2px solid var(--p);background:#fff;color:var(--p);padding:7px 14px;border-radius:999px;cursor:pointer}
+nav button.on{background:var(--p);color:#fff}
+nav button .n{display:inline-block;background:var(--a);color:#0a333e;border-radius:50%;width:22px;height:22px;line-height:22px;text-align:center;font-size:13px;margin-right:6px}
+main{display:grid;grid-template-columns:minmax(340px,1fr) minmax(360px,1.1fr);gap:20px;padding:20px 28px;max-width:1400px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+.card h2{margin:0 0 8px;color:var(--p);font-size:22px}
+.card h3{margin:12px 0 6px;color:var(--p);font-size:18px}
+.vin{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0}
+.vec{border-left:5px solid;padding:6px 10px;border-radius:6px;background:var(--bg)}
+.vec b{display:block;font-size:15px;margin-bottom:4px}
+.vec input{width:52px;font:500 16px 'JetBrains Mono',monospace;padding:4px;border:1px solid var(--line);border-radius:6px;text-align:center}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.btn{font:600 15px 'Source Sans 3',sans-serif;border:1px solid var(--p);background:var(--pl);color:var(--p);padding:5px 12px;border-radius:8px;cursor:pointer}
+.btn:hover{background:var(--p);color:#fff}
+.btn.acc{border-color:var(--ao);background:var(--al);color:var(--ao)}
+.btn.acc:hover{background:var(--ao);color:#fff}
+.calc{font-size:17px;background:var(--bg);border-radius:8px;padding:10px 12px;margin:6px 0;line-height:1.75;overflow-x:auto}
+.calc .r{color:var(--p);font-weight:700}
+.calc mjx-container{margin:0 !important}
+#tv{font-family:'JetBrains Mono',monospace}
+.box{border-left:5px solid var(--p);background:var(--pl);padding:10px 14px;border-radius:8px;margin:10px 0}
+.box.o{border-color:var(--ao);background:var(--al)}
+.box.g{border-color:var(--ok);background:var(--okl)}
+.box.r{border-color:var(--er);background:var(--erl)}
+.tag{display:inline-block;font-weight:700;font-size:15px;padding:3px 12px;border-radius:999px}
+.tag.ok{background:var(--okl);color:var(--ok)}.tag.no{background:var(--erl);color:var(--er)}.tag.pa{background:var(--pl);color:var(--p)}.tag.cr{background:var(--al);color:var(--ao)}
+.step{display:none}.step.on{display:block}
+.slider{display:flex;align-items:center;gap:10px;margin:6px 0}
+.slider input[type=range]{flex:1}
+#cv{width:100%;height:auto;aspect-ratio:1/0.9;background:#fff;border:1px solid var(--line);border-radius:12px;cursor:grab;touch-action:none;display:block}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:15px;margin-top:8px}
+.leg span::before{content:'';display:inline-block;width:16px;height:4px;border-radius:2px;background:currentColor;margin-right:6px;vertical-align:middle}
+.small{font-size:14px;color:var(--mute)}
+.q{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0}
+.q .enun{font-weight:600}
+.q input.ans{width:64px;font:500 16px 'JetBrains Mono',monospace;padding:4px;border:1px solid var(--line);border-radius:6px;text-align:center;margin:0 3px}
+.q select{font:16px 'Source Sans 3';padding:3px}
+.fb{margin-top:6px;font-weight:600}.fb.ok{color:var(--ok)}.fb.no{color:var(--er)}
+.score{font-size:20px;font-weight:700;color:var(--p)}
+footer{text-align:center;font-size:13px;color:var(--mute);padding:10px 0 20px}
+</style>
+<style>
+.ang{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.ang div{flex:1;min-width:150px;border-radius:10px;padding:8px 12px;text-align:center}
+.ang .lab{font-size:14px;color:var(--mute);display:block}
+.ang .v{font-size:24px;font-weight:700}
+.surf{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.surf .btn.on{background:var(--p);color:#fff}
+.slider b{min-width:150px}
+.planeSel .btn.on{background:var(--ao);color:#fff;border-color:var(--ao)}
+</style>
+
+<style>
+.surf{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.surf .btn.on{background:var(--p);color:#fff}
+#diag rect{transition:all .25s}
+#diag .act rect{stroke-width:5}
+#diag .act text{font-weight:700}
+#diag .dim{opacity:.35}
+.pasos li{margin:6px 0}
+.pasos li.nuevo{background:var(--al);border-radius:6px;padding:2px 6px}
+</style>
+
+<script>
+MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre']},chtml:{scale:1.0}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" id="MathJax-script" async></script>
+</head>
+<body>
+<header>
+  <div class="k">Cálculo en Varias Variables · MAC223 · Unidad 3 · Sesión 28</div>
+  <h1>Diagrama de flujo para elegir coordenadas</h1>
+  <p>Una estrategia para elegir el sistema de coordenadas de una integral doble o triple: elige un ejemplo y recorre el diagrama paso a paso.</p>
+</header>
+<nav id="tabs">
+  <button data-t="0" class="on"><span class="n">1</span>Recorre el diagrama</button>
+  <button data-t="1"><span class="n">2</span>Ponte a prueba</button>
+</nav>
+<main>
+<section>
+  <div class="card step on" id="s0">
+    <h2>Elige una integral</h2>
+    <div class="surf" id="eSel"></div>
+    <div class="calc" id="lim"></div>
+    <div class="btns"><button class="btn acc" id="sig">Siguiente paso</button><button class="btn" id="rei">Empezar de nuevo</button></div>
+    <ol class="pasos" id="pasos"></ol>
+    <div class="card" style="background:var(--pl);margin-top:12px"><b>Recuerda.</b> Las coordenadas se eligen mirando la región y el integrando. Y cada sistema trae su factor: sin \(r\) o sin \(\rho^2\operatorname{sen}\phi\), el resultado sale mal.</div>
+  </div>
+  <div class="card step" id="s1">
+    <h2>Ponte a prueba</h2>
+    <p>Para cada integral, ¿en qué sistema de coordenadas conviene calcularla?</p>
+    <div class="btns"><button class="btn acc" id="newQ">Nuevos ejercicios</button><span class="score" id="score"></span></div>
+    <div id="quiz"></div>
+  </div>
+</section>
+<section>
+  <div class="card" style="position:sticky;top:64px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><h2 style="margin:0">El diagrama</h2><a class="btn acc" href="MAC223_S28_diagrama_coordenadas.pdf" target="_blank" rel="noopener" style="text-decoration:none">📄 Ver el diagrama completo (PDF)</a></div>
+    <div id="diag"><svg viewBox="0 0 736 600" width="100%" font-family="Source Sans 3"><defs><marker id="fa" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#0f4c5c"/></marker></defs><line x1="200.0" y1="42" x2="200.0" y2="66.0" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/><line x1="200.0" y1="114.0" x2="200.0" y2="134.0" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/><line x1="380" y1="165.0" x2="438" y2="165.0" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/><text x="402" y="159.0" font-size="14" font-weight="700">sí</text><line x1="200.0" y1="194.0" x2="200.0" y2="220.0" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/><text x="206.0" y="216.0" font-size="14" font-weight="700">no</text><line x1="380" y1="245.0" x2="438" y2="245.0" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/><text x="402" y="239.0" font-size="14" font-weight="700">sí</text><line x1="200.0" y1="268.0" x2="200.0" y2="294.0" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/><text x="206.0" y="290.0" font-size="14" font-weight="700">no</text><line x1="380" y1="325.0" x2="438" y2="325.0" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/><text x="402" y="319.0" font-size="14" font-weight="700">sí</text><line x1="200.0" y1="354.0" x2="200.0" y2="374.0" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/><text x="206.0" y="370.0" font-size="14" font-weight="700">no</text><line x1="380" y1="405.0" x2="438" y2="405.0" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/><text x="402" y="399.0" font-size="14" font-weight="700">sí</text><line x1="200.0" y1="434.0" x2="200.0" y2="463.0" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/><text x="206.0" y="459.0" font-size="14" font-weight="700">no</text><line x1="380" y1="494.0" x2="438" y2="494.0" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/><path d="M700,165.0 H722 M700,245.0 H722 M700,325.0 H722 M700,405.0 H722 M722,165.0 V494.0 H702" fill="none" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/><line x1="570.0" y1="532.0" x2="570.0" y2="552" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/><g id="n_ini"><rect x="130.0" y="6" width="140" height="36" rx="18.0" fill="#0f4c5c" stroke="#0f4c5c" stroke-width="2"/><text x="200.0" y="29.0" text-anchor="middle" font-size="15" fill="#fff" letter-spacing="1.5" font-weight="700"><tspan x="200.0" dy="0">INICIO</tspan></text></g><g id="n_p0"><rect x="20" y="68.0" width="360" height="46" rx="7" fill="#e6f0f2" stroke="#0f4c5c" stroke-width="2"/><text x="200.0" y="96.0" text-anchor="middle" font-size="15"><tspan x="200.0" dy="0">Paso 0. Dibuja la región y mira el integrando</tspan></text></g><g id="n_d0"><rect x="20" y="136.0" width="360" height="58" rx="7" fill="#fdf4e3" stroke="#8f5a0a" stroke-width="2"/><text x="200.0" y="161.0" text-anchor="middle" font-size="15" font-style="italic"><tspan x="200.0" dy="0">¿Integral doble sobre un disco, anillo o sector,</tspan><tspan x="200.0" dy="18">o con x² + y² en el integrando?</tspan></text></g><g id="n_rPol"><rect x="440" y="142.0" width="260" height="46" rx="7" fill="#e3f1e5" stroke="#2f6b3a" stroke-width="2"/><text x="570.0" y="170.0" text-anchor="middle" font-size="15" font-weight="700"><tspan x="570.0" dy="0">Polares: dA = r dr dθ</tspan></text></g><g id="n_d1"><rect x="20" y="222.0" width="360" height="46" rx="7" fill="#fdf4e3" stroke="#8f5a0a" stroke-width="2"/><text x="200.0" y="250.0" text-anchor="middle" font-size="15" font-style="italic"><tspan x="200.0" dy="0">¿Es otra integral doble?</tspan></text></g><g id="n_rRec2"><rect x="440" y="216.0" width="260" height="58" rx="7" fill="#e3f1e5" stroke="#2f6b3a" stroke-width="2"/><text x="570.0" y="241.0" text-anchor="middle" font-size="15" font-weight="700"><tspan x="570.0" dy="0">Rectangulares: tipo I (dy dx)</tspan><tspan x="570.0" dy="18">o tipo II (dx dy)</tspan></text></g><g id="n_d2"><rect x="20" y="296.0" width="360" height="58" rx="7" fill="#fdf4e3" stroke="#8f5a0a" stroke-width="2"/><text x="200.0" y="321.0" text-anchor="middle" font-size="15" font-style="italic"><tspan x="200.0" dy="0">¿Integral triple con una esfera,</tspan><tspan x="200.0" dy="18">o con x² + y² + z²?</tspan></text></g><g id="n_rEsf"><rect x="440" y="296.0" width="260" height="58" rx="7" fill="#e3f1e5" stroke="#2f6b3a" stroke-width="2"/><text x="570.0" y="321.0" text-anchor="middle" font-size="15" font-weight="700"><tspan x="570.0" dy="0">Esféricas:</tspan><tspan x="570.0" dy="18">dV = ρ² sen ϕ dρ dϕ dθ</tspan></text></g><g id="n_d3"><rect x="20" y="376.0" width="360" height="58" rx="7" fill="#fdf4e3" stroke="#8f5a0a" stroke-width="2"/><text x="200.0" y="401.0" text-anchor="middle" font-size="15" font-style="italic"><tspan x="200.0" dy="0">¿Cilindros, paraboloides o conos de eje z,</tspan><tspan x="200.0" dy="18">o x² + y² en el integrando?</tspan></text></g><g id="n_rCil"><rect x="440" y="382.0" width="260" height="46" rx="7" fill="#e3f1e5" stroke="#2f6b3a" stroke-width="2"/><text x="570.0" y="410.0" text-anchor="middle" font-size="15" font-weight="700"><tspan x="570.0" dy="0">Cilíndricas: dV = r dz dr dθ</tspan></text></g><g id="n_rRec3"><rect x="20" y="465.0" width="360" height="58" rx="7" fill="#e3f1e5" stroke="#2f6b3a" stroke-width="2"/><text x="200.0" y="490.0" text-anchor="middle" font-size="15" font-weight="700"><tspan x="200.0" dy="0">Rectangulares: dV = dz dy dx</tspan><tspan x="200.0" dy="18">(u otro de los seis órdenes)</tspan></text></g><g id="n_pF"><rect x="440" y="456.0" width="260" height="76" rx="7" fill="#e6f0f2" stroke="#0f4c5c" stroke-width="2"/><text x="570.0" y="481.0" text-anchor="middle" font-size="15"><tspan x="570.0" dy="0">Paso final. Pon los límites de</tspan><tspan x="570.0" dy="18">adentro hacia afuera y no olvides</tspan><tspan x="570.0" dy="18">el factor: r, r o ρ² sen ϕ</tspan></text></g><g id="n_fin"><rect x="500.0" y="554" width="140" height="36" rx="18.0" fill="#0f4c5c" stroke="#0f4c5c" stroke-width="2"/><text x="570.0" y="577.0" text-anchor="middle" font-size="15" fill="#fff" letter-spacing="1.5" font-weight="700"><tspan x="570.0" dy="0">FIN</tspan></text></g></svg></div>
+  </div>
+</section>
+</main>
+<footer>Depto. de Matemática, Física y Estadística · UCM · MAC223 · Elaborado con asistencia de Claude (Anthropic)</footer>
+<script>
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const m=s=>'\\('+s+'\\)';
+function setTeX(el,html){el.innerHTML=html;if(window.MathJax&&MathJax.typesetPromise){MathJax.typesetClear&&MathJax.typesetClear([el]);MathJax.typesetPromise([el]).catch(()=>{})}}
+const IDS=["ini", "p0", "d0", "rPol", "d1", "rRec2", "d2", "rEsf", "d3", "rCil", "rRec3", "pF", "fin"];
+function marca(ids,act){IDS.forEach(n=>{const g=$('n_'+n);g.classList.toggle('dim',!ids.includes(n));g.classList.toggle('act',n===act)})}
+const E=[{"lim": "\\iint_D (x^2+y^2)\\,dA,\\quad D:\\ x^2+y^2\\le4", "pasos": [["p0", "<b>Paso 0.</b> \\(D\\) es el disco de radio 2 y el integrando es \\(x^2+y^2\\)."], ["d0", "Sí: integral doble sobre un disco, con \\(x^2+y^2\\)."], ["rPol", "<b>Polares</b>, con \\(x^2+y^2=r^2\\) y \\(dA=r\\,dr\\,d\\theta\\)."], ["pF", "<b>Paso final.</b> \\(\\displaystyle\\int_0^{2\\pi}\\!\\int_0^2 r^2\\cdot r\\,dr\\,d\\theta=2\\pi\\cdot4=8\\pi\\)."]]}, {"lim": "\\iint_R xy\\,dA,\\quad R=[0,1]\\times[0,2]", "pasos": [["p0", "<b>Paso 0.</b> \\(R\\) es un rectángulo y el integrando es \\(xy\\)."], ["d0", "No hay disco ni \\(x^2+y^2\\)."], ["d1", "Sí: es otra integral doble."], ["rRec2", "<b>Rectangulares.</b> En un rectángulo, cualquier orden sirve."], ["pF", "<b>Paso final.</b> \\(\\displaystyle\\int_0^2\\!\\int_0^1 xy\\,dx\\,dy=\\int_0^2\\frac y2\\,dy=1\\)."]]}, {"lim": "\\iiint_E dV,\\quad E:\\ x^2+y^2+z^2\\le9", "pasos": [["p0", "<b>Paso 0.</b> La región es la esfera de radio 3; el integrando es 1 (es el volumen)."], ["d0", "No es una integral doble."], ["d1", "No es una integral doble."], ["d2", "Sí: integral triple sobre una esfera."], ["rEsf", "<b>Esféricas</b>, con \\(dV=\\rho^2\\operatorname{sen}\\phi\\,d\\rho\\,d\\phi\\,d\\theta\\)."], ["pF", "<b>Paso final.</b> \\(\\displaystyle\\int_0^{2\\pi}\\!\\int_0^{\\pi}\\!\\int_0^3\\rho^2\\operatorname{sen}\\phi\\,d\\rho\\,d\\phi\\,d\\theta=9\\cdot2\\cdot2\\pi=36\\pi\\)."]]}, {"lim": "\\iiint_E\\sqrt{x^2+y^2}\\,dV,\\quad E:\\ x^2+y^2\\le4,\\ 0\\le z\\le3", "pasos": [["p0", "<b>Paso 0.</b> \\(E\\) es un cilindro de eje \\(z\\), radio 2 y altura 3; el integrando es \\(\\sqrt{x^2+y^2}\\)."], ["d0", "No es una integral doble."], ["d1", "No es una integral doble."], ["d2", "No hay esfera ni \\(x^2+y^2+z^2\\)."], ["d3", "Sí: un cilindro de eje \\(z\\) y \\(x^2+y^2\\) en el integrando."], ["rCil", "<b>Cilíndricas</b>, con \\(\\sqrt{x^2+y^2}=r\\) y \\(dV=r\\,dz\\,dr\\,d\\theta\\)."], ["pF", "<b>Paso final.</b> \\(\\displaystyle\\int_0^{2\\pi}\\!\\int_0^2\\!\\int_0^{3} r\\cdot r\\,dz\\,dr\\,d\\theta=2\\pi\\cdot\\frac83\\cdot3=16\\pi\\)."]]}, {"lim": "\\iiint_B z\\,dV,\\quad B=[0,1]^3", "pasos": [["p0", "<b>Paso 0.</b> \\(B\\) es el cubo unitario; el integrando es \\(z\\)."], ["d0", "No es una integral doble."], ["d1", "No es una integral doble."], ["d2", "No hay esfera."], ["d3", "No hay cilindros, paraboloides ni conos."], ["rRec3", "<b>Rectangulares.</b>"], ["pF", "<b>Paso final.</b> \\(\\displaystyle\\int_0^1\\!\\int_0^1\\!\\int_0^1 z\\,dz\\,dy\\,dx=\\frac12\\)."]]}, {"lim": "\\iiint_E dV,\\quad E:\\ x^2+y^2+z^2\\le4,\\ z\\ge\\sqrt{x^2+y^2}", "pasos": [["p0", "<b>Paso 0.</b> La región está entre el cono \\(z=\\sqrt{x^2+y^2}\\) y la esfera de radio 2."], ["d0", "No es una integral doble."], ["d1", "No es una integral doble."], ["d2", "Sí: hay una esfera. (Aunque también hay un cono, la esfera decide.)"], ["rEsf", "<b>Esféricas</b>: el cono es \\(\\phi=\\frac\\pi4\\) y la esfera es \\(\\rho=2\\)."], ["pF", "<b>Paso final.</b> \\(\\displaystyle\\int_0^{2\\pi}\\!\\int_0^{\\pi/4}\\!\\int_0^2\\rho^2\\operatorname{sen}\\phi\\,d\\rho\\,d\\phi\\,d\\theta=\\frac{8\\pi}{3}\\left(2-\\sqrt2\\right)\\)."]]}];
+let ei=0,k=0;
+function setE(i){ei=i;k=0;document.querySelectorAll('#eSel .btn').forEach((b,j)=>b.classList.toggle('on',j===i));setTeX($('lim'),m('\\displaystyle '+E[i].lim));$('pasos').innerHTML='';marca([],null);$('sig').disabled=false}
+function sig(){const P=E[ei].pasos;if(k>=P.length)return;const [id,txt]=P[k];k++;
+  const ids=['ini',...P.slice(0,k).map(p=>p[0])];if(k>=P.length)ids.push('fin');marca(ids,k>=P.length?'fin':id);
+  document.querySelectorAll('#pasos li').forEach(l=>l.classList.remove('nuevo'));
+  const li=document.createElement('li');li.className='nuevo';$('pasos').appendChild(li);setTeX(li,txt);
+  if(k>=P.length)$('sig').disabled=true}
+$('eSel').innerHTML=E.map((e,i)=>`<button class="btn" data-e="${i}">Ejemplo ${i+1}</button>`).join('');
+document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>setE(+b.dataset.e));
+$('sig').onclick=sig;$('rei').onclick=()=>setE(ei);
+const SAL=["Polares", "Rectangulares (integral doble)", "Esféricas", "Cilíndricas", "Rectangulares (integral triple)"];
+const POOL=[{"l": "\\iint_{x^2+y^2\\le9} e^{x^2+y^2}\\,dA", "a": "Polares", "w": "un disco y \\(x^2+y^2\\): en polares queda \\(e^{r^2}r\\), que sí tiene primitiva."}, {"l": "\\iint_{1\\le x^2+y^2\\le4} dA", "a": "Polares", "w": "un anillo: \\(1\\le r\\le2\\)."}, {"l": "\\iint_{0\\le x\\le2,\\ 0\\le y\\le x} x\\,dA", "a": "Rectangulares (integral doble)", "w": "un triángulo: tipo I, con \\(0\\le y\\le x\\)."}, {"l": "\\iint_{[0,\\pi]\\times[0,1]} y\\operatorname{sen}x\\,dA", "a": "Rectangulares (integral doble)", "w": "un rectángulo: cualquier orden."}, {"l": "\\iiint_{x^2+y^2+z^2\\le1}(x^2+y^2+z^2)\\,dV", "a": "Esféricas", "w": "una esfera y \\(x^2+y^2+z^2=\\rho^2\\)."}, {"l": "\\iiint_{x^2+y^2+z^2\\le4,\\ z\\ge0} z\\,dV", "a": "Esféricas", "w": "una semiesfera: \\(0\\le\\phi\\le\\frac\\pi2\\)."}, {"l": "\\iiint_{x^2+y^2\\le1,\\ 0\\le z\\le3} z\\,dV", "a": "Cilíndricas", "w": "un cilindro de eje \\(z\\)."}, {"l": "\\iiint_E z\\,dV,\\quad E:\\ x^2+y^2\\le z\\le4", "a": "Cilíndricas", "w": "un paraboloide de eje \\(z\\): \\(r^2\\le z\\le4\\)."}, {"l": "\\iiint_{[0,1]\\times[0,2]\\times[0,3]} xyz\\,dV", "a": "Rectangulares (integral triple)", "w": "una caja: cualquier orden."}, {"l": "\\iiint_E dV,\\quad E:\\ x+y+z\\le1,\\ x,y,z\\ge0", "a": "Rectangulares (integral triple)", "w": "un tetraedro: caras planas, sin simetría circular."}];
+let qs=[];
+function newQuiz(){qs=shuffle(POOL).slice(0,5).map(p=>{const otras=shuffle(SAL.filter(s=>s!==p.a)).slice(0,3);return {t:`${m('\\displaystyle '+p.l)}`,ans:p.a,opts:shuffle([p.a,...otras]),why:p.w}});render()}
+function render(){
+  $('quiz').innerHTML=qs.map((q,i)=>`<div class="q"><div class="enun">${i+1}. ${q.t}</div><div class="opts" style="margin:6px 0">${q.opts.map((o,j)=>`<label style="display:block;margin:3px 0"><input type="radio" name="q${i}" value="${j}"> ${o}</label>`).join('')}</div><button class="btn" data-chk="${i}">Revisar</button> <button class="btn acc" data-ver="${i}">Ver respuesta</button><div class="fb" id="fb${i}"></div></div>`).join('');
+  qs.forEach(q=>q.st=null);score();setTeX($('quiz'),$('quiz').innerHTML);
+  document.querySelectorAll('[data-chk]').forEach(b=>b.onclick=()=>check(+b.dataset.chk));
+  document.querySelectorAll('[data-ver]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ver,q=qs[i];if(q.st!=='ok')q.st='visto';$('fb'+i).className='fb';setTeX($('fb'+i),'Respuesta: <b>'+q.ans+'</b>. '+q.why);score()});
+}
+function check(i){const q=qs[i],sel=document.querySelector(`input[name="q${i}"]:checked`),f=$('fb'+i);
+  if(!sel){f.className='fb no';f.textContent='Elige una alternativa.';return}
+  if(q.opts[+sel.value]===q.ans){f.className='fb ok';f.textContent='¡Correcto!';if(q.st!=='visto')q.st='ok'}else{f.className='fb no';f.textContent='No coincide. Recorre el diagrama e inténtalo de nuevo.'}score()}
+function score(){const n=qs.filter(q=>q.st==='ok').length;$('score').textContent=qs.length?`Correctas: ${n} de ${qs.length}`:''}
+$('newQ').onclick=newQuiz;
+$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{const t=+b.dataset.t;$('tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.step').forEach((s,i)=>s.classList.toggle('on',i===t));if(t===1&&!qs.length)newQuiz()});
+setE(0);
+</script>
+</body>
+</html>

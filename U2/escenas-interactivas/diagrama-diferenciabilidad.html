@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagrama de flujo para diferenciabilidad · MAC223</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --p:#0f4c5c; --pl:#e6f0f2; --a:#e09f3e; --ao:#8f5a0a; --al:#fdf4e3;
+  --ok:#2f6b3a; --okl:#e3f1e5; --er:#9e2a2b; --erl:#fbeaea;
+  --ink:#10191c; --mute:#4a5568; --line:#c9d6d9; --bg:#f6f9fa;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Source Sans 3',system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:18px;line-height:1.45}
+header{background:linear-gradient(120deg,var(--p),#0a333e);color:#fff;padding:18px 28px}
+header .k{color:var(--a);font-size:14px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+header h1{margin:4px 0 2px;font-size:30px}
+header p{margin:0;opacity:.85}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px 28px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{font:600 16px 'Source Sans 3',sans-serif;border:2px solid var(--p);background:#fff;color:var(--p);padding:7px 14px;border-radius:999px;cursor:pointer}
+nav button.on{background:var(--p);color:#fff}
+nav button .n{display:inline-block;background:var(--a);color:#0a333e;border-radius:50%;width:22px;height:22px;line-height:22px;text-align:center;font-size:13px;margin-right:6px}
+main{display:grid;grid-template-columns:minmax(340px,1fr) minmax(360px,1.1fr);gap:20px;padding:20px 28px;max-width:1400px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+.card h2{margin:0 0 8px;color:var(--p);font-size:22px}
+.card h3{margin:12px 0 6px;color:var(--p);font-size:18px}
+.vin{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0}
+.vec{border-left:5px solid;padding:6px 10px;border-radius:6px;background:var(--bg)}
+.vec b{display:block;font-size:15px;margin-bottom:4px}
+.vec input{width:52px;font:500 16px 'JetBrains Mono',monospace;padding:4px;border:1px solid var(--line);border-radius:6px;text-align:center}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.btn{font:600 15px 'Source Sans 3',sans-serif;border:1px solid var(--p);background:var(--pl);color:var(--p);padding:5px 12px;border-radius:8px;cursor:pointer}
+.btn:hover{background:var(--p);color:#fff}
+.btn.acc{border-color:var(--ao);background:var(--al);color:var(--ao)}
+.btn.acc:hover{background:var(--ao);color:#fff}
+.calc{font-size:17px;background:var(--bg);border-radius:8px;padding:10px 12px;margin:6px 0;line-height:1.75;overflow-x:auto}
+.calc .r{color:var(--p);font-weight:700}
+.calc mjx-container{margin:0 !important}
+#tv{font-family:'JetBrains Mono',monospace}
+.box{border-left:5px solid var(--p);background:var(--pl);padding:10px 14px;border-radius:8px;margin:10px 0}
+.box.o{border-color:var(--ao);background:var(--al)}
+.box.g{border-color:var(--ok);background:var(--okl)}
+.box.r{border-color:var(--er);background:var(--erl)}
+.tag{display:inline-block;font-weight:700;font-size:15px;padding:3px 12px;border-radius:999px}
+.tag.ok{background:var(--okl);color:var(--ok)}.tag.no{background:var(--erl);color:var(--er)}.tag.pa{background:var(--pl);color:var(--p)}.tag.cr{background:var(--al);color:var(--ao)}
+.step{display:none}.step.on{display:block}
+.slider{display:flex;align-items:center;gap:10px;margin:6px 0}
+.slider input[type=range]{flex:1}
+#cv{width:100%;height:auto;aspect-ratio:1/0.9;background:#fff;border:1px solid var(--line);border-radius:12px;cursor:grab;touch-action:none;display:block}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:15px;margin-top:8px}
+.leg span::before{content:'';display:inline-block;width:16px;height:4px;border-radius:2px;background:currentColor;margin-right:6px;vertical-align:middle}
+.small{font-size:14px;color:var(--mute)}
+.q{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0}
+.q .enun{font-weight:600}
+.q input.ans{width:64px;font:500 16px 'JetBrains Mono',monospace;padding:4px;border:1px solid var(--line);border-radius:6px;text-align:center;margin:0 3px}
+.q select{font:16px 'Source Sans 3';padding:3px}
+.fb{margin-top:6px;font-weight:600}.fb.ok{color:var(--ok)}.fb.no{color:var(--er)}
+.score{font-size:20px;font-weight:700;color:var(--p)}
+footer{text-align:center;font-size:13px;color:var(--mute);padding:10px 0 20px}
+</style>
+<style>
+.ang{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.ang div{flex:1;min-width:150px;border-radius:10px;padding:8px 12px;text-align:center}
+.ang .lab{font-size:14px;color:var(--mute);display:block}
+.ang .v{font-size:24px;font-weight:700}
+.surf{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.surf .btn.on{background:var(--p);color:#fff}
+.slider b{min-width:150px}
+.planeSel .btn.on{background:var(--ao);color:#fff;border-color:var(--ao)}
+</style>
+
+<style>
+.surf{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.surf .btn.on{background:var(--p);color:#fff}
+#diag rect{transition:all .25s}
+#diag .act rect{stroke-width:5}
+#diag .act text{font-weight:700}
+#diag .dim{opacity:.35}
+.pasos li{margin:6px 0}
+.pasos li.nuevo{background:var(--al);border-radius:6px;padding:2px 6px}
+</style>
+
+<script>
+MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre']},chtml:{scale:1.0}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" id="MathJax-script" async></script>
+</head>
+<body>
+<header>
+  <div class="k">Cálculo en Varias Variables · MAC223 · Unidad 2 · Sesión 15</div>
+  <h1>Diagrama de flujo para diferenciabilidad</h1>
+  <p>Una estrategia para decidir si una función es diferenciable en un punto, usando los tres teoremas de la sesión en el orden correcto: elige un ejemplo y recorre el diagrama paso a paso.</p>
+</header>
+<nav id="tabs">
+  <button data-t="0" class="on"><span class="n">1</span>Recorre el diagrama</button>
+  <button data-t="1"><span class="n">2</span>Ponte a prueba</button>
+</nav>
+<main>
+<section>
+  <div class="card step on" id="s0">
+    <h2>Elige una función</h2>
+    <div class="surf" id="eSel"></div>
+    <div class="calc" id="lim"></div>
+    <div class="btns"><button class="btn acc" id="sig">Siguiente paso</button><button class="btn" id="rei">Empezar de nuevo</button></div>
+    <ol class="pasos" id="pasos"></ol>
+    <div class="card" style="background:var(--pl);margin-top:12px"><b>Recuerda.</b> Tener \(f_x\) y \(f_y\) no basta para ser diferenciable. Si \(f\) no es continua, no es diferenciable (T1); si las parciales son continuas, sí lo es (T3). Cuando ningún teorema decide, queda la definición.</div>
+  </div>
+  <div class="card step" id="s1">
+    <h2>Ponte a prueba</h2>
+    <p>Para cada función, ¿en qué salida del diagrama terminas?</p>
+    <div class="btns"><button class="btn acc" id="newQ">Nuevos ejercicios</button><span class="score" id="score"></span></div>
+    <div id="quiz"></div>
+  </div>
+</section>
+<section>
+  <div class="card" style="position:sticky;top:64px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><h2 style="margin:0">El diagrama</h2><a class="btn acc" href="MAC223_S15_diagrama_diferenciabilidad.pdf" target="_blank" rel="noopener" style="text-decoration:none">📄 Ver el diagrama completo (PDF)</a></div>
+    <div id="diag"><svg viewBox="0 0 736 660" width="100%" font-family="Source Sans 3"><defs><marker id="fa" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#0f4c5c"/></marker></defs><line x1="200.0" y1="42" x2="200.0" y2="66.0" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/><line x1="380" y1="97.0" x2="438" y2="97.0" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/><text x="402" y="91.0" font-size="14" font-weight="700">sí</text><line x1="200.0" y1="126.0" x2="200.0" y2="146.0" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/><text x="206.0" y="142.0" font-size="14" font-weight="700">no</text><line x1="380" y1="171.0" x2="438" y2="171.0" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/><text x="402" y="165.0" font-size="14" font-weight="700">no</text><line x1="200.0" y1="194.0" x2="200.0" y2="214.0" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/><text x="206.0" y="210.0" font-size="14" font-weight="700">sí</text><line x1="200.0" y1="274.0" x2="200.0" y2="294.0" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/><line x1="380" y1="319.0" x2="438" y2="319.0" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/><text x="402" y="313.0" font-size="14" font-weight="700">no</text><line x1="200.0" y1="342.0" x2="200.0" y2="362.0" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/><text x="206.0" y="358.0" font-size="14" font-weight="700">sí</text><line x1="380" y1="393.0" x2="438" y2="393.0" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/><text x="402" y="387.0" font-size="14" font-weight="700">sí</text><line x1="200.0" y1="422.0" x2="200.0" y2="442.0" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/><text x="206.0" y="438.0" font-size="14" font-weight="700">no</text><line x1="200.0" y1="502.0" x2="200.0" y2="522.0" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/><line x1="380" y1="547.0" x2="438" y2="547.0" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/><text x="402" y="541.0" font-size="14" font-weight="700">sí</text><line x1="200.0" y1="570.0" x2="200.0" y2="590.0" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/><text x="206.0" y="586.0" font-size="14" font-weight="700">no</text><path d="M700,97.0 H722 M700,171.0 H722 M700,319.0 H722 M700,393.0 H722 M700,547.0 H722 M722,97.0 V615.0 H642.0" fill="none" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/><line x1="380" y1="615.0" x2="498.0" y2="615.0" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/><g id="n_ini"><rect x="130.0" y="6" width="140" height="36" rx="18.0" fill="#0f4c5c" stroke="#0f4c5c" stroke-width="2"/><text x="200.0" y="29.0" text-anchor="middle" font-size="15" fill="#fff" letter-spacing="1.5" font-weight="700"><tspan x="200.0" dy="0">INICIO</tspan></text></g><g id="n_d0"><rect x="20" y="68.0" width="360" height="58" rx="7" fill="#fdf4e3" stroke="#8f5a0a" stroke-width="2"/><text x="200.0" y="93.0" text-anchor="middle" font-size="15" font-style="italic"><tspan x="200.0" dy="0">¿Cerca de (a, b), f es una combinación de polinomios,</tspan><tspan x="200.0" dy="18">eˣ, sen, cos o ln, sin dividir por 0?</tspan></text></g><g id="n_rD1"><rect x="440" y="68.0" width="260" height="58" rx="7" fill="#e3f1e5" stroke="#2f6b3a" stroke-width="2"/><text x="570.0" y="93.0" text-anchor="middle" font-size="15" font-weight="700"><tspan x="570.0" dy="0">Es diferenciable</tspan><tspan x="570.0" dy="18">(sus parciales son continuas: T3)</tspan></text></g><g id="n_d1"><rect x="20" y="148.0" width="360" height="46" rx="7" fill="#fdf4e3" stroke="#8f5a0a" stroke-width="2"/><text x="200.0" y="176.0" text-anchor="middle" font-size="15" font-style="italic"><tspan x="200.0" dy="0">¿f es continua en (a, b)?</tspan></text></g><g id="n_rN1"><rect x="440" y="148.0" width="260" height="46" rx="7" fill="#fbeaea" stroke="#9e2a2b" stroke-width="2"/><text x="570.0" y="176.0" text-anchor="middle" font-size="15" font-weight="700"><tspan x="570.0" dy="0">No es diferenciable (T1)</tspan></text></g><g id="n_p1"><rect x="20" y="216.0" width="360" height="58" rx="7" fill="#e6f0f2" stroke="#0f4c5c" stroke-width="2"/><text x="200.0" y="241.0" text-anchor="middle" font-size="15"><tspan x="200.0" dy="0">Paso 1. Calcula f<tspan dy="4" font-size="11">x</tspan><tspan dy="-4"> </tspan>(a, b) y f<tspan dy="4" font-size="11">y</tspan><tspan dy="-4"> </tspan>(a, b)</tspan><tspan x="200.0" dy="18">(por definición si f está definida a trozos)</tspan></text></g><g id="n_d2"><rect x="20" y="296.0" width="360" height="46" rx="7" fill="#fdf4e3" stroke="#8f5a0a" stroke-width="2"/><text x="200.0" y="324.0" text-anchor="middle" font-size="15" font-style="italic"><tspan x="200.0" dy="0">¿Existen f<tspan dy="4" font-size="11">x</tspan><tspan dy="-4"> </tspan>(a, b) y f<tspan dy="4" font-size="11">y</tspan><tspan dy="-4"> </tspan>(a, b)?</tspan></text></g><g id="n_rN2"><rect x="440" y="296.0" width="260" height="46" rx="7" fill="#fbeaea" stroke="#9e2a2b" stroke-width="2"/><text x="570.0" y="324.0" text-anchor="middle" font-size="15" font-weight="700"><tspan x="570.0" dy="0">No es diferenciable (T2)</tspan></text></g><g id="n_d3"><rect x="20" y="364.0" width="360" height="58" rx="7" fill="#fdf4e3" stroke="#8f5a0a" stroke-width="2"/><text x="200.0" y="389.0" text-anchor="middle" font-size="15" font-style="italic"><tspan x="200.0" dy="0">¿f<tspan dy="4" font-size="11">x</tspan><tspan dy="-4"> </tspan> y f<tspan dy="4" font-size="11">y</tspan><tspan dy="-4"> </tspan> existen cerca de (a, b)</tspan><tspan x="200.0" dy="18">y son continuas en (a, b)?</tspan></text></g><g id="n_rD2"><rect x="440" y="370.0" width="260" height="46" rx="7" fill="#e3f1e5" stroke="#2f6b3a" stroke-width="2"/><text x="570.0" y="398.0" text-anchor="middle" font-size="15" font-weight="700"><tspan x="570.0" dy="0">Es diferenciable (T3)</tspan></text></g><g id="n_p2"><rect x="20" y="444.0" width="360" height="58" rx="7" fill="#e6f0f2" stroke="#0f4c5c" stroke-width="2"/><text x="200.0" y="469.0" text-anchor="middle" font-size="15"><tspan x="200.0" dy="0">Paso 2. Usa la definición: estudia el límite</tspan><tspan x="200.0" dy="18">de (Δz − f<tspan dy="4" font-size="11">x</tspan><tspan dy="-4"> </tspan> h − f<tspan dy="4" font-size="11">y</tspan><tspan dy="-4"> </tspan> k)/√(h² + k²)</tspan></text></g><g id="n_d4"><rect x="20" y="524.0" width="360" height="46" rx="7" fill="#fdf4e3" stroke="#8f5a0a" stroke-width="2"/><text x="200.0" y="552.0" text-anchor="middle" font-size="15" font-style="italic"><tspan x="200.0" dy="0">¿El límite es 0?</tspan></text></g><g id="n_rD3"><rect x="440" y="524.0" width="260" height="46" rx="7" fill="#e3f1e5" stroke="#2f6b3a" stroke-width="2"/><text x="570.0" y="552.0" text-anchor="middle" font-size="15" font-weight="700"><tspan x="570.0" dy="0">Es diferenciable (definición)</tspan></text></g><g id="n_rN3"><rect x="20" y="592.0" width="360" height="46" rx="7" fill="#fbeaea" stroke="#9e2a2b" stroke-width="2"/><text x="200.0" y="620.0" text-anchor="middle" font-size="15" font-weight="700"><tspan x="200.0" dy="0">No es diferenciable</tspan></text></g><g id="n_fin"><rect x="500.0" y="597.0" width="140" height="36" rx="18.0" fill="#0f4c5c" stroke="#0f4c5c" stroke-width="2"/><text x="570.0" y="620.0" text-anchor="middle" font-size="15" fill="#fff" letter-spacing="1.5" font-weight="700"><tspan x="570.0" dy="0">FIN</tspan></text></g></svg></div>
+  </div>
+</section>
+</main>
+<footer>Depto. de Matemática, Física y Estadística · UCM · MAC223 · Elaborado con asistencia de Claude (Anthropic)</footer>
+<script>
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const m=s=>'\\('+s+'\\)';
+function setTeX(el,html){el.innerHTML=html;if(window.MathJax&&MathJax.typesetPromise){MathJax.typesetClear&&MathJax.typesetClear([el]);MathJax.typesetPromise([el]).catch(()=>{})}}
+const IDS=["ini", "d0", "rD1", "d1", "rN1", "p1", "d2", "rN2", "d3", "rD2", "p2", "d4", "rD3", "rN3", "fin"];
+function marca(ids,act){IDS.forEach(n=>{const g=$('n_'+n);g.classList.toggle('dim',!ids.includes(n));g.classList.toggle('act',n===act)})}
+const E=[{"lim": "f(x,y)=e^{xy}\\operatorname{sen}(x+y)", "pasos": [["d0", "Sí: es producto y composición de \\(e^x\\), \\(\\operatorname{sen}\\) y un polinomio, sin denominadores."], ["rD1", "<b>Es diferenciable en todo \\(\\mathbb R^2\\)</b>: sus parciales son continuas (teorema 3)."]]}, {"lim": "f(x,y)=\\dfrac{2xy}{x^2+y^2},\\ f(0,0)=0,\\ \\text{en }(0,0)", "pasos": [["d0", "No: en el origen el denominador se anula y \\(f\\) está definida a trozos."], ["d1", "Por \\(y=x\\) vale 1 y por \\(y=0\\) vale 0: el límite no existe y \\(f\\) no es continua."], ["rN1", "<b>No es diferenciable</b> en el origen (teorema 1), aunque \\(f_x(0,0)=f_y(0,0)=0\\)."]]}, {"lim": "f(x,y)=\\sqrt{x^2+y^2},\\ \\text{en }(0,0)", "pasos": [["d0", "No: la raíz se anula en el origen."], ["d1", "Sí: es continua (vale \\(\\sqrt{x^2+y^2}\\to0=f(0,0)\\))."], ["p1", "<b>Paso 1.</b> \\(f_x(0,0)=\\lim_{h\\to0}\\frac{|h|}{h}\\)."], ["d2", "Por la derecha da 1 y por la izquierda \\(-1\\): \\(f_x(0,0)\\) no existe."], ["rN2", "<b>No es diferenciable</b> en el origen (teorema 2). Es la punta del cono."]]}, {"lim": "f(x,y)=\\dfrac{x^2y^2}{x^2+y^2},\\ f(0,0)=0,\\ \\text{en }(0,0)", "pasos": [["d0", "No: está definida a trozos."], ["d1", "Sí: \\(|f|\\le y^2\\to0\\)."], ["p1", "<b>Paso 1.</b> \\(f(h,0)=f(0,h)=0\\): \\(f_x(0,0)=f_y(0,0)=0\\)."], ["d2", "Sí existen."], ["d3", "Sí: fuera del origen \\(f_x=\\frac{2xy^4}{(x^2+y^2)^2}\\) y \\(|f_x|\\le2|x|\\to0\\); igual \\(f_y\\)."], ["rD2", "<b>Es diferenciable</b> en el origen (teorema 3)."]]}, {"lim": "f(x,y)=\\sqrt{|xy|},\\ \\text{en }(0,0)", "pasos": [["d0", "No: tiene raíz y valor absoluto que se anulan en el origen."], ["d1", "Sí: \\(\\sqrt{|xy|}\\to0\\)."], ["p1", "<b>Paso 1.</b> \\(f(h,0)=f(0,h)=0\\): \\(f_x(0,0)=f_y(0,0)=0\\)."], ["d2", "Sí existen."], ["d3", "No: cerca del origen, por \\(y=x\\), \\(f_x=\\pm\\frac12\\), que no tiende a \\(f_x(0,0)=0\\)."], ["p2", "<b>Paso 2.</b> El cociente es \\(\\dfrac{\\sqrt{|hk|}}{\\sqrt{h^2+k^2}}\\); por \\(h=k=t>0\\) vale \\(\\frac{1}{\\sqrt2}\\)."], ["d4", "El límite no es 0 (ni siquiera existe)."], ["rN3", "<b>No es diferenciable</b> en el origen, aunque es continua y tiene parciales."]]}, {"lim": "u(x,y)=(x^2+y^2)\\operatorname{sen}\\dfrac{1}{\\sqrt{x^2+y^2}},\\ u(0,0)=0", "pasos": [["d0", "No: está definida a trozos."], ["d1", "Sí: \\(|u|\\le x^2+y^2\\to0\\)."], ["p1", "<b>Paso 1.</b> \\(u_x(0,0)=\\lim_{h\\to0}h\\operatorname{sen}\\frac1{|h|}=0\\); igual \\(u_y(0,0)=0\\)."], ["d2", "Sí existen."], ["d3", "No: por \\(y=0\\), \\(u_x=2x\\operatorname{sen}\\frac1x-\\cos\\frac1x\\) oscila cuando \\(x\\to0^+\\)."], ["p2", "<b>Paso 2.</b> Con \\(r=\\sqrt{h^2+k^2}\\), el cociente vale \\(r\\operatorname{sen}\\frac1r\\)."], ["d4", "Sí: \\(|r\\operatorname{sen}\\frac1r|\\le r\\to0\\)."], ["rD3", "<b>Es diferenciable</b> (por la definición), aunque sus parciales no son continuas: el teorema 3 no es un «si y solo si» (desafío R7)."]]}];
+let ei=0,k=0;
+function setE(i){ei=i;k=0;document.querySelectorAll('#eSel .btn').forEach((b,j)=>b.classList.toggle('on',j===i));setTeX($('lim'),m('\\displaystyle '+E[i].lim));$('pasos').innerHTML='';marca([],null);$('sig').disabled=false}
+function sig(){const P=E[ei].pasos;if(k>=P.length)return;const [id,txt]=P[k];k++;
+  const ids=['ini',...P.slice(0,k).map(p=>p[0])];if(k>=P.length)ids.push('fin');marca(ids,k>=P.length?'fin':id);
+  document.querySelectorAll('#pasos li').forEach(l=>l.classList.remove('nuevo'));
+  const li=document.createElement('li');li.className='nuevo';$('pasos').appendChild(li);setTeX(li,txt);
+  if(k>=P.length)$('sig').disabled=true}
+$('eSel').innerHTML=E.map((e,i)=>`<button class="btn" data-e="${i}">Ejemplo ${i+1}</button>`).join('');
+document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>setE(+b.dataset.e));
+$('sig').onclick=sig;$('rei').onclick=()=>setE(ei);
+const SAL=["Es diferenciable (T3, sin cálculos)", "No es diferenciable: no es continua", "No es diferenciable: no existen las parciales", "Es diferenciable: parciales continuas", "Es diferenciable: por la definición", "No es diferenciable: falla la definición"];
+const POOL=[{"l": "f(x,y)=x^2-xy+2", "a": "Es diferenciable (T3, sin cálculos)", "w": "es un polinomio: sus parciales son continuas."}, {"l": "f(x,y)=e^{x}\\cos y+\\ln(1+x^2)", "a": "Es diferenciable (T3, sin cálculos)", "w": "combinación de funciones elementales, sin dividir por 0."}, {"l": "g(x,y)=\\dfrac{xy}{x^2+y^2},\\ g(0,0)=0,\\ \\text{en }(0,0)", "a": "No es diferenciable: no es continua", "w": "por \\(y=mx\\) el límite es \\(\\frac{m}{1+m^2}\\): no es continua."}, {"l": "f(x,y)=\\dfrac{x^2-y^2}{x^2+y^2},\\ f(0,0)=0,\\ \\text{en }(0,0)", "a": "No es diferenciable: no es continua", "w": "por el eje \\(x\\) vale 1 y por el eje \\(y\\) vale \\(-1\\)."}, {"l": "f(x,y)=|x|+y,\\ \\text{en }(0,0)", "a": "No es diferenciable: no existen las parciales", "w": "\\(f_x(0,0)=\\lim\\frac{|h|}{h}\\) no existe."}, {"l": "T(x,y)=20-3|y|,\\ \\text{en }(1,0)", "a": "No es diferenciable: no existen las parciales", "w": "\\(T_y(1,0)\\) no existe (como \\(|y|\\) en 0)."}, {"l": "f(x,y)=\\dfrac{x^3y}{x^2+y^2},\\ f(0,0)=0,\\ \\text{en }(0,0)", "a": "Es diferenciable: parciales continuas", "w": "\\(f_x(0,0)=f_y(0,0)=0\\) y las parciales tienden a 0 en el origen."}, {"l": "f(x,y)=\\sqrt[3]{xy},\\ \\text{en }(0,0)", "a": "No es diferenciable: falla la definición", "w": "es continua, \\(f_x(0,0)=f_y(0,0)=0\\), pero por \\(h=k=t\\) el cociente es \\(\\frac{t^{2/3}}{\\sqrt2\\,t}\\to\\infty\\)."}, {"l": "f(x,y)=\\sqrt{|xy|},\\ \\text{en }(0,0)", "a": "No es diferenciable: falla la definición", "w": "por \\(h=k=t>0\\) el cociente vale \\(\\frac1{\\sqrt2}\\ne0\\)."}];
+let qs=[];
+function newQuiz(){qs=shuffle(POOL).slice(0,5).map(p=>{const otras=shuffle(SAL.filter(s=>s!==p.a)).slice(0,3);return {t:`${m('\\displaystyle '+p.l)}`,ans:p.a,opts:shuffle([p.a,...otras]),why:p.w}});render()}
+function render(){
+  $('quiz').innerHTML=qs.map((q,i)=>`<div class="q"><div class="enun">${i+1}. ${q.t}</div><div class="opts" style="margin:6px 0">${q.opts.map((o,j)=>`<label style="display:block;margin:3px 0"><input type="radio" name="q${i}" value="${j}"> ${o}</label>`).join('')}</div><button class="btn" data-chk="${i}">Revisar</button> <button class="btn acc" data-ver="${i}">Ver respuesta</button><div class="fb" id="fb${i}"></div></div>`).join('');
+  qs.forEach(q=>q.st=null);score();setTeX($('quiz'),$('quiz').innerHTML);
+  document.querySelectorAll('[data-chk]').forEach(b=>b.onclick=()=>check(+b.dataset.chk));
+  document.querySelectorAll('[data-ver]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ver,q=qs[i];if(q.st!=='ok')q.st='visto';$('fb'+i).className='fb';setTeX($('fb'+i),'Respuesta: <b>'+q.ans+'</b>. '+q.why);score()});
+}
+function check(i){const q=qs[i],sel=document.querySelector(`input[name="q${i}"]:checked`),f=$('fb'+i);
+  if(!sel){f.className='fb no';f.textContent='Elige una alternativa.';return}
+  if(q.opts[+sel.value]===q.ans){f.className='fb ok';f.textContent='¡Correcto!';if(q.st!=='visto')q.st='ok'}else{f.className='fb no';f.textContent='No coincide. Recorre el diagrama e inténtalo de nuevo.'}score()}
+function score(){const n=qs.filter(q=>q.st==='ok').length;$('score').textContent=qs.length?`Correctas: ${n} de ${qs.length}`:''}
+$('newQ').onclick=newQuiz;
+$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{const t=+b.dataset.t;$('tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.step').forEach((s,i)=>s.classList.toggle('on',i===t));if(t===1&&!qs.length)newQuiz()});
+setE(0);
+</script>
+</body>
+</html>
