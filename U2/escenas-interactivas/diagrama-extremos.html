@@ -128,9 +128,10 @@ const $=id=>document.getElementById(id);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const m=s=>'\\('+s+'\\)';
 function setTeX(el,html){el.innerHTML=html;if(window.MathJax&&MathJax.typesetPromise){MathJax.typesetClear&&MathJax.typesetClear([el]);MathJax.typesetPromise([el]).catch(()=>{})}}
-const C={P:['#e6f0f2','#0f4c5c'],D:['#fdf4e3','#8f5a0a'],S:['#e3f1e5','#2f6b3a'],N:['#fbeaea','#9e2a2b']};
-const X=20,W=330,SX=400,SW=225;
+const C={P:['#e6f0f2','#0f4c5c'],D:['#fdf4e3','#8f5a0a'],S:['#e3f1e5','#2f6b3a'],N:['#fbeaea','#9e2a2b'],T:['#0f4c5c','#0f4c5c']};
+const X=20,W=330,SX=400,SW=225,DY=58;
 const NODOS=[
+ {id:'ini',x:X+95,y:6-DY,w:140,h:36,t:['INICIO'],c:'T',b:1},
  {id:'d0',x:X,y:10,w:W,h:56,t:['¿Hay una condición g(x, y) = 0','que deben cumplir x e y?'],c:'D'},
  {id:'p1',x:X,y:86,w:W,h:46,t:['Paso 1. Calcula f_x y f_y'],c:'P'},
  {id:'p2',x:X,y:152,w:W,h:56,t:['Paso 2. Puntos críticos: f_x = 0 y f_y = 0','(factoriza y separa casos)'],c:'P'},
@@ -146,15 +147,21 @@ const NODOS=[
  {id:'r1b',x:SX,y:304,w:SW,h:46,t:['Tabla: el mayor y el menor'],c:'S',b:1},
  {id:'r2',x:SX,y:370,w:SW,h:46,t:['No decide: estudia f cerca'],c:'D'},
  {id:'r3',x:SX,y:436,w:SW,h:46,t:['Punto silla'],c:'N',b:1},
- {id:'r4',x:SX,y:502,w:SW,h:46,t:['Mínimo relativo'],c:'S',b:1}];
-function svgDiag(){const ar=(x1,y1,x2,y2,l,lx,ly)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/>`+(l?`<text x="${lx}" y="${ly}" font-size="14" font-weight="700">${l}</text>`:'');
-  let s=`<svg viewBox="0 0 640 622" width="100%" font-family="Source Sans 3"><defs><marker id="fa" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#0f4c5c"/></marker></defs>`;
+ {id:'r4',x:SX,y:502,w:SW,h:46,t:['Mínimo relativo'],c:'S',b:1},
+ {id:'fin',x:SX+SW/2-70,y:573,w:140,h:36,t:['FIN'],c:'T',b:1}];
+NODOS.forEach(n=>n.y+=DY);
+function svgDiag(){const ar=(x1,y1,x2,y2,l,lx,ly)=>`<line x1="${x1}" y1="${y1+DY}" x2="${x2}" y2="${y2+DY}" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/>`+(l?`<text x="${lx}" y="${ly+DY}" font-size="14" font-weight="700">${l}</text>`:'');
+  let s=`<svg viewBox="0 0 660 ${622+DY}" width="100%" font-family="Source Sans 3"><defs><marker id="fa" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#0f4c5c"/></marker></defs>`;
   const cx=X+W/2,R=X+W,rc=SX+SW/2;
   s+=ar(cx,66,cx,84,'no',cx+6,79)+ar(cx,132,cx,150)+ar(cx,208,cx,226)+ar(cx,284,cx,302,'no',cx+6,297)+ar(cx,350,cx,368)+ar(cx,416,cx,434,'no',cx+6,429)+ar(cx,482,cx,500,'sí',cx+6,495)+ar(cx,548,cx,566,'no',cx+6,561);
   s+=ar(R,38,SX-2,38,'sí',R+20,32)+ar(R,256,SX-2,256,'sí',R+20,250)+ar(R,393,SX-2,393,'sí',R+20,387)+ar(R,459,SX-2,459,'no',R+20,453)+ar(R,525,SX-2,525,'sí',R+20,519);
   s+=ar(rc,66,rc,84)+ar(rc,284,rc,302);
-  NODOS.forEach(n=>{const [f,k]=C[n.c];const ty=n.y+n.h/2-(n.t.length-1)*9+5;
-    s+=`<g id="n_${n.id}"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="7" fill="${f}" stroke="${k}" stroke-width="2"/><text x="${n.x+n.w/2}" y="${ty}" text-anchor="middle" font-size="15" ${n.b?'font-weight="700"':''} ${n.c==='D'?'font-style="italic"':''}>${n.t.map((l,i)=>`<tspan x="${n.x+n.w/2}" dy="${i?18:0}">${l.replace(/f_([a-z]+)/g,'f<tspan dy="4" font-size="11">$1</tspan><tspan dy="-4"> </tspan>')}</tspan>`).join('')}</text></g>`});
+  s+=`<line x1="${cx}" y1="42" x2="${cx}" y2="${8+DY}" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/>`;
+  const BX=645,FY=591+DY;
+  s+=ar(R,591,SX+SW/2-72,591);
+  s+=`<path d="${[114,327,393,459,525].map(y=>`M${SX+SW},${y+DY} H${BX}`).join(' ')} M${BX},${114+DY} V${FY} H${SX+SW/2+72}" fill="none" stroke="#0f4c5c" stroke-width="2" marker-end="url(#fa)"/>`;
+  NODOS.forEach(n=>{const [f,k]=C[n.c];const ty=n.y+n.h/2-(n.t.length-1)*9+5;const rx=n.c==='T'?n.h/2:7;
+    s+=`<g id="n_${n.id}"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="${rx}" fill="${f}" stroke="${k}" stroke-width="2"/><text x="${n.x+n.w/2}" y="${ty}" text-anchor="middle" font-size="15" ${n.c==='T'?'fill="#fff" letter-spacing="1.5"':''} ${n.b?'font-weight="700"':''} ${n.c==='D'?'font-style="italic"':''}>${n.t.map((l,i)=>`<tspan x="${n.x+n.w/2}" dy="${i?18:0}">${l.replace(/f_([a-z]+)/g,'f<tspan dy="4" font-size="11">$1</tspan><tspan dy="-4"> </tspan>')}</tspan>`).join('')}</text></g>`});
   return s+'</svg>'}
 $('diag').innerHTML=svgDiag();
 function marca(ids,act){NODOS.forEach(n=>{const g=$('n_'+n.id);g.classList.toggle('dim',!ids.includes(n.id));g.classList.toggle('act',n.id===act)})}
@@ -202,7 +209,7 @@ const E=[
 let ei=0,k=0;
 function setE(i){ei=i;k=0;document.querySelectorAll('#eSel .btn').forEach((b,j)=>b.classList.toggle('on',j===i));setTeX($('lim'),m(E[i].lim));$('pasos').innerHTML='';marca([],null);$('sig').disabled=false}
 function sig(){const P=E[ei].pasos;if(k>=P.length)return;const [id,txt]=P[k];k++;
-  const ids=P.slice(0,k).map(p=>p[0]);marca(ids,id);
+  const ids=['ini',...P.slice(0,k).map(p=>p[0])];if(k>=P.length)ids.push('fin');marca(ids,k>=P.length?'fin':id);
   document.querySelectorAll('#pasos li').forEach(l=>l.classList.remove('nuevo'));
   const li=document.createElement('li');li.className='nuevo';$('pasos').appendChild(li);setTeX(li,txt);
   if(k>=P.length)$('sig').disabled=true}
