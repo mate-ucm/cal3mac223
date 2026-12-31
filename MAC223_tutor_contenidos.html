@@ -44,7 +44,7 @@ textarea{resize:vertical}.campo{margin-bottom:18px}.nota{font-size:.88em;margin:
 </style>
 <main><form id="f">
 <fieldset><legend>¿Qué necesitas?</legend><div class="ops" id="modos"></div></fieldset>
-<div class="campo"><label class="lb" for="tema">Tema</label><select id="tema"></select><p class="nota" id="rep"></p></div>
+<div class="campo"><label class="lb" for="tema">Tema <span style="font-weight:400">(opcional)</span></label><select id="tema"></select><p class="nota" id="rep"></p></div>
 <div id="ejs" hidden>
 <fieldset><legend>Tipo de ejercicio</legend><div class="fila" id="tipos"></div></fieldset>
 <fieldset><legend>Nivel</legend><div class="fila" id="niveles"></div></fieldset>
@@ -169,8 +169,8 @@ Ahora es tu turno: elige qué necesitas y un tema.`;
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const radios=(id,n,a,sel)=>$(id).innerHTML=a.map((t,i)=>`<label><input type="radio" name="${n}" id="${n}${i}" value="${i}"${i===sel?' checked':''}>${esc(t)}</label>`).join('');
 radios('modos','modo',MODOS.map(m=>m[1]),0);radios('tipos','tipo',TIPOS,0);radios('niveles','niv',NIV,0);radios('ayudas','ay',AY,0);
-$('tema').innerHTML='<option value="">No sé qué tema es / varios temas</option>'+TEMAS.map((u,i)=>`<optgroup label="${esc(u[0])}">${u[1].map((t,j)=>`<option value="${i}-${j}">${esc(t[0])}</option>`).join('')}</optgroup>`).join('');
-$('tema').value='1-1';
+$('tema').innerHTML='<option value="">Cualquier tema (el tutor lo reconoce)</option>'+TEMAS.map((u,i)=>`<optgroup label="${esc(u[0])}">${u[1].map((t,j)=>`<option value="${i}-${j}">${esc(t[0])}</option>`).join('')}</optgroup>`).join('');
+$('tema').value='';
 const val=n=>+document.querySelector(`input[name=${n}]:checked`).value;
 const tema=()=>{const v=$('tema').value;if(!v)return null;const[i,j]=v.split('-');return TEMAS[i][1][j]};
 
