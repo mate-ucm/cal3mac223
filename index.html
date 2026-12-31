@@ -1047,6 +1047,19 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:18px;border-
 .emp-tg{margin-top:18px!important}
 .emp-qr{display:block;width:130px;height:130px;border:1px solid #ecd9b4;border-radius:10px;margin:2px 0 6px}
 @media(max-width:760px){.emp-in{grid-template-columns:1fr;padding:14px 16px}}
+.emp-in{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+.emp-in h4{margin:0 0 6px;font-size:1rem;color:#0f4c5c}
+.emp-card{display:flex;gap:14px;align-items:center;background:#eef4f6;border:1px solid #c9d6d9;border-left:4px solid #0f4c5c;border-radius:10px;padding:12px 14px;margin:12px 0 0}
+.emp-c2 h3+.emp-card{margin-top:0}
+.emp-card.emp-oro{border-left-color:#c8a84b}
+.emp-tx{flex:1;min-width:0}
+.emp-tx p{margin:0 0 10px;line-height:1.45;font-size:.95rem}
+.emp-in a.emp-btn{display:inline-block;background:#1a3a5c;color:#fff;font-weight:700;text-decoration:none;padding:8px 14px;border-radius:7px}
+.emp-in a.emp-btn:hover{background:#0f4c5c}
+.emp-pron{display:inline-block;background:#fdf4e3;color:#8f5a0a;border:1px solid #ecd9b4;font-weight:700;padding:6px 12px;border-radius:7px;font-size:.9rem}
+.emp-qrw{flex:none;background:#fff;border:1px solid #c9d6d9;border-radius:8px;padding:5px;line-height:0}
+.emp-qrw img{width:100px;height:100px;display:block}
+@media(max-width:760px){.emp-in{grid-template-columns:1fr!important}}
 </style>
 </head>
 <body>
@@ -1104,15 +1117,31 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:18px;border-
         <li><b>Después de cada clase.</b> Completa el apunte, resuelve el refuerzo (M7), termina el «Construye y programa» y practica con la escena interactiva de la sesión.</li>
         <li><b>Antes del taller evaluado y de la prueba.</b> Resuelve el pre-taller y los ejercicios resueltos de pruebas y talleres anteriores. Estudia con el formulario de la unidad: es el mismo que podrás usar en el taller y en la prueba.</li>
       </ol>
+      <div class="emp-card">
+        <div class="emp-tx"><h4>📣 Grupo de Telegram del curso</h4>
+        <p>Avisos, consultas y dudas del curso.</p>
+        <a class="emp-btn" href="https://t.me/+M-yA6curDdk2MWZh" target="_blank" rel="noopener">Unirse al grupo</a></div>
+        <a class="emp-qrw" href="https://t.me/+M-yA6curDdk2MWZh" target="_blank" rel="noopener" title="Escanea con tu celular"><img src="MAC223_telegram_qr.png" alt="Código QR del grupo de Telegram del curso" width="100" height="100"></a>
+      </div>
     </div>
     <div class="emp-c2">
       <h3>¿A quién preguntar?</h3>
-      <p class="emp-n">Claudio del Pino O.<br><a href="mailto:cdelpino@ucm.cl">cdelpino@ucm.cl</a></p>
-      <p class="emp-s">Al escribir, indica tu nombre y tu consulta.</p>
-      <h3 class="emp-tg">Grupo del curso</h3>
-      <p class="emp-n"><a href="https://t.me/+M-yA6curDdk2MWZh" target="_blank" rel="noopener">💬 Únete al grupo de Telegram</a></p>
-      <a href="https://t.me/+M-yA6curDdk2MWZh" target="_blank" rel="noopener" title="Escanea con tu celular"><img class="emp-qr" src="MAC223_telegram_qr.png" alt="Código QR del grupo de Telegram del curso" width="130" height="130"></a>
-      <p class="emp-s">Escanea el código con tu celular.</p>
+      <div class="emp-card">
+        <div class="emp-tx"><h4>🧑‍🏫 Prof. Claudio del Pino O.</h4>
+        <p>cdelpino@ucm.cl<br>Indica tu nombre y tu consulta.</p>
+        <a class="emp-btn" href="mailto:cdelpino@ucm.cl">Escribir un correo</a></div>
+      </div>
+      <div class="emp-card">
+        <div class="emp-tx"><h4>💬 Asistente de información del curso</h4>
+        <p>Fechas, evaluaciones, asistencia y documentos. No resuelve ejercicios.</p>
+        <a class="emp-btn" href="https://consultas-calculo-pma223.ccc123ddd.chatgpt.site" target="_blank" rel="noopener">Hacer una consulta</a></div>
+        <a class="emp-qrw" href="https://consultas-calculo-pma223.ccc123ddd.chatgpt.site" target="_blank" rel="noopener" title="Escanea con tu celular"><img src="MAC223_asistente_qr.png" alt="Código QR del asistente de información del curso" width="100" height="100"></a>
+      </div>
+      <div class="emp-card emp-oro">
+        <div class="emp-tx"><h4>🧮 Tutor de contenidos</h4>
+        <p>Explica conceptos, ayuda con ejercicios, prepara práctica y revisa tu desarrollo. Usa IA: puede equivocarse.</p>
+        <span class="emp-pron">Próximamente</span></div>
+      </div>
     </div>
   </div>
 </details>
