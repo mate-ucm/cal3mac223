@@ -44,7 +44,6 @@ textarea{resize:vertical}.campo{margin-bottom:18px}.nota{font-size:.88em;margin:
 </style>
 <main><form id="f">
 <fieldset><legend>¿Qué necesitas?</legend><div class="ops" id="modos"></div></fieldset>
-<div class="campo"><label class="lb" for="tema">Tema <span style="font-weight:400">(opcional)</span></label><select id="tema"></select><p class="nota" id="rep"></p></div>
 <div id="ejs" hidden>
 <fieldset><legend>Tipo de ejercicio</legend><div class="fila" id="tipos"></div></fieldset>
 <fieldset><legend>Nivel</legend><div class="fila" id="niveles"></div></fieldset>
@@ -139,11 +138,11 @@ ideademo:'No me des la demostración: solo la idea para empezar.',
 ensena:'Voy a ser profesor: dame una explicación para el aula, un ejemplo concreto, el error típico de un alumno de media y cómo responderle.',
 revisa:'Dime cuál es mi primer error y dame una pista, sin resolverlo.',
 ejercicios:'No me des las respuestas: espera las mías y corrígelas.'};
-const MODOS=[['explica','Explícame un concepto','¿Qué te gustaría entender? (opcional)','Ejemplo: ¿por qué dos caminos con el mismo límite no prueban que el límite existe?'],
+const MODOS=[['explica','Explícame un concepto','¿Qué te gustaría entender?','Ejemplo: ¿por qué dos caminos con el mismo límite no prueban que el límite existe?'],
 ['resuelve','Ayúdame con un ejercicio','Escribe el ejercicio','Ejemplo: Encuentra la ecuación del plano tangente a z = x² + 3y² en (1, 1, 4)'],
-['demuestra','Guíame en una demostración','¿Qué quieres demostrar? (opcional)','Ejemplo: u × v es ortogonal a u y a v'],
-['ensena','¿Cómo se lo explico a un estudiante de media?','¿Qué idea quieres explicar? (opcional)','Ejemplo: qué representa una curva de nivel'],
-['ejercicios','Prepárame ejercicios','¿Algo especial? (opcional)','Ejemplo: que uno sea de cambiar el orden de integración'],
+['demuestra','Guíame en una demostración','¿Qué quieres demostrar?','Ejemplo: u × v es ortogonal a u y a v'],
+['ensena','¿Cómo se lo explico a un estudiante de media?','¿Qué idea quieres explicar?','Ejemplo: qué representa una curva de nivel'],
+['ejercicios','Prepárame ejercicios','¿Sobre qué tema?','Ejemplo: cambiar el orden de integración en integrales dobles'],
 ['revisa','Revisa mi desarrollo','Escribe el ejercicio y lo que hiciste, paso a paso','Ejemplo: Calculé el límite de xy/(x² + y²) en (0,0) por y = 0 y x = 0; me dio 0, así que el límite es 0']];
 const TIPOS=['Verdadero o falso','De desarrollo','Demostraciones','Corrige a un compañero','Construye y programa','Mezcla'],NIV=['Afianza','Conecta','Profundiza','De los tres'],AY=['Paso a paso completo','Solo una pista'];
 const QT=['verdadero o falso, con justificación','de desarrollo','demostraciones cortas','«Corrige a un compañero» (la solución de un compañero de curso con un solo error, para que yo lo encuentre)','«Construye y programa» (con GeoGebra 3D o programando en el lenguaje que prefiera)','mezcla de verdadero o falso con justificación, desarrollo y una demostración corta'],QN=['Afianza (básico)','Conecta (intermedio)','Profundiza (desafiante)','variado, de básico a desafiante'];
@@ -169,10 +168,8 @@ Ahora es tu turno: elige qué necesitas y un tema.`;
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const radios=(id,n,a,sel)=>$(id).innerHTML=a.map((t,i)=>`<label><input type="radio" name="${n}" id="${n}${i}" value="${i}"${i===sel?' checked':''}>${esc(t)}</label>`).join('');
 radios('modos','modo',MODOS.map(m=>m[1]),0);radios('tipos','tipo',TIPOS,0);radios('niveles','niv',NIV,0);radios('ayudas','ay',AY,0);
-$('tema').innerHTML='<option value="">Cualquier tema (el tutor lo reconoce)</option>'+TEMAS.map((u,i)=>`<optgroup label="${esc(u[0])}">${u[1].map((t,j)=>`<option value="${i}-${j}">${esc(t[0])}</option>`).join('')}</optgroup>`).join('');
-$('tema').value='';
 const val=n=>+document.querySelector(`input[name=${n}]:checked`).value;
-const tema=()=>{const v=$('tema').value;if(!v)return null;const[i,j]=v.split('-');return TEMAS[i][1][j]};
+const tema=()=>null;
 
 /* Texto con fórmulas -> HTML seguro */
 function md(t){
@@ -195,21 +192,20 @@ $('seg').innerHTML=SEG.map(s=>`<button type="button">${s}</button>`).join('');
 function ajusta(){
   const k=MODOS[val('modo')],t=tema();$('ejs').hidden=k[0]!=='ejercicios';$('ayuda').hidden=!/resuelve|demuestra/.test(k[0]);
   $('ltxt').textContent=k[2];$('txt').placeholder=k[3];$('txt').rows=/resuelve|revisa|demuestra/.test(k[0])?5:3;
-  $('rep').innerHTML=t?`Repasa en: <a href="${SITIO+t[2]}" target="_blank" rel="noopener">apunte ${esc(t[1])}</a>`:'';
   $('comoes').hidden=estado!=='copia';
   $("nueva").hidden=estado==="copia";$("tit").textContent=estado==="copia"?"Cómo se ve una respuesta":"Conversación";
 }
 function arma(){
   const k=MODOS[val('modo')][0],t=tema(),x=$('txt').value.trim(),n=$('cant').value;
   if(/resuelve|revisa/.test(k)&&!x)return{error:k==='revisa'?'Escribe el ejercicio y tu desarrollo.':'Escribe el ejercicio que quieres resolver.'};
-  if(/explica|demuestra|ensena/.test(k)&&!t&&!x)return{error:k==='demuestra'?'Elige un tema o escribe qué quieres demostrar.':'Elige un tema o escribe qué quieres entender.'};
+  if(!x)return{error:{explica:'Escribe qué quieres entender.',resuelve:'Escribe el ejercicio que quieres resolver.',demuestra:'Escribe qué quieres demostrar.',ensena:'Escribe qué idea quieres explicar.',ejercicios:'Escribe el tema de los ejercicios.',revisa:'Escribe el ejercicio y tu desarrollo.'}[k]};
   const T=t?t[0]:'';let v;
   if(k==='explica')v=x?`Explícame${T?` (tema: ${T})`:''}: ${x}`:`Explícame este concepto: ${T}`;
   if(k==='resuelve')v=`${val('ay')?'Dame solo una pista para este ejercicio':'Resuélveme este ejercicio paso a paso'}:\n${x}`;
   if(k==='revisa')v=`Revisa mi desarrollo:\n${x}`;
   if(k==='demuestra')v=x?`${val('ay')?'Dame solo la idea para empezar esta demostración':'Guíame en esta demostración, paso a paso'}${T?` (tema: ${T})`:''}:\n${x}`:`${val('ay')?'Dame solo la idea para empezar':'Guíame paso a paso en'} una demostración importante del tema: ${T}`;
   if(k==='ensena')v=x?`¿Cómo le explico a un estudiante de enseñanza media${T?` (tema: ${T})`:''}: ${x}?`:`¿Cómo le explico a un estudiante de enseñanza media la idea de: ${T}?`;
-  if(k==='ejercicios')v=`Prepárame ${n} ${n==='1'?'ejercicio':'ejercicios'} sobre ${T||'los temas del curso'}. Tipo: ${QT[val('tipo')]}. Nivel: ${QN[val('niv')]}.${x?' '+x:''}`;
+  if(k==='ejercicios')v=`Prepárame ${n} ${n==='1'?'ejercicio':'ejercicios'} sobre ${x}. Tipo: ${QT[val('tipo')]}. Nivel: ${QN[val('niv')]}.`;
   return{v,como:COMO[k==='resuelve'&&val('ay')?'pista':k==='demuestra'&&val('ay')?'ideademo':k],ref:t?`TEMA ELEGIDO: ${t[0]} (sesión ${t[1]}). Referencia del curso: ${t[3]}`:`TEMAS DEL CURSO: ${TEMAS.flatMap(u=>u[1].map(z=>`${z[0]} (${z[1]})`)).join('; ')}`};
 }
 const aviso=t=>$('otra').textContent=t;
@@ -259,7 +255,7 @@ $('f').addEventListener('change',ajusta);
 let k=1;try{k=+localStorage.getItem('tutor-letra-mac223')||1}catch(e){}
 const letra=d=>{k=Math.min(1.6,Math.max(.9,k+d));document.documentElement.style.setProperty('--k',k);try{localStorage.setItem('tutor-letra-mac223',k)}catch(e){}};
 $('mas').addEventListener('click',()=>letra(.1));$('menos').addEventListener('click',()=>letra(-.1));letra(0);
-const IDS=['tema','cant','txt','rta'],RD=['modo','tipo','niv','ay'];
+const IDS=['cant','txt','rta'],RD=['modo','tipo','niv','ay'];
 const inicia=d=>{if(d?.H){H=d.H;REF=d.REF;IDS.forEach((i,j)=>$(i).value=d.c[j]);RD.forEach((n,j)=>$(n+d.r[j]).checked=true)}ajusta();dibuja()};
 const hot=window.claude?.hot;hot?.snapshot(()=>({H,REF,c:IDS.map(i=>$(i).value),r:RD.map(val)}));
 hot?.ready?hot.ready(inicia):inicia(hot?.data??{});
