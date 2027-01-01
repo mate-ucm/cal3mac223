@@ -1310,7 +1310,7 @@ function render(){
 function chips(){
   const usados=new Set();
   [...visibles(D.general),...D.unidades.flatMap(u=>u.sesiones.flatMap(s=>visibles(s.docs)))].forEach(d=>usados.add(d.tipo));
-  const lista=['todos',...Object.keys(TIPOS).filter(t=>usados.has(t)&&t!=='encuesta')];
+  const ORDEN=['apunte','guia','formulario','escena','flujo','taller','evaluacion','plan','programa','orientacion','rincon','lectura','bibliografia','presentacion','pauta','docente','latex'];const lista=['todos',...ORDEN.filter(t=>usados.has(t)),...Object.keys(TIPOS).filter(t=>usados.has(t)&&t!=='encuesta'&&!ORDEN.includes(t))];
   document.getElementById('chips').innerHTML=lista.map(t=>`<button class="chip ${t===filtro?'on':''}" data-t="${t}">${t==='todos'?'Todos':TIPOS[t].i+' '+TIPOS[t].n}</button>`).join('');
   document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{filtro=c.dataset.t;chips();render();});
 }
