@@ -65,14 +65,14 @@
       "grupo": "Información del curso"
     },
     {
-      "tipo": "apunte",
+      "tipo": "orientacion",
       "titulo": "Fundamentos del diseño del sitio del curso",
       "archivo": "MAC223_fundamentos_sitio.pdf",
       "sec": "g",
       "grupo": "Información del curso"
     },
     {
-      "tipo": "apunte",
+      "tipo": "orientacion",
       "titulo": "¿Cómo se organiza cada sesión?",
       "archivo": "MAC223_esquema_sesion.pdf",
       "sec": "g",
@@ -92,7 +92,7 @@
       ]
     },
     {
-      "tipo": "apunte",
+      "tipo": "orientacion",
       "titulo": "¿Cómo estudiar este curso? Estrategias basadas en evidencia",
       "archivo": "MAC223_como_estudiar_este_curso.pdf",
       "sec": "g",
@@ -155,7 +155,7 @@
       "grupo": "Guía de ejercicios"
     },
     {
-      "tipo": "apunte",
+      "tipo": "rincon",
       "titulo": "El rincón del ingenio",
       "archivo": "U1/MAC223_U1_rincon_del_ingenio.pdf",
       "sec": "u1",
@@ -176,7 +176,7 @@
       "grupo": "Guía de ejercicios"
     },
     {
-      "tipo": "apunte",
+      "tipo": "rincon",
       "titulo": "El rincón del ingenio",
       "archivo": "U2/MAC223_U2_rincon_del_ingenio.pdf",
       "sec": "u2",
@@ -190,7 +190,7 @@
       "grupo": "Bibliografía"
     },
     {
-      "tipo": "apunte",
+      "tipo": "lectura",
       "titulo": "Lo que dice la investigación: Cálculo diferencial multivariado",
       "archivo": "U2/MAC223_U2_investigacion_didactica.pdf",
       "sec": "u2",
@@ -204,7 +204,7 @@
       "grupo": "Plan clase a clase"
     },
     {
-      "tipo": "apunte",
+      "tipo": "lectura",
       "titulo": "Lo que dice la investigación: Geometría del espacio",
       "archivo": "U1/MAC223_U1_investigacion_didactica.pdf",
       "sec": "u1",
@@ -288,7 +288,7 @@
       "grupo": "Guía de ejercicios"
     },
     {
-      "tipo": "apunte",
+      "tipo": "rincon",
       "titulo": "El rincón del ingenio",
       "archivo": "U3/MAC223_U3_rincon_del_ingenio.pdf",
       "sec": "u3",
@@ -302,7 +302,7 @@
       "grupo": "Bibliografía"
     },
     {
-      "tipo": "apunte",
+      "tipo": "lectura",
       "titulo": "Lo que dice la investigación: Integrales múltiples y aplicaciones",
       "archivo": "U3/MAC223_U3_investigacion_didactica.pdf",
       "sec": "u3",
@@ -1164,7 +1164,7 @@ const C = D.config, DOCENTE = C.vista !== 'estudiante';
 const TIPOS = {
   apunte:{i:'📖',n:'Apuntes'}, escena:{i:'🧭',n:'Escenas'}, flujo:{i:'🔀',n:'Diagramas de flujo'}, juego:{i:'🎮',n:'Juegos'}, presentacion:{i:'🖥️',n:'Presentaciones'}, taller:{i:'👥',n:'Talleres'},
   tgi:{i:'⚡',n:'TGI'}, guia:{i:'📝',n:'Guías'}, formulario:{i:'📐',n:'Formularios'}, evaluacion:{i:'🏁',n:'Evaluaciones'},
-  esquema:{i:'🗺️',n:'Esquemas'}, glosario:{i:'🔤',n:'Glosario'}, fundamentos:{i:'🏛️',n:'Fundamentos'}, bibliografia:{i:'📚',n:'Bibliografía'},
+  esquema:{i:'🗺️',n:'Esquemas'}, glosario:{i:'🔤',n:'Glosario'}, fundamentos:{i:'🏛️',n:'Fundamentos'}, rincon:{i:'🧩',n:'Rincón del ingenio'}, lectura:{i:'🔬',n:'Investigación y lecturas'}, bibliografia:{i:'📚',n:'Bibliografía'}, orientacion:{i:'🗺️',n:'Orientación'},
   pauta:{i:'🔑',n:'Pautas'}, encuesta:{i:'📋',n:'Encuestas'}, plan:{i:'🗓️',n:'Planificación'}, programa:{i:'📘',n:'Programa'}, horario:{i:'🕒',n:'Horario'}, docente:{i:'🎓',n:'Docente'}, latex:{i:'📜',n:'LaTeX'}, otro:{i:'📎',n:'Otros'}
 };
 const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
