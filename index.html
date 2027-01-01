@@ -1256,8 +1256,8 @@ function enlazarMapa(){
 function render(){
   const nx=proxima();
   if(usel===undefined) usel=(nx&&nx.u&&nx.u.n)||C.abierta||1;
-  const buscando=!!texto||filtro!=='todos';
-  document.getElementById('mapa').innerHTML=mapaHTML(); enlazarMapa();
+  const buscando=!!texto||filtro!=='todos';{const e=document.querySelector('.empieza');if(e)e.hidden=buscando;}
+  document.getElementById('mapa').innerHTML=buscando?'':mapaHTML(); if(!buscando)enlazarMapa();
   /* Próxima clase */
   document.getElementById('next').innerHTML = nx&&!texto&&filtro==='todos' ? `<div class="next">
     <div><div class="lab">${nx.f.getTime()===HOY.getTime()?'📍 Hoy':'⏭ Próxima clase'} · ${esc(nx.s.fecha)}</div>
@@ -1273,7 +1273,7 @@ function render(){
     if(!g.length) return '';
     const grupos=[...new Set(g.map(d=>d.grupo||''))];
     const real=g.filter(d=>!d.pendiente).length;
-    return `<details class="unit" ${window.GEN_OPEN?"open":""} ontoggle="window.GEN_OPEN=this.open"><summary><span class="u">${S.u}</span><h2>${S.t}</h2><span class="cnt">${real} documento${real!==1?'s':''}</span><span class="car">▶</span></summary>
+    return `<details class="unit" ${(window.GEN_OPEN||buscando)?"open":""} ontoggle="if(!${buscando})window.GEN_OPEN=this.open"><summary><span class="u">${S.u}</span><h2>${S.t}</h2><span class="cnt">${real} documento${real!==1?'s':''}</span><span class="car">▶</span></summary>
     <div class="list"><div class="gcols">${grupos.map(gr=>`<div class="gcol">${gr?`<h3>${esc(gr)}</h3>`:''}${GNOTA[gr]?`<p class="gnota">${GNOTA[gr]}</p>`:''}<div class="gdocs">${g.filter(d=>(d.grupo||'')===gr).map(docHTML).join('')}</div></div>`).join('')}</div></div></details>`;
   }).join('');
   /* Pestañas de unidades */
@@ -1303,7 +1303,7 @@ function render(){
       <summary><span class="u"><small>UNIDAD</small>${u.n}</span><h2>${esc(u.titulo)}</h2><span class="cnt">${n} documento${n!==1?'s':''}</span><span class="car">▶</span></summary>
       <div class="list">${mat}${filas}</div></details>`;
   }).join('');
-  document.getElementById('units').innerHTML = html || (buscando?'<div class="empty">No hay documentos que coincidan con la búsqueda.</div>':'<div class="uhint">Elige una unidad para ver su material.</div>');
+  document.getElementById('units').innerHTML = html || (buscando?(document.getElementById('general').innerHTML.trim()?'':'<div class="empty">No hay documentos que coincidan con la búsqueda.</div>'):'<div class="uhint">Elige una unidad para ver su material.</div>');
 }
 
 /* ── Filtros por tipo ── */
